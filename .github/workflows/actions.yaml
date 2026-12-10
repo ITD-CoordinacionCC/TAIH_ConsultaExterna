@@ -50,9 +50,11 @@ jobs:
             psql "postgresql://postgres@localhost:5432/consultaexterna_pruebas" -v ON_ERROR_STOP=1 -f "$script"
           done
 
+      # -m:1 corre los proyectos de prueba uno después del otro. En paralelo, a veces coverlet no
+      # alcanzaba a escribir la cobertura de la API y el job fallaba (issue #38).
       - name: Pruebas con cobertura (mínimo 80 % de branches)
         run: >-
-          dotnet test --no-build -c Release
+          dotnet test --no-build -c Release -m:1
           /p:CollectCoverage=true /p:CoverletOutputFormat=opencover
           /p:Threshold=80 /p:ThresholdType=branch /p:ThresholdStat=total
 
