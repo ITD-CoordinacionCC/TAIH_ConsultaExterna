@@ -63,14 +63,17 @@ public sealed class NotaEvolucionModel(IConsultasService consultas, IAgendaServi
 /// <summary>Nota de evolución que captura el médico; la API revisa las reglas de la consulta.</summary>
 public sealed class EntradaNotaEvolucion
 {
+    public const string Mejoria = "MEJORIA";
+    public const string SinCambios = "SIN_CAMBIOS";
+    public const string Empeoramiento = "EMPEORAMIENTO";
     public const int LongitudTexto = 2000;
 
     /// <summary>Opciones de la respuesta al tratamiento: el valor de la API y su texto.</summary>
     public static readonly Dictionary<string, string> Respuestas = new()
     {
-        ["MEJORIA"] = "Mejoría",
-        ["SIN_CAMBIOS"] = "Sin cambios",
-        ["EMPEORAMIENTO"] = "Empeoramiento",
+        [Mejoria] = "Mejoría",
+        [SinCambios] = "Sin cambios",
+        [Empeoramiento] = "Empeoramiento",
     };
 
     [Display(Name = "Evolución")]
