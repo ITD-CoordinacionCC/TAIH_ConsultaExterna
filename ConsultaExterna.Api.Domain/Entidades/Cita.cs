@@ -15,6 +15,9 @@ public sealed class Cita : IEntidad
         public static readonly Columna Motivo = new("motivo", DbType.String, Longitudes.MotivoCita);
         public static readonly Columna Estado = new("estado", DbType.String, Longitudes.EstadoCita);
         public static readonly Columna AgendadaEn = new("agendada_en", DbType.DateTimeOffset);
+
+        /// <summary>Hora de llegada (CU-07); no se escribe al agendar, así que no está en <see cref="ColumnasDatos"/>.</summary>
+        public static readonly Columna LlegadaEn = new("llegada_en", DbType.DateTimeOffset);
     }
 
     public static string Tabla => "citas";

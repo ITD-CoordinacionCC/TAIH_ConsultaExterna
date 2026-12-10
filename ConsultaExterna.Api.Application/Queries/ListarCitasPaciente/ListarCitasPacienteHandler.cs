@@ -5,13 +5,15 @@ using MediatR;
 
 namespace ConsultaExterna.Api.Application.Queries.ListarCitasPaciente;
 
-public sealed class ListarCitasPacienteHandler(IConexionesBaseDatos conexiones, ICitasRepository citas)
+public sealed class ListarCitasPacienteHandler(IConexionesBaseDatos conexiones, ICitasRepository citas, IRelojHospital reloj)
     : IRequestHandler<ListarCitasPacienteQuery, Resultado<List<CitaResponse>>>
 {
     public async Task<Resultado<List<CitaResponse>>> Handle(ListarCitasPacienteQuery query, CancellationToken cancellationToken)
     {
+        // "Hoy" es la fecha del reloj local del hospital, la misma con la que se programan los horarios.
+        DateOnly? fecha = query.SoloHoy ? DateOnly.FromDateTime(reloj.AhoraLocal()) : null;
         await using var conexion = await conexiones.AbrirLecturaAsync(cancellationToken);
-        var agendadas = await citas.ListarAgendadasAsync(conexion, query.ClavePaciente, cancellationToken);
+        var agendadas = await citas.ListarAgendadasAsync(conexion, query.ClavePaciente, fecha, cancellationToken);
         return Resultado<List<CitaResponse>>.Exito(agendadas.ConvertAll(cita => new CitaResponse
         {
             Clave = cita.Clave,

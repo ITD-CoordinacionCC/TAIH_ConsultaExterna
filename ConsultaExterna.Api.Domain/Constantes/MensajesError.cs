@@ -27,4 +27,5 @@ public static class MensajesError
     public const string EspacioOcupado = "El espacio ya está ocupado.";
     public const string CitaNoEncontrada = "La cita no existe.";
     public const string CitaNoAgendada = "La cita no está agendada.";
+    public const string CitaNoEsDeHoy = "La cita no es de hoy.";
 }

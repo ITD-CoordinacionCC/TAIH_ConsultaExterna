@@ -15,6 +15,7 @@ public static class PacientesPrueba
     public const string CurpRespuestaInvalida = "MALF040404MDGLLF04";
     public const string CurpCuerpoNulo = "NULO050505HDGLLL05";
     public const string CurpConCitas = "RIVM850505MDGVRR01";
+    public const string CurpLlegada = "SALR700707HDGLMB07";
 
     public const string ClaveVigente = "019b0a3c-5d2e-7f10-8a4b-3c2d1e0f9a87";
     public const string ClaveSinVigencia = "019b0a3c-6a11-7c22-9b3d-4e5f60718293";
@@ -22,8 +23,13 @@ public static class PacientesPrueba
     public const string ClaveConError = "019b0a3c-8c33-7e44-9d5f-60718293a4b5";
     public const string ClaveConCitas = "019b0a3c-9d44-7f55-8e6a-718293a4b5c6";
 
+    public const string ClaveLlegada = "019b0a3c-bf66-7177-8a8c-93a4b5c6d7e8";
+
     /// <summary>Paciente con citas sembradas que Trabajo Social no necesita conocer: solo se listan.</summary>
     public const string ClaveListado = "019b0a3c-ae55-7066-9f7b-8293a4b5c6d7";
+
+    /// <summary>Paciente con una cita agendada hoy y otra otro día, que solo se listan.</summary>
+    public const string ClaveListadoHoy = "019b0a3c-c077-7288-9b9d-a4b5c6d7e8f9";
 
     /// <summary>Búsqueda por clave: cada clave responde como la CURP indicada.</summary>
     public static readonly Dictionary<string, string> PorClave = new()
@@ -67,6 +73,17 @@ public static class PacientesPrueba
             segundoApellido = "Vera",
             fechaNacimiento = "1985-05-05",
             sexo = "MUJER",
+            vigenciaDerechos = new { vigente = true, vigenteHasta = "2027-12-31" },
+        },
+        [CurpLlegada] = new
+        {
+            clave = ClaveLlegada,
+            curp = CurpLlegada,
+            nombre = "Rubén",
+            primerApellido = "Salas",
+            segundoApellido = "Lima",
+            fechaNacimiento = "1970-07-07",
+            sexo = "HOMBRE",
             vigenciaDerechos = new { vigente = true, vigenteHasta = "2027-12-31" },
         },
     };
