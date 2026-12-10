@@ -43,4 +43,5 @@ public static class MensajesError
     public const string PrincipalDuplicado = "La consulta ya tiene un diagnóstico principal.";
     public const string ConsultaNoSubsecuente = "La nota de evolución solo se registra en una consulta subsecuente.";
     public const string NotaEvolucionDuplicada = "La consulta ya tiene nota de evolución.";
+    public const string DeteccionSinResultado = "La detección requiere un resultado.";
 }
