@@ -610,3 +610,12 @@ Se registran en `peticiones-modulos-enviadas.md` con su contrato propuesto.
   agenda (CU-08) sin consultarlo por cada cita.
 - El historial (CU-13) se pagina por número de página.
 - Al cerrar la consulta (CU-19) primero se envía al Expediente y después se guarda.
+
+**Tomadas por el equipo (2026-12-10):**
+- Recepción encuentra la cita por la CURP del paciente: `GET api/interna/citas?clavePaciente=`
+  regresa sus citas `Agendada` en orden de fecha y hora. La usa el CU-05, y la pueden reutilizar el
+  CU-06 y el CU-07.
+- Las acciones sobre una cita son subrecursos: `POST api/interna/citas/{clave}/reprogramacion`
+  (CU-05).
+- Reprogramar a un espacio ocupado responde 409, aunque sea el mismo espacio de la cita. El nuevo
+  espacio puede ser de cualquier especialidad.
