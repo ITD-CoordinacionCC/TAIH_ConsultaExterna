@@ -17,4 +17,7 @@ public sealed class CitaAgendaModel
     public string Estado { get; init; } = string.Empty;
 
     public DateTime? LlegadaEn { get; init; }
+
+    /// <summary>Clave de la consulta de la cita; nula si no se ha iniciado.</summary>
+    public Guid? ClaveConsulta { get; init; }
 }

@@ -9,20 +9,22 @@ namespace ConsultaExterna.Web.Pages.Agenda;
 
 /// <summary>
 /// CU-08 · Consultar agenda del médico. Abre con la fecha de hoy del reloj del hospital. Desde cada
-/// cita en espera se inicia su consulta (CU-09).
+/// cita en espera se inicia su consulta (CU-09), y desde cada cita en consulta se registran sus
+/// diagnósticos (CU-10).
 /// </summary>
 public sealed class AgendaModel(IAgendaService agenda, RelojHospital reloj) : PageModel
 {
     public const string SinCitas = "No tienes citas en esta fecha.";
     public const string SinLlegada = "—";
     private const string EnEspera = "EN_ESPERA";
+    private const string EnConsulta = "EN_CONSULTA";
 
     /// <summary>Texto de cada estado que manda la API.</summary>
     private static readonly Dictionary<string, string> Estados = new()
     {
         ["AGENDADA"] = "Agendada",
         [EnEspera] = "En espera",
-        ["EN_CONSULTA"] = "En consulta",
+        [EnConsulta] = "En consulta",
         ["ATENDIDA"] = "Atendida",
     };
 
@@ -48,6 +50,9 @@ public sealed class AgendaModel(IAgendaService agenda, RelojHospital reloj) : Pa
 
     /// <summary>Solo de una cita en espera se puede iniciar la consulta (CU-09).</summary>
     public static bool PuedeIniciarConsulta(CitaAgendaModel cita) => cita.Estado == EnEspera;
+
+    /// <summary>Solo en la consulta abierta de una cita en consulta se registran diagnósticos (CU-10).</summary>
+    public static bool PuedeRegistrarDiagnostico(CitaAgendaModel cita) => cita.ClaveConsulta is not null && cita.Estado == EnConsulta;
 
     /// <summary>Hora local de llegada del paciente, o una raya si no ha llegado.</summary>
     public string Llegada(CitaAgendaModel cita) =>
