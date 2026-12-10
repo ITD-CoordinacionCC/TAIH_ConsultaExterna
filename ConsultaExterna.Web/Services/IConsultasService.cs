@@ -21,6 +21,8 @@ public interface IConsultasService
         RegistrarAccionPreventivaModel accion,
         CancellationToken cancellationToken);
 
+    Task<ResultadoApi<ConsultaCerradaModel>> CerrarAsync(Guid claveConsulta, CerrarConsultaModel cierre, CancellationToken cancellationToken);
+
     Task<ResultadoApi<List<ConsultaHistorialModel>>> ConsultarHistorialAsync(
         Guid clavePaciente,
         int pagina,
