@@ -42,6 +42,7 @@ public static class BaseDatosPruebas
         await CitasPrueba.InsertarAsync(conexion);
         await HistorialPrueba.InsertarAsync(conexion);
         await CierrePrueba.InsertarAsync(conexion);
+        await HojaPrueba.InsertarAsync(conexion);
         return cadena;
     }
 

@@ -31,6 +31,9 @@ public static class PacientesPrueba
     /// uno por cada respuesta fallida que simula <c>ExpedienteFalso</c>.
     /// </summary>
     public const string ClaveCierre = "019b0a3c-d100-7b11-8e26-d3e4f5a6b7c8";
+
+    /// <summary>Paciente de la hoja de indicaciones (CU-20).</summary>
+    public const string ClaveHoja = "019b0a3c-e100-7b11-8e26-d3e4f5a6b7c9";
     public const string ClaveSinExpediente = "019b0a3c-d211-7c22-9f37-e4f5a6b7c8d9";
     public const string ClaveFallecido = "019b0a3c-d322-7d33-8a48-f5a6b7c8d9ea";
     public const string ClaveExpedienteConError = "019b0a3c-d433-7e44-9b59-a6b7c8d9eafb";
