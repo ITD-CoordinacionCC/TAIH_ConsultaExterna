@@ -1,0 +1,55 @@
+@page
+@model ConsultaExterna.Web.Pages.Horarios.ProgramarModel
+@{
+    ViewData["Title"] = "Programar horario de atención";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h1 class="h3 mb-4">Programar horario de atención</h1>
+        @if (Model.Confirmacion is not null)
+        {
+            <div class="alert alert-success" role="status">@Model.Confirmacion</div>
+        }
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="Entrada.ClaveMedico" class="form-label"></label>
+                    <select asp-for="Entrada.ClaveMedico" asp-items="Model.Medicos" class="form-select">
+                        <option value="">Elige un médico</option>
+                    </select>
+                    <span asp-validation-for="Entrada.ClaveMedico" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Entrada.ClaveConsultorio" class="form-label"></label>
+                    <select asp-for="Entrada.ClaveConsultorio" asp-items="Model.Consultorios" class="form-select">
+                        <option value="">Elige un consultorio</option>
+                    </select>
+                    <span asp-validation-for="Entrada.ClaveConsultorio" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Entrada.Fecha" class="form-label"></label>
+                    <input asp-for="Entrada.Fecha" type="date" class="form-control" />
+                    <span asp-validation-for="Entrada.Fecha" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Entrada.HoraInicio" class="form-label"></label>
+                    <input asp-for="Entrada.HoraInicio" type="time" class="form-control" />
+                    <span asp-validation-for="Entrada.HoraInicio" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Entrada.HoraFin" class="form-label"></label>
+                    <input asp-for="Entrada.HoraFin" type="time" class="form-control" />
+                    <span asp-validation-for="Entrada.HoraFin" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Entrada.DuracionMinutos" class="form-label"></label>
+                    <input asp-for="Entrada.DuracionMinutos" type="number" class="form-control" />
+                    <span asp-validation-for="Entrada.DuracionMinutos" class="text-danger small"></span>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary mt-4">Programar</button>
+        </form>
+    </div>
+</div>

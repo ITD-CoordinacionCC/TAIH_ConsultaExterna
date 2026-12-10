@@ -1,5 +1,4 @@
 using ConsultaExterna.Web.Pages;
-using ConsultaExterna.Web.Services;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -16,6 +15,9 @@ public sealed class FabricaWeb : WebApplicationFactory<IndexModel>, IAsyncLifeti
 
     async Task IAsyncLifetime.DisposeAsync() => await api.DisposeAsync();
 
+    /// <summary>Cadena de la base de la API de pruebas, para revisar qué se guardó.</summary>
+    public string CadenaConexion => api.CadenaConexion;
+
     /// <summary>Cliente por HTTPS, porque las cookies de la sesión y del antifalsificación son Secure.</summary>
     public HttpClient CrearCliente() => CreateClient(new WebApplicationFactoryClientOptions
     {
@@ -29,8 +31,8 @@ public sealed class FabricaWeb : WebApplicationFactory<IndexModel>, IAsyncLifeti
         builder.ConfigureTestServices(servicios =>
         {
             servicios.AddSingleton<TimeProvider>(api.Reloj);
-            servicios.AddHttpClient<IAuthService, AuthService>()
-                .ConfigurePrimaryHttpMessageHandler(() => api.Server.CreateHandler());
+            servicios.ConfigureHttpClientDefaults(cliente =>
+                cliente.ConfigurePrimaryHttpMessageHandler(() => api.Server.CreateHandler()));
         });
     }
 }
