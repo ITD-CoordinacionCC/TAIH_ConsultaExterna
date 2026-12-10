@@ -7,4 +7,6 @@ public static class TiposRecurso
     public const string HorarioAtencion = "horarioAtencion";
     public const string Medico = "medico";
     public const string Consultorio = "consultorio";
+    public const string Especialidad = "especialidad";
+    public const string Espacio = "espacio";
 }
