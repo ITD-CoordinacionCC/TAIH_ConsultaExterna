@@ -50,6 +50,7 @@ else
                     <td>@AgendaModel.Estado(cita)</td>
                     <td>@Model.Llegada(cita)</td>
                     <td>
+                        <a class="btn btn-sm btn-outline-secondary" asp-page="/Consultas/Historial" asp-route-ClavePaciente="@cita.ClavePaciente">Historial</a>
                         @if (AgendaModel.PuedeIniciarConsulta(cita))
                         {
                             <a class="btn btn-sm btn-primary" asp-page="/Consultas/Iniciar" asp-route-ClaveCita="@cita.Clave">Iniciar consulta</a>
