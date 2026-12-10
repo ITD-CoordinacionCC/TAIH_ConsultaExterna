@@ -19,4 +19,9 @@ public static class Longitudes
     public const int MotivoConsulta = 500;
     public const int TextoClinico = 2000;
     public const int EstadoConsulta = 20;
+    public const int CodigoCie10 = 10;
+    public const int DescripcionCie10 = 200;
+    public const int TipoDiagnostico = 20;
+    public const int CertezaDiagnostico = 20;
+    public const int ObservacionesDiagnostico = 500;
 }

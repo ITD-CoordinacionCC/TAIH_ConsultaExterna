@@ -35,4 +35,10 @@ public static class MensajesError
     public const string CitaDeOtroMedico = "La cita es de otro médico.";
     public const string CitaNoEnEspera = "La cita no está en espera.";
     public const string CitaConConsulta = "La cita ya tiene una consulta.";
+    public const string ConsultaNoEncontrada = "La consulta no existe.";
+    public const string ConsultaDeOtroMedico = "La consulta es de otro médico.";
+    public const string ConsultaCerrada = "La consulta está cerrada.";
+    public const string CodigoCie10NoEncontrado = "El código CIE-10 no existe.";
+    public const string DiagnosticoDuplicado = "Ese código ya está registrado en la consulta.";
+    public const string PrincipalDuplicado = "La consulta ya tiene un diagnóstico principal.";
 }

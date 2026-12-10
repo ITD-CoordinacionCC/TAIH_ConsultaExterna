@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using ConsultaExterna.Api.Application.Commands.IniciarConsulta;
+using ConsultaExterna.Api.Application.Commands.RegistrarDiagnostico;
 using ConsultaExterna.Api.Configuracion;
 using ConsultaExterna.Api.Domain.Constantes;
 using ConsultaExterna.Api.Domain.dtos.requests;
@@ -28,10 +29,32 @@ public sealed class ConsultasController(ISender sender) : ControllerBase
     [ProducesResponseType<RespuestaErrores>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Iniciar(IniciarConsultaRequest request, CancellationToken cancellationToken)
     {
-        // El médico es el usuario del token: el claim sub lleva la clave del usuario.
-        var claveUsuario = Guid.Parse(User.FindFirstValue(ClaimsToken.Sujeto)!);
-        var comando = new IniciarConsultaCommand(request.ClaveCita!.Value, claveUsuario, request.AValoracion());
+        var comando = new IniciarConsultaCommand(request.ClaveCita!.Value, ClaveUsuario(), request.AValoracion());
         var resultado = await sender.Send(comando, cancellationToken);
         return resultado.ARespuesta(TiposRecurso.Consulta, StatusCodes.Status201Created);
     }
+
+    /// <summary>
+    /// CU-10: el médico registra un diagnóstico CIE-10 en su consulta abierta. Solo un diagnóstico
+    /// principal por consulta y cada código una sola vez.
+    /// </summary>
+    [HttpPost("{clave:guid}/diagnosticos")]
+    [ProducesResponseType<Respuesta<DiagnosticoResponse>>(StatusCodes.Status201Created)]
+    [ProducesResponseType<RespuestaErrores>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<RespuestaErrores>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<RespuestaErrores>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<RespuestaErrores>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<RespuestaErrores>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> RegistrarDiagnostico(
+        Guid clave,
+        RegistrarDiagnosticoRequest request,
+        CancellationToken cancellationToken)
+    {
+        var comando = new RegistrarDiagnosticoCommand(clave, ClaveUsuario(), request.ADiagnostico());
+        var resultado = await sender.Send(comando, cancellationToken);
+        return resultado.ARespuesta(TiposRecurso.Diagnostico, StatusCodes.Status201Created);
+    }
+
+    /// <summary>El médico es el usuario del token: el claim sub lleva la clave del usuario.</summary>
+    private Guid ClaveUsuario() => Guid.Parse(User.FindFirstValue(ClaimsToken.Sujeto)!);
 }
