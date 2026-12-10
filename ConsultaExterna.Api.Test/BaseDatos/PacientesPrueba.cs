@@ -31,6 +31,9 @@ public static class PacientesPrueba
     /// <summary>Pacientes de la agenda del médico (CU-08): sus citas solo se leen.</summary>
     public const string ClaveAgenda = "019b0a3c-c188-7399-8cae-b5c6d7e8f9a0";
 
+    /// <summary>Paciente de las consultas (CU-09).</summary>
+    public const string ClaveConsultas = "019b0a3c-c299-74aa-8dbf-c6d7e8f9a0b1";
+
     /// <summary>Paciente con una cita agendada hoy y otra otro día, que solo se listan.</summary>
     public const string ClaveListadoHoy = "019b0a3c-c077-7288-9b9d-a4b5c6d7e8f9";
 

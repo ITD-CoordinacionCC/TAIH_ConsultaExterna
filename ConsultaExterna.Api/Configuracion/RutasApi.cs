@@ -18,6 +18,7 @@ public static class RutasApi
     public const string Llegada = "llegada";
     public const string Agenda = Interna + "/agenda";
     public const string Medicamentos = Interna + "/medicamentos";
+    public const string Consultas = Interna + "/consultas";
 
     public const string Hubs = "/hubs";
     public const string HubDisponibilidad = Hubs + "/disponibilidad";

@@ -45,6 +45,19 @@ public sealed class CitasRepository : Repository<Cita>, ICitasRepository
         $"JOIN {HorarioAtencion.Tabla} h ON h.{Id} = e.{E.HorarioId.Nombre} " +
         $"WHERE ci.{Clave} = @{Clave} FOR UPDATE OF ci";
 
+    private static readonly string ConsultaParaConsulta =
+        $"SELECT ci.{Id}, ci.{Clave}, ci.{C.Estado.Nombre}, u.{Clave} AS {nameof(CitaParaConsulta.ClaveUsuarioMedico)}, " +
+        $"EXISTS (SELECT 1 FROM {Consulta.Tabla} co WHERE co.{Consulta.Columnas.CitaId.Nombre} = ci.{Id}) " +
+        $"AS {nameof(CitaParaConsulta.TieneConsulta)} " +
+        $"FROM {Cita.Tabla} ci JOIN {Espacio.Tabla} e ON e.{Id} = ci.{C.EspacioId.Nombre} " +
+        $"JOIN {HorarioAtencion.Tabla} h ON h.{Id} = e.{E.HorarioId.Nombre} " +
+        $"JOIN {Medico.Tabla} m ON m.{Id} = h.{H.MedicoId.Nombre} " +
+        $"JOIN {Usuario.Tabla} u ON u.{Id} = m.{Medico.Columnas.UsuarioId.Nombre} " +
+        $"WHERE ci.{Clave} = @{Clave} FOR UPDATE OF ci";
+
+    private static readonly string ActualizacionEstado =
+        $"UPDATE {Cita.Tabla} SET {C.Estado.Nombre} = @{C.Estado.Nombre} WHERE {Id} = @{IdCita.Nombre}";
+
     private static readonly string ActualizacionEspacio =
         $"UPDATE {Cita.Tabla} SET {C.EspacioId.Nombre} = @{C.EspacioId.Nombre} WHERE {Id} = @{IdCita.Nombre}";
 
@@ -87,6 +100,29 @@ public sealed class CitasRepository : Repository<Cita>, ICitasRepository
             transaccion,
             cancellationToken: cancellationToken);
         return await transaccion.Connection!.QuerySingleOrDefaultAsync<CitaConFecha>(comando);
+    }
+
+    public async Task<CitaParaConsulta?> BloquearParaConsultaAsync(
+        DbTransaction transaccion,
+        Guid clave,
+        CancellationToken cancellationToken)
+    {
+        var comando = new CommandDefinition(
+            ConsultaParaConsulta,
+            Parametros((ColumnasComunes.Clave, clave)),
+            transaccion,
+            cancellationToken: cancellationToken);
+        return await transaccion.Connection!.QuerySingleOrDefaultAsync<CitaParaConsulta>(comando);
+    }
+
+    public async Task CambiarEstadoAsync(DbTransaction transaccion, long citaId, EstadoCita estado, CancellationToken cancellationToken)
+    {
+        var comando = new CommandDefinition(
+            ActualizacionEstado,
+            Parametros((C.Estado, estado.ToString()), (IdCita, citaId)),
+            transaccion,
+            cancellationToken: cancellationToken);
+        await transaccion.Connection!.ExecuteAsync(comando);
     }
 
     public async Task CambiarEspacioAsync(DbTransaction transaccion, long citaId, long espacioId, CancellationToken cancellationToken)

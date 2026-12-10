@@ -3,7 +3,7 @@ using Npgsql;
 namespace ConsultaExterna.Api.Test.BaseDatos;
 
 /// <summary>
-/// Citas sembradas. Cada prueba de los CU-05, CU-07 y CU-08 usa sus propias citas, para que el orden
+/// Citas sembradas. Cada prueba de los CU-05, CU-07, CU-08 y CU-09 usa sus propias citas, para que el orden
 /// de ejecución no importe. Una cita que no está cancelada ocupa su espacio.
 /// </summary>
 public static class CitasPrueba
@@ -51,7 +51,25 @@ public static class CitasPrueba
         new(UsuariosPrueba.MedicaAgendaDia, Hoy, new(9, 30), PacientesPrueba.ClaveAgenda, "Agendada", "Darío Vega Ruiz"),
         new(UsuariosPrueba.MedicaAgendaDia, Hoy, new(10, 0), PacientesPrueba.ClaveAgenda, "Cancelada", "Elsa Mora Rey"),
         new(UsuariosPrueba.MedicaAgendaDia, OtroDiaAgenda, new(8, 0), PacientesPrueba.ClaveAgenda, "Agendada", "Fabio Cruz Leal"),
+
+        // CU-09: el médico de las consultas, hoy. La de las 09:30 ya tiene su consulta sembrada.
+        new(UsuariosPrueba.MedicoConsulta, Hoy, new(8, 0), PacientesPrueba.ClaveConsultas, "EnEspera", "Nora Ibarra Cruz", new(2026, 12, 10, 14, 30, 0, TimeSpan.Zero)),
+        new(UsuariosPrueba.MedicoConsulta, Hoy, new(8, 30), PacientesPrueba.ClaveConsultas, "EnEspera", "Óscar Paz Lima", new(2026, 12, 10, 14, 35, 0, TimeSpan.Zero)),
+        new(UsuariosPrueba.MedicoConsulta, Hoy, new(9, 0), PacientesPrueba.ClaveConsultas, "Agendada", "Pía Rangel Sol"),
+        new(UsuariosPrueba.MedicoConsulta, Hoy, new(9, 30), PacientesPrueba.ClaveConsultas, "EnConsulta", "Raúl Tena Mar", new(2026, 12, 10, 14, 40, 0, TimeSpan.Zero)),
+        new(UsuariosPrueba.MedicoConsulta, Hoy, new(10, 0), PacientesPrueba.ClaveConsultas, "EnEspera", "Sofía Uribe Ley", new(2026, 12, 10, 14, 45, 0, TimeSpan.Zero)),
+        new(UsuariosPrueba.MedicoConsulta, Hoy, new(10, 30), PacientesPrueba.ClaveConsultas, "EnEspera", "Tomás Vela Rey", new(2026, 12, 10, 14, 50, 0, TimeSpan.Zero)),
     ];
+
+    /// <summary>Consulta ya abierta de la cita de las 09:30 del médico de las consultas, para el 409 del CU-09.</summary>
+    private const string ConsultaSembrada =
+        "INSERT INTO consultas (cita_id, tipo, motivo_consulta, padecimiento_actual, tension_arterial_sistolica, " +
+        "tension_arterial_diastolica, frecuencia_cardiaca, frecuencia_respiratoria, temperatura, saturacion_oxigeno, " +
+        "peso_kg, talla_cm, exploracion_fisica, estado, inicio_en) " +
+        "SELECT ci.id, 'Subsecuente', 'Control', 'Sin cambios', 118, 76, 70, 15, 36.4, 98, 70.00, 165, 'Normal', 'Abierta', " +
+        "TIMESTAMPTZ '2026-12-10 14:55Z' FROM citas ci JOIN espacios e ON e.id = ci.espacio_id " +
+        "JOIN horarios_atencion h ON h.id = e.horario_id JOIN medicos m ON m.id = h.medico_id " +
+        "JOIN usuarios u ON u.id = m.usuario_id WHERE u.nombre = @medico AND h.fecha = @fecha AND e.hora_inicio = @hora";
 
     public static async Task InsertarAsync(NpgsqlConnection conexion)
     {
@@ -75,5 +93,11 @@ public static class CitasPrueba
             comando.Parameters.AddWithValue("hora", cita.Hora);
             await comando.ExecuteNonQueryAsync();
         }
+
+        await using var consulta = new NpgsqlCommand(ConsultaSembrada, conexion);
+        consulta.Parameters.AddWithValue("medico", UsuariosPrueba.MedicoConsulta);
+        consulta.Parameters.AddWithValue("fecha", Hoy);
+        consulta.Parameters.AddWithValue("hora", new TimeOnly(9, 30));
+        await consulta.ExecuteNonQueryAsync();
     }
 }

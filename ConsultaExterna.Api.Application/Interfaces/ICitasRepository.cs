@@ -1,5 +1,6 @@
 using System.Data.Common;
 using ConsultaExterna.Api.Domain.Entidades;
+using ConsultaExterna.Api.Domain.Enums;
 using ConsultaExterna.Api.Domain.POCOS;
 
 namespace ConsultaExterna.Api.Application.Interfaces;
@@ -25,6 +26,15 @@ public interface ICitasRepository : IRepository<Cita>
 
     /// <summary>Mueve la cita a otro espacio dentro de la transacción.</summary>
     Task CambiarEspacioAsync(DbTransaction transaccion, long citaId, long espacioId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Lee la cita con el usuario de su médico y si ya tiene consulta, y la bloquea hasta que termine
+    /// la transacción; si no existe, <c>null</c>.
+    /// </summary>
+    Task<CitaParaConsulta?> BloquearParaConsultaAsync(DbTransaction transaccion, Guid clave, CancellationToken cancellationToken);
+
+    /// <summary>Cambia el estado de la cita dentro de la transacción.</summary>
+    Task CambiarEstadoAsync(DbTransaction transaccion, long citaId, EstadoCita estado, CancellationToken cancellationToken);
 
     /// <summary>Pasa la cita a <c>EnEspera</c> con su hora de llegada, dentro de la transacción.</summary>
     Task RegistrarLlegadaAsync(DbTransaction transaccion, long citaId, DateTimeOffset llegadaEn, CancellationToken cancellationToken);

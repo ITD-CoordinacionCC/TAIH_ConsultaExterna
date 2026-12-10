@@ -39,6 +39,9 @@ public static class UsuariosPrueba
     public const string MedicoAgendaDia = "medico.agenda.dia";
     public const string RecepcionAgenda = "recepcion.agenda";
     public const string MedicoMedicamentos = "medico.medicamentos";
+    public const string MedicoConsultas = "medico.consultas";
+    public const string RecepcionConsultas = "recepcion.consultas";
+    public const string RecepcionWebConsultas = "recepcion.web.consultas";
     public const string RecepcionMedicamentos = "recepcion.medicamentos";
 
     public const string RecepcionWeb = "recepcion.web";
@@ -80,6 +83,7 @@ public static class UsuariosPrueba
     public const string MedicoReprogramacion = "Elena Vargas Ruiz";
     public const string MedicoLlegada = "Ramiro Lugo Paz";
     public const string MedicaAgendaDia = "Sara Núñez Ortiz";
+    public const string MedicoConsulta = "Mario Robles Vega";
 
     private static readonly List<(string Usuario, string Rol, string Nombre)> Usuarios =
     [
@@ -140,6 +144,9 @@ public static class UsuariosPrueba
         (RecepcionAgenda, Roles.Recepcion, "Delia Ortega Luna"),
         (RecepcionWebAgenda, Roles.Recepcion, "Emma Salinas Rey"),
         (MedicoMedicamentos, Roles.Medico, "Iván Soto Mena"),
+        (MedicoConsultas, Roles.Medico, MedicoConsulta),
+        (RecepcionConsultas, Roles.Recepcion, "Irma Duarte Paz"),
+        (RecepcionWebConsultas, Roles.Recepcion, "Jorge Nava Luna"),
         (RecepcionMedicamentos, Roles.Recepcion, "Fátima Lugo Ríos"),
         (MedicoWebMedicamentos, Roles.Medico, "Gael Ponce Vidal"),
         (RecepcionWebMedicamentos, Roles.Recepcion, "Hilda Cano Ruiz"),
@@ -160,6 +167,7 @@ public static class UsuariosPrueba
         ("medico.agenda.reprogramar", "1000011", "Medicina Interna"),
         ("medico.agenda.llegada", "1000012", "Medicina General"),
         (MedicoAgendaDia, "1000013", "Medicina General"),
+        (MedicoConsultas, "1000014", "Medicina General"),
     ];
 
     public static async Task InsertarAsync(NpgsqlConnection conexion)

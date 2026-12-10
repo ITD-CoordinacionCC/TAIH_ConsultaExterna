@@ -66,6 +66,24 @@ public static class ConsultasPrueba
         return (string?)await comando.ExecuteScalarAsync() ?? "sin cita";
     }
 
+    /// <summary>
+    /// "Estado · tipo · motivo · TA · FC · FR · temperatura · saturación · peso · talla" de la consulta
+    /// de la cita, o "sin consulta", para revisar qué se guardó.
+    /// </summary>
+    public static async Task<string> ConsultaDeCitaAsync(string cadena, Guid claveCita)
+    {
+        await using var conexion = new NpgsqlConnection(cadena);
+        await conexion.OpenAsync();
+        await using var comando = new NpgsqlCommand(
+            "SELECT concat_ws(' · ', co.estado, co.tipo, co.motivo_consulta, " +
+            "co.tension_arterial_sistolica || '/' || co.tension_arterial_diastolica, co.frecuencia_cardiaca, " +
+            "co.frecuencia_respiratoria, co.temperatura, co.saturacion_oxigeno, co.peso_kg, co.talla_cm) " +
+            "FROM consultas co JOIN citas ci ON ci.id = co.cita_id WHERE ci.clave = @clave",
+            conexion);
+        comando.Parameters.AddWithValue("clave", claveCita);
+        return (string?)await comando.ExecuteScalarAsync() ?? "sin consulta";
+    }
+
     /// <summary>"N citas · ocupado" o "N citas · libre" del espacio, para revisar qué se guardó.</summary>
     public static async Task<string> EstadoEspacioAsync(string cadena, Guid claveEspacio)
     {
