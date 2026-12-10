@@ -1,0 +1,15 @@
+@model List<ConsultaExterna.Web.Models.CitaModel>
+@using System.Globalization
+
+@* Opciones de la cita para el formulario de Reprogramar; cada una envía la clave de la cita. *@
+@foreach (var cita in Model)
+{
+    <div class="form-check">
+        <input class="form-check-input" type="radio" name="Entrada.ClaveCita" id="cita-@cita.Clave" value="@cita.Clave" />
+        <label class="form-check-label" for="cita-@cita.Clave">
+            @cita.Fecha.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture)
+            @cita.HoraInicio.ToString("HH:mm", CultureInfo.InvariantCulture) a @cita.HoraFin.ToString("HH:mm", CultureInfo.InvariantCulture)
+            · @cita.Medico.Nombre · @cita.Medico.Especialidad · @cita.Consultorio.Nombre
+        </label>
+    </div>
+}

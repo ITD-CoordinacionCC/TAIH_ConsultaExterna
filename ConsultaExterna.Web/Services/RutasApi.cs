@@ -11,6 +11,8 @@ public static class RutasApi
     public const string Pacientes = "api/interna/pacientes";
     public const string Citas = "api/interna/citas";
 
+    public static string Reprogramacion(Guid claveCita) => $"{Citas}/{claveCita}/reprogramacion";
+
     /// <summary>Hub de la API; la Web lo expone en la misma ruta por su proxy.</summary>
     public const string HubDisponibilidad = "/hubs/disponibilidad";
 }
