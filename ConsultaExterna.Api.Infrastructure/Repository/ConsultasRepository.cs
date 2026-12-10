@@ -14,9 +14,9 @@ public sealed class ConsultasRepository : Repository<Consulta>, IConsultasReposi
     private static readonly string Id = ColumnasComunes.Id.Nombre;
     private static readonly string Clave = ColumnasComunes.Clave.Nombre;
 
-    private static readonly string ConsultaParaDiagnostico =
-        $"SELECT co.{Id}, co.{Clave}, co.{CO.Estado.Nombre}, " +
-        $"u.{Clave} AS {nameof(Domain.POCOS.ConsultaParaDiagnostico.ClaveUsuarioMedico)} " +
+    private static readonly string ConsultaParaRegistro =
+        $"SELECT co.{Id}, co.{Clave}, co.{CO.Estado.Nombre}, co.{CO.Tipo.Nombre}, " +
+        $"u.{Clave} AS {nameof(Domain.POCOS.ConsultaParaRegistro.ClaveUsuarioMedico)} " +
         $"FROM {Consulta.Tabla} co JOIN {Cita.Tabla} ci ON ci.{Id} = co.{CO.CitaId.Nombre} " +
         $"JOIN {Espacio.Tabla} e ON e.{Id} = ci.{Cita.Columnas.EspacioId.Nombre} " +
         $"JOIN {HorarioAtencion.Tabla} h ON h.{Id} = e.{E.HorarioId.Nombre} " +
@@ -24,16 +24,16 @@ public sealed class ConsultasRepository : Repository<Consulta>, IConsultasReposi
         $"JOIN {Usuario.Tabla} u ON u.{Id} = m.{Medico.Columnas.UsuarioId.Nombre} " +
         $"WHERE co.{Clave} = @{Clave} FOR UPDATE OF co";
 
-    public async Task<ConsultaParaDiagnostico?> BloquearParaDiagnosticoAsync(
+    public async Task<ConsultaParaRegistro?> BloquearParaRegistroAsync(
         DbTransaction transaccion,
         Guid clave,
         CancellationToken cancellationToken)
     {
         var comando = new CommandDefinition(
-            ConsultaParaDiagnostico,
+            ConsultaParaRegistro,
             Parametros((ColumnasComunes.Clave, clave)),
             transaccion,
             cancellationToken: cancellationToken);
-        return await transaccion.Connection!.QuerySingleOrDefaultAsync<ConsultaParaDiagnostico>(comando);
+        return await transaccion.Connection!.QuerySingleOrDefaultAsync<ConsultaParaRegistro>(comando);
     }
 }

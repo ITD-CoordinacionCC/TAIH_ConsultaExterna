@@ -4,7 +4,7 @@ using ConsultaExterna.Api.Test.BaseDatos;
 using ConsultaExterna.Web.Pages.Consultas;
 using ConsultaExterna.Web.Test.config;
 using ConsultaExterna.Web.Test.Helpers;
-using Diagnosticos = ConsultaExterna.Api.Test.controllers.DiagnosticosControllerTests;
+using ConsultaExterna.Api.Test.Helpers;
 
 namespace ConsultaExterna.Web.Test.pages;
 
@@ -34,11 +34,11 @@ public sealed class RegistrarDiagnosticoTests(FabricaWeb fabrica) : IClassFixtur
         "Elige el diagnóstico.", ConPrincipal)]
     [InlineData(Medico, "09:00", "I10", EntradaDiagnostico.Principal, "", "Walter Cano Gil · 09:00 a 09:30 · Consultorio 2",
         MensajesError.ConsultaCerrada, Sin)]
-    [InlineData(Medico, Diagnosticos.DeOtroMedico, "I10", EntradaDiagnostico.Principal, "", "", MensajesError.ConsultaDeOtroMedico, Sin)]
+    [InlineData(Medico, ClavesConsulta.DeOtroMedico, "I10", EntradaDiagnostico.Principal, "", "", MensajesError.ConsultaDeOtroMedico, Sin)]
     public async Task RegistrarDiagnostico(
         string usuario, string consulta, string codigo, string tipo, string observaciones, string paciente, string mensajes, string guardados)
     {
-        var claveConsulta = await Diagnosticos.ClaveConsultaAsync(fabrica.CadenaConexion, consulta);
+        var claveConsulta = await ClavesConsulta.ClaveAsync(fabrica.CadenaConexion, UsuariosPrueba.MedicoDiagnostico, consulta);
         var cliente = new ClienteWeb(fabrica.CrearCliente());
         using var sesion = await cliente.IniciarSesionAsync(usuario, UsuariosPrueba.Contrasena);
 
