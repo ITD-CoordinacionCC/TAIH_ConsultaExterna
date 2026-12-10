@@ -21,7 +21,8 @@
                 <a class="nav-link" asp-page="/Citas/BuscarPaciente">Buscar paciente</a>
                 <a class="nav-link" asp-page="/Citas/Agendar">Agendar cita</a>
                 <a class="nav-link" asp-page="/Citas/Reprogramar">Reprogramar cita</a>
-                <a class="nav-link me-auto" asp-page="/Citas/Llegada">Registrar llegada</a>
+                <a class="nav-link" asp-page="/Citas/Llegada">Registrar llegada</a>
+                <a class="nav-link me-auto" asp-page="/Citas/Cancelar">Cancelar cita</a>
             }
             @if (User.IsInRole(RolesApi.Medico))
             {

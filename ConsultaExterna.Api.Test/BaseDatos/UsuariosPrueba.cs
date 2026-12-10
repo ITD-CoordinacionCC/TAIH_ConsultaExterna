@@ -54,6 +54,12 @@ public static class UsuariosPrueba
     public const string MedicoHistorial = "medico.historial";
     public const string RecepcionHistorial = "recepcion.historial";
     public const string RecepcionWebHistorial = "recepcion.web.historial";
+    public const string MedicoCancelaciones = "medico.cancelaciones";
+    public const string RecepcionCancelar = "recepcion.cancelar";
+    public const string RecepcionRollbackCancelar = "recepcion.rollback.cancelar";
+    public const string RecepcionSocketCancelar = "recepcion.socket.cancelar";
+    public const string RecepcionWebCancelar = "recepcion.web.cancelar";
+    public const string JefeWebCancelar = "jefe.web.cancelar";
     public const string RecepcionMedicamentos = "recepcion.medicamentos";
 
     public const string RecepcionWeb = "recepcion.web";
@@ -100,6 +106,7 @@ public static class UsuariosPrueba
     public const string MedicaNotas = "Yara Fuentes Lara";
     public const string MedicaPreventivas = "Zoe Andrade Cruz";
     public const string MedicoDelHistorial = "Ramón Beltrán Solís";
+    public const string MedicoDeCancelaciones = "Sergio Treviño Ugalde";
 
     private static readonly List<(string Usuario, string Rol, string Nombre)> Usuarios =
     [
@@ -175,6 +182,12 @@ public static class UsuariosPrueba
         (MedicoHistorial, Roles.Medico, MedicoDelHistorial),
         (RecepcionHistorial, Roles.Recepcion, "Quetzal Uribe Leal"),
         (RecepcionWebHistorial, Roles.Recepcion, "Rocío Valdez Mena"),
+        (MedicoCancelaciones, Roles.Medico, MedicoDeCancelaciones),
+        (RecepcionCancelar, Roles.Recepcion, "Tania Urías Vela"),
+        (RecepcionRollbackCancelar, Roles.Recepcion, "Ulises Varela Wong"),
+        (RecepcionSocketCancelar, Roles.Recepcion, "Vanesa Yáñez Zúñiga"),
+        (RecepcionWebCancelar, Roles.Recepcion, "Walter Zamudio Arce"),
+        (JefeWebCancelar, Roles.JefeServicio, "Ximena Abad Bernal"),
         (RecepcionMedicamentos, Roles.Recepcion, "Fátima Lugo Ríos"),
         (MedicoWebMedicamentos, Roles.Medico, "Gael Ponce Vidal"),
         (RecepcionWebMedicamentos, Roles.Recepcion, "Hilda Cano Ruiz"),
@@ -200,6 +213,7 @@ public static class UsuariosPrueba
         (MedicoNotas, "1000016", "Medicina General"),
         (MedicoPreventivas, "1000017", "Medicina General"),
         (MedicoHistorial, "1000018", "Medicina General"),
+        (MedicoCancelaciones, "1000019", "Medicina General"),
     ];
 
     public static async Task InsertarAsync(NpgsqlConnection conexion)

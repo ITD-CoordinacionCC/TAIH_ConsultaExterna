@@ -3,7 +3,7 @@ using Npgsql;
 namespace ConsultaExterna.Api.Test.BaseDatos;
 
 /// <summary>
-/// Citas sembradas. Cada prueba de los CU-05 y CU-07 a CU-12 usa sus propias citas, para que el orden
+/// Citas sembradas. Cada prueba de los CU-05 a CU-12 usa sus propias citas, para que el orden
 /// de ejecución no importe. Una cita que no está cancelada ocupa su espacio.
 /// </summary>
 public static class CitasPrueba
@@ -14,6 +14,7 @@ public static class CitasPrueba
     private static readonly DateOnly Hoy = HorariosPrueba.FechaDisponibilidad;
     private static readonly DateOnly OtroDia = HorariosPrueba.FechaOtroDiaLlegada;
     private static readonly DateOnly OtroDiaAgenda = HorariosPrueba.FechaOtroDiaAgenda;
+    private static readonly DateOnly Cancelacion = HorariosPrueba.FechaCancelacion;
 
     /// <summary>Cita en el espacio del médico a esa fecha y hora; <c>Llegada</c> en UTC, o nula si no llegó.</summary>
     private sealed record CitaSembrada(
@@ -35,6 +36,13 @@ public static class CitasPrueba
         new(UsuariosPrueba.MedicoReprogramacion, Reprogramacion, new(10, 30), PacientesPrueba.ClaveConCitas, "Agendada"),
         new(UsuariosPrueba.MedicoReprogramacion, Reprogramacion, new(12, 0), PacientesPrueba.ClaveListado, "Agendada"),
         new(UsuariosPrueba.MedicoReprogramacion, Reprogramacion, new(12, 30), PacientesPrueba.ClaveListado, "Cancelada"),
+
+        // CU-06: el médico de las cancelaciones, el 2026-12-16. Cada prueba usa su propia cita.
+        new(UsuariosPrueba.MedicoDeCancelaciones, Cancelacion, new(8, 0), PacientesPrueba.ClaveCancelacion, "Agendada"),
+        new(UsuariosPrueba.MedicoDeCancelaciones, Cancelacion, new(8, 30), PacientesPrueba.ClaveCancelacion, "Agendada"),
+        new(UsuariosPrueba.MedicoDeCancelaciones, Cancelacion, new(9, 0), PacientesPrueba.ClaveCancelacion, "EnEspera"),
+        new(UsuariosPrueba.MedicoDeCancelaciones, Cancelacion, new(9, 30), PacientesPrueba.ClaveCancelacion, "Agendada"),
+        new(UsuariosPrueba.MedicoDeCancelaciones, Cancelacion, new(10, 0), PacientesPrueba.ClaveCancelacion, "Agendada"),
 
         // CU-07: el médico de las llegadas, hoy y el 2026-12-17.
         new(UsuariosPrueba.MedicoLlegada, Hoy, new(8, 0), PacientesPrueba.ClaveLlegada, "Agendada"),

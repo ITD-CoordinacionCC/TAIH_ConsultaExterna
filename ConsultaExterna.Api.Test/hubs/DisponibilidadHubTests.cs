@@ -110,6 +110,29 @@ public sealed class DisponibilidadHubTests(FabricaApi fabrica) : IClassFixture<F
     }
 
     [Theory]
+    [InlineData(UsuariosPrueba.RecepcionSocketCancelar, UsuariosPrueba.MedicoDeCancelaciones + "|2026-12-16|09:30", "09:30:00 libre")]
+    public async Task CancelarCita_NotificaElEspacioLibreDespuesDeGuardarla(string recepcion, string cita, string esperado)
+    {
+        var espacio = (await SolicitudCita.ClaveEspacioAsync(fabrica.CadenaConexion, cita))!.Value;
+        var claveCita = await ConsultasPrueba.ClaveCitaAsync(fabrica.CadenaConexion, espacio);
+        var cliente = new ApiCliente(fabrica.CreateClient());
+        var recibido = new TaskCompletionSource<List<JsonElement>>(TaskCreationOptions.RunContinuationsAsynchronously);
+        await using var conexion = Conectar(await cliente.GetToken(recepcion, UsuariosPrueba.Contrasena));
+        conexion.On<List<JsonElement>>(MensajesSocket.DisponibilidadAgendaCambiada, espacios => recibido.TrySetResult(espacios));
+        await conexion.StartAsync();
+
+        await cliente.AutenticarAsync(recepcion);
+        using var respuesta = await cliente.PostJsonAsync(Rutas.Cancelacion(claveCita), new { motivo = "Ya no puede asistir" });
+        Assert.Equal(HttpStatusCode.OK, respuesta.StatusCode);
+
+        var anunciados = await recibido.Task.WaitAsync(EsperaMaxima);
+        Assert.Equal([espacio], anunciados.ConvertAll(anunciado => anunciado.GetProperty("claveEspacio").GetGuid()));
+        Assert.Equal(esperado, string.Join("; ", anunciados.Select(anunciado =>
+            $"{anunciado.GetProperty("hora").GetString()} {(anunciado.GetProperty("libre").GetBoolean() ? "libre" : "ocupado")}")));
+        Assert.Equal("1 citas · libre", await ConsultasPrueba.EstadoEspacioAsync(fabrica.CadenaConexion, espacio));
+    }
+
+    [Theory]
     [InlineData(Rutas.NegociarHub)]
     public async Task Conectar_SinToken_Regresa401(string ruta)
     {

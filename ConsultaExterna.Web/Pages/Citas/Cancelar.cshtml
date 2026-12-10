@@ -1,0 +1,50 @@
+@page
+@model ConsultaExterna.Web.Pages.Citas.CancelarModel
+@{
+    ViewData["Title"] = "Cancelar cita";
+}
+
+<h1 class="h3 mb-4">Cancelar cita</h1>
+@if (Model.Confirmacion is not null)
+{
+    <div class="alert alert-success" role="status">@Model.Confirmacion</div>
+}
+<form method="get" class="mb-4">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    <div class="row g-3 align-items-end">
+        <div class="col-md-5">
+            <label asp-for="Curp" class="form-label"></label>
+            <input asp-for="Curp" class="form-control text-uppercase" maxlength="18" autocomplete="off" />
+            <span asp-validation-for="Curp" class="text-danger small"></span>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">Buscar</button>
+        </div>
+    </div>
+</form>
+
+@if (Model.Paciente is { } paciente)
+{
+    <p>Paciente: <strong>@paciente.Nombre</strong></p>
+    @if (Model.Citas.Count == 0)
+    {
+        <p class="alert alert-info" role="status">El paciente no tiene citas agendadas.</p>
+    }
+    else
+    {
+        <form method="post">
+            <input type="hidden" asp-for="Curp" id="Curp-cancelar" />
+            <fieldset class="mb-3">
+                <legend class="form-label fs-6">Cita agendada</legend>
+                <partial name="_CitasAgendadas" model="Model.Citas" />
+                <span asp-validation-for="Entrada.ClaveCita" class="text-danger small"></span>
+            </fieldset>
+            <div class="mb-3">
+                <label asp-for="Entrada.Motivo" class="form-label"></label>
+                <textarea asp-for="Entrada.Motivo" class="form-control" rows="3" maxlength="@EntradaCancelacion.MotivoMaximo"></textarea>
+                <span asp-validation-for="Entrada.Motivo" class="text-danger small"></span>
+            </div>
+            <button type="submit" class="btn btn-danger">Cancelar cita</button>
+        </form>
+    }
+}

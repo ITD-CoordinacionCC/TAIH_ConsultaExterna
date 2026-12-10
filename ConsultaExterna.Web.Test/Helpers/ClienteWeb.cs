@@ -100,6 +100,18 @@ public sealed partial class ClienteWeb(HttpClient http)
         });
     }
 
+    /// <summary>CU-06: busca al paciente en la página de cancelación y envía la cita con su motivo.</summary>
+    public async Task<HttpResponseMessage> CancelarCitaAsync(string? curp, Guid? claveCita, string motivo)
+    {
+        var busqueda = await http.GetAsync(
+            curp is null ? RutasWeb.CancelarCita : QueryHelpers.AddQueryString(RutasWeb.CancelarCita, "Curp", curp));
+        return await EnviarFormularioAsync(RutasWeb.CancelarCita, busqueda, "Curp", new()
+        {
+            ["Entrada.ClaveCita"] = claveCita?.ToString() ?? string.Empty,
+            ["Entrada.Motivo"] = motivo,
+        });
+    }
+
     /// <summary>
     /// CU-09: abre la página de la cita y envía su formulario, con la cita y el token que renderiza,
     /// más los campos indicados. Si la API la acepta, sigue la redirección a la agenda.

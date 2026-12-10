@@ -7,8 +7,8 @@ using ConsultaExterna.Api.Infrastructure.Repository;
 namespace ConsultaExterna.Api.Test.Fallas;
 
 /// <summary>
-/// Falla al marcar un espacio como ocupado o libre, cuando la cita ya se guardó (CU-04) o ya se movió
-/// (CU-05): una falla a mitad del guardado.
+/// Falla al marcar un espacio como ocupado o libre, cuando la cita ya se guardó (CU-04), ya se movió
+/// (CU-05) o ya se canceló (CU-06): una falla a mitad del guardado.
 /// </summary>
 public sealed class EspaciosRepositoryConFallaAlMarcar : IEspaciosRepository
 {
@@ -33,6 +33,9 @@ public sealed class EspaciosRepositoryConFallaAlMarcar : IEspaciosRepository
 
     public Task<EspacioDetalle?> BloquearDetalleAsync(DbTransaction transaccion, Guid clave, CancellationToken cancellationToken) =>
         real.BloquearDetalleAsync(transaccion, clave, cancellationToken);
+
+    public Task<EspacioDetalle> BloquearDetallePorIdAsync(DbTransaction transaccion, long espacioId, CancellationToken cancellationToken) =>
+        real.BloquearDetallePorIdAsync(transaccion, espacioId, cancellationToken);
 
     public Task<List<EspacioDetalle>> BloquearDetallesAsync(
         DbTransaction transaccion,

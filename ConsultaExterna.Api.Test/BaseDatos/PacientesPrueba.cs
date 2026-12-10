@@ -16,6 +16,7 @@ public static class PacientesPrueba
     public const string CurpCuerpoNulo = "NULO050505HDGLLL05";
     public const string CurpConCitas = "RIVM850505MDGVRR01";
     public const string CurpLlegada = "SALR700707HDGLMB07";
+    public const string CurpCancelacion = "CANR680808HDGNRC08";
 
     public const string ClaveVigente = "019b0a3c-5d2e-7f10-8a4b-3c2d1e0f9a87";
     public const string ClaveSinVigencia = "019b0a3c-6a11-7c22-9b3d-4e5f60718293";
@@ -24,6 +25,9 @@ public static class PacientesPrueba
     public const string ClaveConCitas = "019b0a3c-9d44-7f55-8e6a-718293a4b5c6";
 
     public const string ClaveLlegada = "019b0a3c-bf66-7177-8a8c-93a4b5c6d7e8";
+
+    /// <summary>Paciente de las cancelaciones (CU-06).</summary>
+    public const string ClaveCancelacion = "019b0a3c-c8ff-7a00-8d15-c2d3e4f5a6b7";
 
     /// <summary>Paciente con citas sembradas que Trabajo Social no necesita conocer: solo se listan.</summary>
     public const string ClaveListado = "019b0a3c-ae55-7066-9f7b-8293a4b5c6d7";
@@ -93,6 +97,17 @@ public static class PacientesPrueba
             primerApellido = "Rivas",
             segundoApellido = "Vera",
             fechaNacimiento = "1985-05-05",
+            sexo = "MUJER",
+            vigenciaDerechos = new { vigente = true, vigenteHasta = "2027-12-31" },
+        },
+        [CurpCancelacion] = new
+        {
+            clave = ClaveCancelacion,
+            curp = CurpCancelacion,
+            nombre = "Carmen",
+            primerApellido = "Anaya",
+            segundoApellido = "Nava",
+            fechaNacimiento = "1968-08-08",
             sexo = "MUJER",
             vigenciaDerechos = new { vigente = true, vigenteHasta = "2027-12-31" },
         },

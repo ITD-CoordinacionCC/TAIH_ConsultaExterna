@@ -45,4 +45,21 @@ public sealed class CitasRollbackTests(FabricaApiConFalla fabrica) : IClassFixtu
         Assert.Equal("1 citas · ocupado", await ConsultasPrueba.EstadoEspacioAsync(fabrica.CadenaConexion, espacioActual));
         Assert.Equal("0 citas · libre", await ConsultasPrueba.EstadoEspacioAsync(fabrica.CadenaConexion, espacioNuevo));
     }
+
+    /// <summary>La cita se cancela y el repositorio falla al liberar su espacio: la cita sigue agendada y su espacio ocupado.</summary>
+    [Theory]
+    [InlineData(UsuariosPrueba.RecepcionRollbackCancelar, UsuariosPrueba.MedicoDeCancelaciones + "|2026-12-16|10:00", "Agendada · - · - · ocupado")]
+    public async Task CancelarCita_SiFallaAMitadDelGuardado_LaCitaSigueAgendada(string usuario, string cita, string guardada)
+    {
+        var espacio = (await SolicitudCita.ClaveEspacioAsync(fabrica.CadenaConexion, cita))!.Value;
+        var claveCita = await ConsultasPrueba.ClaveCitaAsync(fabrica.CadenaConexion, espacio);
+        var cliente = new ApiCliente(fabrica.CreateClient());
+        await cliente.AutenticarAsync(usuario);
+
+        using var respuesta = await cliente.PostJsonAsync(Rutas.Cancelacion(claveCita), new { motivo = "Ya no puede asistir" });
+
+        Assert.Equal(HttpStatusCode.InternalServerError, respuesta.StatusCode);
+        Assert.Equal([MensajesError.ErrorInesperado], await ApiCliente.LeerErroresAsync(respuesta));
+        Assert.Equal(guardada, await ConsultasPrueba.CancelacionAsync(fabrica.CadenaConexion, claveCita));
+    }
 }

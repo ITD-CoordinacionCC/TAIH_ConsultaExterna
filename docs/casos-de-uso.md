@@ -722,3 +722,15 @@ Se registran en `peticiones-modulos-enviadas.md` con su contrato propuesto.
 - La agenda regresa también `clavePaciente`. Toda cita tiene el botón "Historial", que abre la
   página del historial de su paciente; la página muestra la fecha en hora local y ofrece "Anterior"
   desde la página 2 y "Siguiente" cuando la página vino llena.
+- La cancelación (CU-06) es `POST api/interna/citas/{clave}/cancelacion` con `{ motivo }`, solo para
+  recepción. Responde 200 con la clave de la cita, su estado (`CANCELADA`), el motivo y
+  `canceladaEn` en UTC. El motivo, de hasta 200 caracteres, se guarda sin espacios a los lados en
+  `citas.motivo_cancelacion`, y el momento en `citas.cancelada_en` (script
+  `014-cancelacion-cita.sql`).
+- Se puede cancelar cualquier cita `Agendada`, de cualquier fecha; una cita en otro estado responde
+  400. La cita y su espacio se bloquean, la cita pasa a `Cancelada` y el espacio queda libre en una
+  sola transacción; después de confirmarla se emite `DisponibilidadAgendaCambiada` con el espacio
+  libre.
+- La página "Cancelar cita" del menú de recepción busca al paciente por su CURP y ofrece todas sus
+  citas agendadas, con el campo del motivo. Después de cancelar muestra la confirmación y vuelve a
+  cargar la lista, ya sin la cita cancelada.

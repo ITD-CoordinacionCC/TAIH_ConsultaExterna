@@ -28,6 +28,8 @@ public static class Rutas
 
     public static string Reprogramacion(Guid claveCita) => $"{Citas}/{claveCita}/reprogramacion";
     public static string Llegada(Guid claveCita) => $"{Citas}/{claveCita}/llegada";
+
+    public static string Cancelacion(Guid claveCita) => $"{Citas}/{claveCita}/cancelacion";
     public const string HubDisponibilidad = "/hubs/disponibilidad";
     public const string NegociarHub = HubDisponibilidad + "/negotiate?negotiateVersion=1";
     public const string TokenHub = "access_token";

@@ -42,4 +42,11 @@ public sealed class CitasService(HttpClient http) : ICitasService
         using var respuesta = await http.PostAsync(RutasApi.Llegada(claveCita), null, cancellationToken);
         return await LectorRespuestas.LeerAsync<LlegadaCitaModel>(respuesta, cancellationToken);
     }
+
+    public async Task<ResultadoApi<CitaCanceladaModel>> CancelarAsync(Guid claveCita, string motivo, CancellationToken cancellationToken)
+    {
+        using var respuesta = await http.PostAsJsonAsync(
+            RutasApi.Cancelacion(claveCita), new CancelarCitaModel { Motivo = motivo }, cancellationToken);
+        return await LectorRespuestas.LeerAsync<CitaCanceladaModel>(respuesta, cancellationToken);
+    }
 }

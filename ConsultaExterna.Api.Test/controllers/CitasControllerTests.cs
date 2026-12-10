@@ -16,6 +16,9 @@ public sealed class CitasControllerTests(FabricaApi fabrica) : IClassFixture<Fab
     private const string RecepcionLlegada = UsuariosPrueba.RecepcionLlegada;
     private const string RamiroHoy = UsuariosPrueba.MedicoLlegada + "|2026-12-10|";
     private const string RamiroOtroDia = UsuariosPrueba.MedicoLlegada + "|2026-12-17|";
+    private const string RecepcionCancelar = UsuariosPrueba.RecepcionCancelar;
+    private const string Sergio = UsuariosPrueba.MedicoDeCancelaciones + "|2026-12-16|";
+    private const string Motivo = "El paciente ya no puede asistir";
 
     /// <summary>
     /// CU-04 · Agendar cita. El reloj marca el 2026-12-10 a las 09:00 en Durango. El médico de las
@@ -159,12 +162,43 @@ public sealed class CitasControllerTests(FabricaApi fabrica) : IClassFixture<Fab
         Assert.Equal(estadoCita, await ConsultasPrueba.EstadoCitaAsync(fabrica.CadenaConexion, claveCita));
     }
 
+    /// <summary>
+    /// CU-06 · Cancelar cita. La cita se indica por el espacio que ocupa (<c>Médico|fecha|hora</c>).
+    /// Hoy es 2026-12-10 a las 09:00 en Durango (15:00 UTC). El médico de las cancelaciones tiene el
+    /// 2026-12-16 citas agendadas a las 08:00 y 08:30 y una en espera a las 09:00. El motivo se guarda
+    /// sin espacios a los lados. Al final se revisan la cita y su espacio: los rechazos no cancelan la
+    /// cita ni liberan el espacio.
+    /// </summary>
+    [Theory]
+    [InlineData(RecepcionCancelar, Sergio + "08:00", " " + Motivo + " ", HttpStatusCode.OK,
+        "CANCELADA " + Motivo + " 2026-12-10T15:00:00Z", "Cancelada · " + Motivo + " · 2026-12-10T15:00:00Z · libre")]
+    [InlineData(RecepcionCancelar, Sergio + "08:30", " ", HttpStatusCode.BadRequest, "El campo motivo es obligatorio.", "Agendada · - · - · ocupado")]
+    [InlineData(RecepcionCancelar, Sergio + "09:00", Motivo, HttpStatusCode.BadRequest, MensajesError.CitaNoAgendada, "EnEspera · - · - · ocupado")]
+    [InlineData(RecepcionCancelar, SolicitudCita.EspacioInexistente, Motivo, HttpStatusCode.NotFound, MensajesError.CitaNoEncontrada, "sin cita")]
+    [InlineData(UsuariosPrueba.MedicoSinPermisoCitas, Sergio + "08:30", Motivo, HttpStatusCode.Forbidden, MensajesError.SinPermiso,
+        "Agendada · - · - · ocupado")]
+    public async Task CancelarCita(string usuario, string cita, string motivo, HttpStatusCode codigo, string resultado, string guardada)
+    {
+        var espacio = cita == SolicitudCita.EspacioInexistente ? null : await SolicitudCita.ClaveEspacioAsync(fabrica.CadenaConexion, cita);
+        var claveCita = espacio is { } ocupado ? await ConsultasPrueba.ClaveCitaAsync(fabrica.CadenaConexion, ocupado) : Guid.NewGuid();
+        var cliente = new ApiCliente(fabrica.CreateClient());
+        await cliente.AutenticarAsync(usuario);
+
+        using var respuesta = await cliente.PostJsonAsync(Rutas.Cancelacion(claveCita), new { motivo });
+
+        Assert.Equal(codigo, respuesta.StatusCode);
+        using var json = await ApiCliente.LeerJsonAsync(respuesta);
+        Assert.Equal(resultado, ResumirCancelacion(json, claveCita));
+        Assert.Equal(guardada, await ConsultasPrueba.CancelacionAsync(fabrica.CadenaConexion, claveCita));
+    }
+
     /// <summary>Ningún endpoint de citas responde sin token.</summary>
     [Theory]
     [InlineData("POST", Rutas.Citas)]
     [InlineData("GET", Rutas.Citas + "?clavePaciente=" + PacientesPrueba.ClaveListado)]
     [InlineData("POST", Rutas.Citas + "/" + PacientesPrueba.ClaveListado + "/reprogramacion")]
     [InlineData("POST", Rutas.Citas + "/" + PacientesPrueba.ClaveListado + "/llegada")]
+    [InlineData("POST", Rutas.Citas + "/" + PacientesPrueba.ClaveListado + "/cancelacion")]
     public async Task Citas_SinToken_Regresa401(string metodo, string ruta)
     {
         var cliente = new ApiCliente(fabrica.CreateClient());
@@ -188,6 +222,20 @@ public sealed class CitasControllerTests(FabricaApi fabrica) : IClassFixture<Fab
     }
 
     /// <summary>"ESTADO llegadaEn" de la cita en espera, si es la que se pidió, o los errores.</summary>
+    /// <summary>"ESTADO motivo canceladaEn" de la cita cancelada, si es la pedida, o los errores.</summary>
+    private static string ResumirCancelacion(System.Text.Json.JsonDocument json, Guid claveCita)
+    {
+        if (json.RootElement.TryGetProperty("errors", out _))
+        {
+            return SolicitudCita.Resumir(json);
+        }
+
+        var atributos = ApiCliente.Atributos(json);
+        Assert.Equal(claveCita, atributos.GetProperty("clave").GetGuid());
+        return $"{atributos.GetProperty("estado").GetString()} {atributos.GetProperty("motivo").GetString()} " +
+            atributos.GetProperty("canceladaEn").GetString();
+    }
+
     private static string ResumirLlegada(System.Text.Json.JsonDocument json, Guid claveCita)
     {
         if (json.RootElement.TryGetProperty("errors", out _))
