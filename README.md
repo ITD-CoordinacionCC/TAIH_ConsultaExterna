@@ -24,13 +24,15 @@ Tiene su propia API, su propia base de datos (principal y réplica) y su propia 
 | `ConsultaExterna.Web` | Interfaz con Razor Pages (MVVM) y `Dockerfile` |
 | `ConsultaExterna.Api.Test`, `ConsultaExterna.Web.Test` | Pruebas con xUnit y `WebApplicationFactory` |
 | `database` | Esquema numerado (`scripts/`), replicación (`replicacion/`) e inicialización de la principal |
+| `simuladores` | Mappings de WireMock de cada módulo que aún no está disponible |
 
 ## Uso local
 
 1. Copia `.env.example` como `.env` y llena cada valor. Las contraseñas no deben llevar `;` ni
    `|`. Los usuarios de `USUARIOS_INICIALES` se crean solo la primera vez, con el volumen vacío;
    los médicos llevan además su cédula profesional y su especialidad. Las especialidades y los
-   consultorios los carga `database/scripts/003-catalogos.sql`.
+   consultorios los carga `database/scripts/003-catalogos.sql`. Con `COMPOSE_PROFILES=simuladores`
+   se levantan también los simuladores de los otros módulos (ver [Otros módulos](#otros-módulos-y-simuladores)).
 2. Publica y levanta los contenedores:
 
    ```bash
@@ -68,6 +70,31 @@ Los puertos se cambian en `.env` para que varios módulos convivan en la misma m
 - La fecha y las horas de los horarios son del reloj local del hospital, cuya zona se configura
   en `Hospital:ZonaHoraria` (`America/Monterrey`).
 
+## Otros módulos y simuladores
+
+Consulta Externa consume las API externas de otros módulos según los contratos de
+`peticiones-modulos-enviadas.md`. Cada módulo se configura en `Modulos:<Modulo>`:
+
+| Módulo | Petición | Variables de `.env` | Simulador |
+|---|---|---|---|
+| Trabajo Social | ENV-001 | `TRABAJO_SOCIAL_URL`, `TRABAJO_SOCIAL_TOKEN` | `simuladores/trabajo-social` |
+
+- El tiempo de espera va en `appsettings.json` (`Modulos:<Modulo>:TimeoutSegundos`); la URL y el
+  token de la cuenta de servicio, solo en variables de entorno. Con el token vacío, las
+  solicitudes van sin `Authorization`.
+- Si el otro módulo no responde, falla, se pasa del tiempo de espera o regresa un cuerpo que no
+  sigue el contrato, la API responde 503.
+- Mientras un módulo no esté disponible, su URL apunta a un simulador de WireMock
+  (`wiremock/wiremock:3.13.2`) que responde según el contrato. Los simuladores se levantan con
+  `COMPOSE_PROFILES=simuladores` en `.env`. Cuando el módulo real esté disponible, solo cambia su
+  URL en `.env` y se borra su simulador.
+- El simulador de Trabajo Social (`http://simulador-trabajo-social:8080/`) conoce dos CURP:
+  `PEGJ800101HDGRRN09`, con vigencia, y `LOXA750315MDGPXN04`, sin vigencia. Cualquier otra
+  responde 404.
+- Las pruebas nunca llaman a otro módulo ni a un simulador: la `WebApplicationFactory` reemplaza
+  el handler del cliente por uno falso (`ConsultaExterna.Api.Test/Helpers/TrabajoSocialFalso.cs`)
+  que responde según el contrato, incluidas las fallas.
+
 ## Pruebas
 
 Las pruebas crean desde cero sus propias bases en un PostgreSQL 18 que indica la variable
@@ -94,10 +121,11 @@ El despliegue se omite mientras no exista la variable `DEPLOY_HOST`. Se configur
 *Settings → Secrets and variables → Actions*:
 
 - **Variables:** `DEPLOY_HOST`, `DEPLOY_PORT`, `DEPLOY_USER`, `DEPLOY_PATH`, `API_PUERTO`,
-  `WEB_PUERTO`, `DB_PRINCIPAL_PUERTO` y `DB_REPLICA_PUERTO`.
+  `WEB_PUERTO`, `DB_PRINCIPAL_PUERTO`, `DB_REPLICA_PUERTO`, `COMPOSE_PROFILES` y
+  `TRABAJO_SOCIAL_URL`.
 - **Secrets:** `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`, `POSTGRES_DB`, `POSTGRES_USER`,
   `POSTGRES_PASSWORD`, `DB_APP_USUARIO`, `DB_APP_CONTRASENA`, `REPLICACION_USUARIO`,
-  `REPLICACION_CONTRASENA`, `JWT_LLAVE_FIRMA` y `USUARIOS_INICIALES`.
+  `REPLICACION_CONTRASENA`, `JWT_LLAVE_FIRMA`, `USUARIOS_INICIALES` y `TRABAJO_SOCIAL_TOKEN`.
 
 La Web escucha en HTTP dentro de su contenedor. Su cookie de sesión es `Secure`, así que fuera de
 `localhost` necesita HTTPS delante, por ejemplo un proxy del servidor.
