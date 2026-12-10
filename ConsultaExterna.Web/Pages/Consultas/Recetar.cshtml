@@ -1,0 +1,38 @@
+@page
+@model ConsultaExterna.Web.Pages.Consultas.RecetarModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "Emitir receta";
+}
+
+<h1 class="h3 mb-4">Emitir receta</h1>
+@if (Model.Cita is { } cita)
+{
+    <dl class="row">
+        <dt class="col-sm-3">Paciente</dt>
+        <dd class="col-sm-9">@cita.NombrePaciente</dd>
+        <dt class="col-sm-3">Cita</dt>
+        <dd class="col-sm-9">@cita.HoraInicio.ToString("HH:mm", CultureInfo.InvariantCulture) a @cita.HoraFin.ToString("HH:mm", CultureInfo.InvariantCulture) · @cita.Consultorio.Nombre</dd>
+    </dl>
+}
+<p class="text-body-secondary">
+    Captura hasta @RecetarModel.Renglones medicamentos con su clave del cuadro básico; los renglones vacíos no se envían.
+    La receta se envía a Farmacia y la consulta admite una sola.
+    <a asp-page="/Medicamentos/Buscar" target="_blank" rel="noopener">Buscar medicamento</a>
+</p>
+<form method="post">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="ClaveConsulta" />
+    @for (var i = 0; i < Model.Partidas.Count; i++)
+    {
+        <fieldset class="row g-2 mb-3 border-bottom pb-3">
+            <legend class="h6">Medicamento @(i + 1)</legend>
+            <partial name="_RenglonReceta" for="Partidas[i]" />
+        </fieldset>
+    }
+
+    <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-success">Emitir receta</button>
+        <a class="btn btn-outline-secondary" asp-page="/Agenda/Index">Volver a mi agenda</a>
+    </div>
+</form>

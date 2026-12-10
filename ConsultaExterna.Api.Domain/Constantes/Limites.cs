@@ -30,4 +30,16 @@ public static class Limites
     public const string PesoMaximoKg = "350";
     public const int TallaMinimaCm = 30;
     public const int TallaMaximaCm = 250;
+
+    /// <summary>Partidas de una receta (CU-17).</summary>
+    public const int PartidasMinimas = 1;
+    public const int PartidasMaximas = 5;
+
+    /// <summary>Cada cuántas horas se toma un medicamento.</summary>
+    public const int FrecuenciaHorasMinima = 1;
+    public const int FrecuenciaHorasMaxima = 24;
+    public const int DuracionDiasMinima = 1;
+    public const int DuracionDiasMaxima = 365;
+    public const int CantidadMinima = 1;
+    public const int CantidadMaxima = 99;
 }

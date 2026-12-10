@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using ConsultaExterna.Api.Application.Commands.CerrarConsulta;
+using ConsultaExterna.Api.Application.Commands.EmitirReceta;
 using ConsultaExterna.Api.Application.Commands.IniciarConsulta;
 using ConsultaExterna.Api.Application.Commands.RegistrarAccionPreventiva;
 using ConsultaExterna.Api.Application.Commands.RegistrarDiagnostico;
@@ -112,6 +113,24 @@ public sealed class ConsultasController(ISender sender) : ControllerBase
     }
 
     /// <summary>El médico es el usuario del token: el claim sub lleva la clave del usuario.</summary>
+    /// <summary>
+    /// CU-17: el médico emite la receta de su consulta abierta, con una a cinco partidas, y la envía a
+    /// Farmacia. Una consulta tiene a lo más una receta.
+    /// </summary>
+    [HttpPost("{clave:guid}/receta")]
+    [ProducesResponseType<Respuesta<RecetaResponse>>(StatusCodes.Status201Created)]
+    [ProducesResponseType<RespuestaErrores>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<RespuestaErrores>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<RespuestaErrores>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<RespuestaErrores>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<RespuestaErrores>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<RespuestaErrores>(StatusCodes.Status503ServiceUnavailable)]
+    public async Task<IActionResult> EmitirReceta(Guid clave, EmitirRecetaRequest request, CancellationToken cancellationToken)
+    {
+        var resultado = await sender.Send(new EmitirRecetaCommand(clave, ClaveUsuario(), request.APartidas()), cancellationToken);
+        return resultado.ARespuesta(TiposRecurso.Receta, StatusCodes.Status201Created);
+    }
+
     /// <summary>
     /// CU-20: la hoja de indicaciones de una consulta cerrada, para entregarla al paciente y su
     /// familia. Cualquier médico la puede consultar.

@@ -70,6 +70,7 @@ else
                         }
                         @if (AgendaModel.PuedeRegistrarEnConsulta(cita))
                         {
+                            <a class="btn btn-sm btn-outline-primary" asp-page="/Consultas/Recetar" asp-route-ClaveConsulta="@cita.ClaveConsulta">Emitir receta</a>
                             <a class="btn btn-sm btn-success" asp-page="/Consultas/Cerrar" asp-route-ClaveConsulta="@cita.ClaveConsulta">Cerrar consulta</a>
                         }
                     </td>

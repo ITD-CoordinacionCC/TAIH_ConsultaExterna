@@ -133,6 +133,12 @@ public sealed partial class ClienteWeb(HttpClient http)
         Dictionary<string, string> campos) =>
         EnviarYSeguirAsync(RutasWeb.CerrarConsulta, "ClaveConsulta", claveConsulta, campos);
 
+    /// <summary>CU-17: como <see cref="IniciarConsultaAsync"/>, con la página de la receta de la consulta.</summary>
+    public Task<(HttpResponseMessage Pagina, HttpResponseMessage Respuesta)> EmitirRecetaAsync(
+        Guid claveConsulta,
+        Dictionary<string, string> campos) =>
+        EnviarYSeguirAsync(RutasWeb.EmitirReceta, "ClaveConsulta", claveConsulta, campos);
+
     /// <summary>
     /// Abre la página del recurso indicado, envía su formulario con la clave y el token que renderiza
     /// más los campos indicados y, si la página redirige, sigue la redirección.

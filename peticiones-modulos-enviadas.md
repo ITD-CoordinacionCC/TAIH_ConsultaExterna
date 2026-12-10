@@ -462,6 +462,8 @@ Aplican a todas las peticiones de abajo, salvo que el otro equipo acuerde algo d
     - Los médicos de Consulta Externa no tienen hoy un `medicoPersonalUuid`.
     - Ningún caso de uso de Consulta Externa valida alergias contra Expediente; falta acordar qué
       valor se manda en `alergiasValidadasExpediente`.
+    - Mientras se resuelven, Consulta Externa manda la clave pública del médico en
+      `medicoPersonalUuid` y `false` en `alergiasValidadasExpediente`.
 
 ## ENV-006 · Recibir una solicitud de estudio de imagen
 

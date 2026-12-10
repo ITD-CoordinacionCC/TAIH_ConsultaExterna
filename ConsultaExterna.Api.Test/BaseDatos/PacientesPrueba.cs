@@ -32,6 +32,9 @@ public static class PacientesPrueba
     /// </summary>
     public const string ClaveCierre = "019b0a3c-d100-7b11-8e26-d3e4f5a6b7c8";
 
+    /// <summary>Paciente de las recetas (CU-17).</summary>
+    public const string ClaveReceta = "019b0a3c-f100-7b11-8e26-d3e4f5a6b7ca";
+
     /// <summary>Paciente de la hoja de indicaciones (CU-20).</summary>
     public const string ClaveHoja = "019b0a3c-e100-7b11-8e26-d3e4f5a6b7c9";
     public const string ClaveSinExpediente = "019b0a3c-d211-7c22-9f37-e4f5a6b7c8d9";

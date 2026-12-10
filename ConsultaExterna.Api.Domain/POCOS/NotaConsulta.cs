@@ -29,6 +29,9 @@ public sealed class NotaConsulta
 
     public List<AccionPreventivaNota> AccionesPreventivas { get; init; } = [];
 
+    /// <summary>La receta de la consulta (CU-17); nula si no tiene.</summary>
+    public RecetaNota? Receta { get; init; }
+
     public bool TienePrincipal => Diagnosticos.Exists(diagnostico => diagnostico.Tipo == TipoDiagnostico.Principal);
 }
 
@@ -37,3 +40,5 @@ public sealed record DiagnosticoNota(string CodigoCie10, string Descripcion, Tip
 public sealed record EvolucionNota(string Evolucion, RespuestaTratamiento RespuestaTratamiento, string AjusteTratamiento);
 
 public sealed record AccionPreventivaNota(TipoAccionPreventiva Tipo, string Descripcion, string? Resultado);
+
+public sealed record RecetaNota(string Folio, List<NuevaPartida> Partidas);

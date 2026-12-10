@@ -26,5 +26,6 @@ public sealed class ConsultarHistorialHandler(IConexionesBaseDatos conexiones, I
         filas[0].Estado,
         [.. filas
             .Where(fila => fila.TipoDiagnostico is not null)
-            .Select(fila => new DiagnosticoHistorialResponse(fila.CodigoCie10!, fila.DescripcionCie10!, fila.TipoDiagnostico!.Value))]);
+            .Select(fila => new DiagnosticoHistorialResponse(fila.CodigoCie10!, fila.DescripcionCie10!, fila.TipoDiagnostico!.Value))],
+        filas[0].AReceta());
 }

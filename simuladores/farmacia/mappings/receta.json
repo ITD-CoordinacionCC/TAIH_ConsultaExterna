@@ -1,0 +1,30 @@
+{
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/recetas",
+    "headers": { "Authorization": { "matches": "Bearer .+" } },
+    "bodyPatterns": [
+      { "matchesJsonPath": "$.data.attributes[?(@.moduloOrigen == 'CE')]" },
+      { "matchesJsonPath": "$.data.attributes.folioReferencia" },
+      { "matchesJsonPath": "$.data.attributes.pacienteUuid" },
+      { "matchesJsonPath": "$.data.attributes.partidas[0]" }
+    ]
+  },
+  "response": {
+    "status": 201,
+    "headers": { "Content-Type": "application/json" },
+    "transformers": ["response-template"],
+    "jsonBody": {
+      "data": {
+        "type": "receta",
+        "attributes": {
+          "folioReceta": "FAR-{{jsonPath request.body '$.data.attributes.folioReferencia'}}",
+          "estado": "LISTA_PARA_RECOGER",
+          "foliosVales": [],
+          "observacionesClinicas": [],
+          "motivoRechazo": null
+        }
+      }
+    }
+  }
+}

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -22,6 +23,10 @@ public sealed class ExpedienteCliente(HttpClient http, ILogger<ExpedienteCliente
     public const string TipoRecurso = "documentoClinico";
     public const string TipoDocumento = "NOTA_MEDICA";
     public const string TipoNota = "CONSULTA";
+
+    /// <summary>Frecuencia de una partida como la propone ENV-003: <c>{0}</c> es el número de horas.</summary>
+    public const string FrecuenciaEnHoras = "Cada {0} horas";
+    public const string FrecuenciaCadaHora = "Cada hora";
 
     /// <summary>camelCase, catálogos como <c>PRIMERA_VEZ</c> y fechas sin zona (<see cref="DateTime"/> sin <c>Kind</c>).</summary>
     private static readonly JsonSerializerOptions Opciones = new(JsonSerializerDefaults.Web)
@@ -86,10 +91,34 @@ public sealed class ExpedienteCliente(HttpClient http, ILogger<ExpedienteCliente
                 Diagnosticos = consulta.Diagnosticos,
                 NotaEvolucion = consulta.NotaEvolucion,
                 AccionesPreventivas = consulta.AccionesPreventivas,
+                Receta = consulta.Receta is { } receta
+                    ? new RecetaContenido(receta.Folio, receta.Partidas.ConvertAll(APartida))
+                    : null,
                 PlanManejo = nota.PlanManejo,
             },
         }));
     }
+
+    /// <summary>Partida de la receta con la frecuencia en texto y la clave como <c>claveCuadroBasico</c>, como pide ENV-003.</summary>
+    private static PartidaContenido APartida(NuevaPartida partida) => new(
+        partida.ClaveMedicamento,
+        partida.Dosis,
+        partida.ViaAdministracion,
+        partida.FrecuenciaHoras == Limites.FrecuenciaHorasMinima
+            ? FrecuenciaCadaHora
+            : string.Format(CultureInfo.InvariantCulture, FrecuenciaEnHoras, partida.FrecuenciaHoras),
+        partida.DuracionDias,
+        partida.Cantidad);
+
+    private sealed record RecetaContenido(string Folio, List<PartidaContenido> Partidas);
+
+    private sealed record PartidaContenido(
+        string ClaveCuadroBasico,
+        string Dosis,
+        Domain.Enums.ViaAdministracion ViaAdministracion,
+        string Frecuencia,
+        int DuracionDias,
+        int Cantidad);
 
     private sealed record SolicitudDocumento(RecursoDocumento Data);
 
@@ -115,8 +144,8 @@ public sealed class ExpedienteCliente(HttpClient http, ILogger<ExpedienteCliente
     }
 
     /// <summary>
-    /// Contenido de la nota. La receta, los estudios y las referencias los agregan los CU-17, CU-14 y
-    /// CU-18; mientras no existan, viajan vacíos como pide el contrato.
+    /// Contenido de la nota. Los estudios y las referencias los agregan los CU-14 y CU-18; mientras no
+    /// existan, viajan vacíos como pide el contrato.
     /// </summary>
     private sealed class ContenidoNota
     {
@@ -140,7 +169,7 @@ public sealed class ExpedienteCliente(HttpClient http, ILogger<ExpedienteCliente
 
         public List<AccionPreventivaNota> AccionesPreventivas { get; init; } = [];
 
-        public object? Receta { get; init; }
+        public RecetaContenido? Receta { get; init; }
 
         public List<object> EstudiosSolicitados { get; init; } = [];
 

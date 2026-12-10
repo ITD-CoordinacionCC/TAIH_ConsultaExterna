@@ -1,0 +1,34 @@
+@model ConsultaExterna.Web.Pages.Consultas.EntradaPartida
+@* Los campos de un renglón de la receta (CU-17); sus nombres llevan el prefijo del renglón. *@
+    <div class="col-md-3">
+        <label asp-for="ClaveMedicamento" class="form-label"></label>
+        <input asp-for="ClaveMedicamento" class="form-control" maxlength="@EntradaPartida.LongitudClave" />
+        <span asp-validation-for="ClaveMedicamento" class="text-danger small"></span>
+    </div>
+    <div class="col-md-2">
+        <label asp-for="Dosis" class="form-label"></label>
+        <input asp-for="Dosis" class="form-control" maxlength="@EntradaPartida.LongitudDosis" />
+        <span asp-validation-for="Dosis" class="text-danger small"></span>
+    </div>
+    <div class="col-md-2">
+        <label asp-for="ViaAdministracion" class="form-label"></label>
+        <select asp-for="ViaAdministracion" asp-items="EntradaPartida.OpcionesVia" class="form-select">
+            <option value="">Elige…</option>
+        </select>
+        <span asp-validation-for="ViaAdministracion" class="text-danger small"></span>
+    </div>
+    <div class="col-md-2">
+        <label asp-for="FrecuenciaHoras" class="form-label"></label>
+        <input asp-for="FrecuenciaHoras" type="number" min="1" max="@EntradaPartida.FrecuenciaMaxima" class="form-control" />
+        <span asp-validation-for="FrecuenciaHoras" class="text-danger small"></span>
+    </div>
+    <div class="col-md-1">
+        <label asp-for="DuracionDias" class="form-label"></label>
+        <input asp-for="DuracionDias" type="number" min="1" max="@EntradaPartida.DuracionMaxima" class="form-control" />
+        <span asp-validation-for="DuracionDias" class="text-danger small"></span>
+    </div>
+    <div class="col-md-2">
+        <label asp-for="Cantidad" class="form-label"></label>
+        <input asp-for="Cantidad" type="number" min="1" max="@EntradaPartida.CantidadMaxima" class="form-control" />
+        <span asp-validation-for="Cantidad" class="text-danger small"></span>
+    </div>
