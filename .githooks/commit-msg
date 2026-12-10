@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# commit-msg
+# 1) Elimina cualquier atribución a Claude / Claude Code del mensaje.
+# 2) Valida que el mensaje tenga título (Conventional Commits) y descripción.
+set -euo pipefail
+
+archivo="$1"
+
+fallar() {
+  echo "commit-msg: $1" >&2
+  echo "Formato esperado:" >&2
+  echo "  <tipo>(<alcance>): <título, máximo 72 caracteres>" >&2
+  echo "" >&2
+  echo "  <Descripción: qué cambia y por qué.>" >&2
+  echo "Tipos: feat, fix, test, refactor, docs, chore, ci, build" >&2
+  exit 1
+}
+
+# 1) Quitar atribuciones de IA (no toca los Co-authored-by de personas).
+sed -i -E \
+  -e '/^[[:space:]]*Co-[Aa]uthored-[Bb]y:.*([Cc]laude|[Aa]nthropic)/d' \
+  -e '/^[[:space:]]*Claude-Session:/d' \
+  -e '/Generated with .*Claude( Code)?/d' \
+  "$archivo"
+
+# Quitar líneas en blanco sobrantes al final.
+contenido="$(cat "$archivo")"
+printf '%s\n' "$contenido" > "$archivo"
+
+# 2) Validar título y descripción (se ignoran las líneas de comentario).
+mapfile -t lineas < <(grep -v '^#' "$archivo" || true)
+titulo="${lineas[0]:-}"
+
+case "$titulo" in
+  "Merge "*|"Revert "*|"fixup! "*|"squash! "*|"amend! "*) exit 0 ;;
+esac
+
+regex='^(feat|fix|test|refactor|docs|chore|ci|build)(\([a-z0-9-]+\))?: .+$'
+[[ "$titulo" =~ $regex ]] || fallar "el título no sigue Conventional Commits."
+[ "${#titulo}" -le 72 ] || fallar "el título tiene más de 72 caracteres."
+[ -z "${lineas[1]:-}" ] || fallar "falta la línea en blanco entre el título y la descripción."
+[ "${#lineas[@]}" -ge 3 ] || fallar "falta la descripción."
+
+descripcion="$(printf '%s\n' "${lineas[@]:2}" | grep -v '^[[:space:]]*$' || true)"
+[ -n "$descripcion" ] || fallar "la descripción está vacía."
+
+exit 0
