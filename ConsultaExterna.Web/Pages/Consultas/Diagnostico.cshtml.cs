@@ -3,6 +3,7 @@ using ConsultaExterna.Web.Models;
 using ConsultaExterna.Web.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace ConsultaExterna.Web.Pages.Consultas;
 
@@ -28,7 +29,12 @@ public sealed class DiagnosticoModel(
     /// <summary>La cita de la consulta en la agenda de hoy del médico; nula si no está en ella.</summary>
     public CitaAgendaModel? Cita { get; private set; }
 
-    public List<Cie10Model> Catalogo { get; private set; } = [];
+    /// <summary>Opciones del catálogo CIE-10: "código · descripción" y el código.</summary>
+    public List<SelectListItem> Codigos { get; private set; } = [];
+
+    public List<SelectListItem> Tipos { get; } = OpcionesLista.Desde(EntradaDiagnostico.Tipos);
+
+    public List<SelectListItem> Certezas { get; } = OpcionesLista.Desde(EntradaDiagnostico.Certezas);
 
     /// <summary>Confirmación del último diagnóstico; vacía mientras no se registre ninguno.</summary>
     public string? Confirmacion { get; private set; }
@@ -62,7 +68,7 @@ public sealed class DiagnosticoModel(
     {
         var catalogo = await cie10.ListarAsync(cancellationToken);
         catalogo.Errores.ForEach(error => ModelState.AddModelError(string.Empty, error));
-        Catalogo = catalogo.Datos!;
+        Codigos = catalogo.Datos!.ConvertAll(codigo => new SelectListItem($"{codigo.Codigo} · {codigo.Descripcion}", codigo.Codigo));
 
         var deHoy = await agenda.ConsultarAsync(reloj.Hoy(), cancellationToken);
         deHoy.Errores.ForEach(error => ModelState.AddModelError(string.Empty, error));

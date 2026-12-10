@@ -25,22 +25,21 @@
     <div class="row g-3">
         <div class="col-md-6">
             <label asp-for="Entrada.CodigoCie10" class="form-label"></label>
-            <select asp-for="Entrada.CodigoCie10" class="form-select"
-                    asp-items="@(new SelectList(Model.Catalogo.Select(codigo => new { codigo.Codigo, Texto = codigo.Codigo + " · " + codigo.Descripcion }), "Codigo", "Texto"))">
+            <select asp-for="Entrada.CodigoCie10" asp-items="Model.Codigos" class="form-select">
                 <option value="">Elige…</option>
             </select>
             <span asp-validation-for="Entrada.CodigoCie10" class="text-danger small"></span>
         </div>
         <div class="col-md-3">
             <label asp-for="Entrada.Tipo" class="form-label"></label>
-            <select asp-for="Entrada.Tipo" class="form-select" asp-items="@(new SelectList(EntradaDiagnostico.Tipos, "Key", "Value"))">
+            <select asp-for="Entrada.Tipo" asp-items="Model.Tipos" class="form-select">
                 <option value="">Elige…</option>
             </select>
             <span asp-validation-for="Entrada.Tipo" class="text-danger small"></span>
         </div>
         <div class="col-md-3">
             <label asp-for="Entrada.Certeza" class="form-label"></label>
-            <select asp-for="Entrada.Certeza" class="form-select" asp-items="@(new SelectList(EntradaDiagnostico.Certezas, "Key", "Value"))">
+            <select asp-for="Entrada.Certeza" asp-items="Model.Certezas" class="form-select">
                 <option value="">Elige…</option>
             </select>
             <span asp-validation-for="Entrada.Certeza" class="text-danger small"></span>
