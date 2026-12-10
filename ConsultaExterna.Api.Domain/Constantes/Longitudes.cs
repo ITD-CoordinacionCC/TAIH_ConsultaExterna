@@ -13,4 +13,6 @@ public static class Longitudes
     public const int Rol = 20;
     public const int NombreEspecialidad = 100;
     public const int NombreConsultorio = 50;
+    public const int MotivoCita = 200;
+    public const int EstadoCita = 20;
 }

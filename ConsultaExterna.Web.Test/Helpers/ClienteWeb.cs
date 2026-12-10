@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Net;
 using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.WebUtilities;
 using ConsultaExterna.Api.Test.Helpers;
 
 namespace ConsultaExterna.Web.Test.Helpers;
@@ -69,6 +70,34 @@ public sealed partial class ClienteWeb(HttpClient http)
         return await http.GetAsync(consulta.Ruta(RutasWeb.ConsultarDisponibilidad, especialidades, medicos));
     }
 
+    /// <summary>
+    /// Busca al paciente y los espacios libres en la página del CU-04 y envía el formulario de la cita
+    /// con sus campos ocultos (la búsqueda, el paciente encontrado y el token), el espacio indicado
+    /// (vacío si es nulo) y el motivo. Si la página no ofrece el formulario, regresa la búsqueda.
+    /// </summary>
+    public async Task<HttpResponseMessage> AgendarCitaAsync(SolicitudAgenda solicitud, Guid? claveEspacio)
+    {
+        using var pagina = await http.GetAsync(RutasWeb.AgendarCita);
+        var filtro = solicitud.Filtro(Opciones(await pagina.Content.ReadAsStringAsync(), "Filtro_ClaveEspecialidad"));
+        var busqueda = await http.GetAsync(QueryHelpers.AddQueryString(RutasWeb.AgendarCita, filtro!));
+        var campos = new Dictionary<string, string>();
+        foreach (var oculto in CampoOculto().Matches(await busqueda.Content.ReadAsStringAsync()).Select(campo => campo.Value))
+        {
+            // El token aparece en cada formulario de la página; todos sirven.
+            campos[Atributo(oculto, "name")] = WebUtility.HtmlDecode(Atributo(oculto, "value"));
+        }
+
+        if (!campos.ContainsKey("Entrada.ClavePaciente"))
+        {
+            return busqueda;
+        }
+
+        busqueda.Dispose();
+        campos["Entrada.ClaveEspacio"] = claveEspacio?.ToString() ?? string.Empty;
+        campos["Entrada.Motivo"] = solicitud.MotivoCompleto;
+        return await PostFormularioAsync(RutasWeb.AgendarCita, campos);
+    }
+
     /// <summary>Celdas de cada fila de la tabla separadas por " · ", y las filas por "; ".</summary>
     public static string Filas(string html) => string.Join("; ", Fila().Matches(html)
         .Select(fila => string.Join(" · ", Celda().Matches(fila.Groups[1].Value)
@@ -113,6 +142,12 @@ public sealed partial class ClienteWeb(HttpClient http)
 
     [GeneratedRegex("<tr>\\s*(<td>.*?)</tr>", RegexOptions.Singleline)]
     private static partial Regex Fila();
+
+    private static string Atributo(string etiqueta, string nombre) =>
+        new Regex($" {nombre}=\"([^\"]*)\"").Match(etiqueta).Groups[1].Value;
+
+    [GeneratedRegex("<input [^>]*type=\"hidden\"[^>]*>")]
+    private static partial Regex CampoOculto();
 
     [GeneratedRegex("<td>(.*?)</td>", RegexOptions.Singleline)]
     private static partial Regex Celda();

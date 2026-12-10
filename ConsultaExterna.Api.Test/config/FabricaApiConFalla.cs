@@ -5,9 +5,12 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace ConsultaExterna.Api.Test.config;
 
-/// <summary>API cuyo repositorio de espacios falla a mitad del guardado, para probar el rollback.</summary>
+/// <summary>API cuyos repositorios de espacios fallan a mitad del guardado, para probar el rollback.</summary>
 public sealed class FabricaApiConFalla : FabricaApi
 {
-    protected override void AjustarServicios(IServiceCollection servicios) =>
+    protected override void AjustarServicios(IServiceCollection servicios)
+    {
         servicios.AddScoped<IRepository<Espacio>, EspaciosRepositoryConFalla>();
+        servicios.AddScoped<IEspaciosRepository, EspaciosRepositoryConFallaAlOcupar>();
+    }
 }

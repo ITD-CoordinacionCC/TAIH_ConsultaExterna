@@ -88,9 +88,10 @@ Consulta Externa consume las API externas de otros módulos según los contratos
   (`wiremock/wiremock:3.13.2`) que responde según el contrato. Los simuladores se levantan con
   `COMPOSE_PROFILES=simuladores` en `.env`. Cuando el módulo real esté disponible, solo cambia su
   URL en `.env` y se borra su simulador.
-- El simulador de Trabajo Social (`http://simulador-trabajo-social:8080/`) conoce dos CURP:
-  `PEGJ800101HDGRRN09`, con vigencia, y `LOXA750315MDGPXN04`, sin vigencia. Cualquier otra
-  responde 404.
+- El simulador de Trabajo Social (`http://simulador-trabajo-social:8080/`) conoce a dos
+  pacientes, que se buscan por su CURP o por su clave: `PEGJ800101HDGRRN09`
+  (`019b0a3c-5d2e-7f10-8a4b-3c2d1e0f9a87`), con vigencia, y `LOXA750315MDGPXN04`
+  (`019b0a3c-6a11-7c22-9b3d-4e5f60718293`), sin vigencia. Cualquier otro responde 404.
 - Las pruebas nunca llaman a otro módulo ni a un simulador: la `WebApplicationFactory` reemplaza
   el handler del cliente por uno falso (`ConsultaExterna.Api.Test/Helpers/TrabajoSocialFalso.cs`)
   que responde según el contrato, incluidas las fallas.

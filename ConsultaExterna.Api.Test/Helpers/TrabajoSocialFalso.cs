@@ -21,7 +21,7 @@ public sealed class TrabajoSocialFalso : HttpMessageHandler
             return new HttpResponseMessage(HttpStatusCode.Unauthorized);
         }
 
-        var curp = QueryHelpers.ParseQuery(request.RequestUri!.Query)["curp"].ToString();
+        var curp = Curp(request.RequestUri!);
         switch (curp)
         {
             case PacientesPrueba.CurpConError:
@@ -34,6 +34,8 @@ public sealed class TrabajoSocialFalso : HttpMessageHandler
                 break;
             case PacientesPrueba.CurpRespuestaInvalida:
                 return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{ \"data\": ") };
+            case PacientesPrueba.CurpCuerpoNulo:
+                return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("null") };
         }
 
         return PacientesPrueba.Registrados.TryGetValue(curp, out var paciente)
@@ -42,5 +44,17 @@ public sealed class TrabajoSocialFalso : HttpMessageHandler
                 Content = JsonContent.Create(new { data = new { type = "paciente", attributes = paciente } }),
             }
             : new HttpResponseMessage(HttpStatusCode.NotFound);
+    }
+
+    /// <summary>
+    /// La CURP del query string en la búsqueda por CURP; en la búsqueda por clave
+    /// (<c>/pacientes/{clave}</c>), la CURP que le corresponde, o vacía si no la conoce.
+    /// </summary>
+    private static string Curp(Uri uri)
+    {
+        var segmento = uri.Segments[^1];
+        return Guid.TryParse(segmento, out _)
+            ? PacientesPrueba.PorClave.GetValueOrDefault(segmento, string.Empty)
+            : QueryHelpers.ParseQuery(uri.Query)["curp"].ToString();
     }
 }

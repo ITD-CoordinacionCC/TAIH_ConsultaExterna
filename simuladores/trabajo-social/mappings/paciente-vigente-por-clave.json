@@ -1,0 +1,30 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/externa/v1/pacientes/019b0a3c-5d2e-7f10-8a4b-3c2d1e0f9a87"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "data": {
+        "type": "paciente",
+        "attributes": {
+          "clave": "019b0a3c-5d2e-7f10-8a4b-3c2d1e0f9a87",
+          "curp": "PEGJ800101HDGRRN09",
+          "nombre": "Juan",
+          "primerApellido": "Pérez",
+          "segundoApellido": "García",
+          "fechaNacimiento": "1980-01-01",
+          "sexo": "HOMBRE",
+          "vigenciaDerechos": {
+            "vigente": true,
+            "vigenteHasta": "2027-06-30"
+          }
+        }
+      }
+    }
+  }
+}

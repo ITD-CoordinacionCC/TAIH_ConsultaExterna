@@ -51,6 +51,34 @@ public sealed class DisponibilidadHubTests(FabricaApi fabrica) : IClassFixture<F
         Assert.Equal(espacios.Count, await ConsultasPrueba.ContarEspaciosAsync(fabrica.CadenaConexion, claves));
     }
 
+    /// <summary>Al agendar una cita, el socket anuncia el espacio ocupado, y para entonces la cita ya está guardada.</summary>
+    [Theory]
+    [InlineData(UsuariosPrueba.RecepcionSocketCita, PacientesPrueba.ClaveVigente,
+        UsuariosPrueba.MedicoCitas + "|2026-12-11|11:00", "Medicina Interna · 2026-12-11 11:00:00 · ocupado")]
+    public async Task AgendarCita_NotificaElEspacioOcupadoDespuesDeGuardarla(
+        string recepcion, string paciente, string espacio, string esperado)
+    {
+        var solicitud = new SolicitudCita(paciente, espacio, "Control");
+        var claveEspacio = await solicitud.ClaveEspacioAsync(fabrica.CadenaConexion);
+        var cliente = new ApiCliente(fabrica.CreateClient());
+        var recibido = new TaskCompletionSource<List<JsonElement>>(TaskCreationOptions.RunContinuationsAsynchronously);
+        await using var conexion = Conectar(await cliente.GetToken(recepcion, UsuariosPrueba.Contrasena));
+        conexion.On<List<JsonElement>>(MensajesSocket.DisponibilidadAgendaCambiada, espacios => recibido.TrySetResult(espacios));
+        await conexion.StartAsync();
+
+        await cliente.AutenticarAsync(recepcion);
+        using var respuesta = await cliente.PostJsonAsync(Rutas.Citas, solicitud.Cuerpo(claveEspacio));
+        Assert.Equal(HttpStatusCode.Created, respuesta.StatusCode);
+
+        var anunciado = Assert.Single(await recibido.Task.WaitAsync(EsperaMaxima));
+        Assert.Equal(claveEspacio, anunciado.GetProperty("claveEspacio").GetGuid());
+        var libre = anunciado.GetProperty("libre").GetBoolean() ? "libre" : "ocupado";
+        Assert.Equal(esperado,
+            $"{anunciado.GetProperty("especialidad").GetString()} · {anunciado.GetProperty("fecha").GetString()} " +
+            $"{anunciado.GetProperty("hora").GetString()} · {libre}");
+        Assert.Equal("1 citas · ocupado", await ConsultasPrueba.EstadoEspacioAsync(fabrica.CadenaConexion, claveEspacio!.Value));
+    }
+
     [Theory]
     [InlineData(Rutas.NegociarHub)]
     public async Task Conectar_SinToken_Regresa401(string ruta)
