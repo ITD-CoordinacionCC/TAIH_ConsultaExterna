@@ -10,7 +10,8 @@ namespace ConsultaExterna.Web.Pages.Agenda;
 /// <summary>
 /// CU-08 · Consultar agenda del médico. Abre con la fecha de hoy del reloj del hospital. Desde cada
 /// cita en espera se inicia su consulta (CU-09), y desde cada cita en consulta se registran sus
-/// diagnósticos (CU-10) y, si es subsecuente, su nota de evolución (CU-11).
+/// diagnósticos (CU-10) y acciones preventivas (CU-12) y, si es subsecuente, su nota de evolución
+/// (CU-11).
 /// </summary>
 public sealed class AgendaModel(IAgendaService agenda, RelojHospital reloj) : PageModel
 {
@@ -52,8 +53,8 @@ public sealed class AgendaModel(IAgendaService agenda, RelojHospital reloj) : Pa
     /// <summary>Solo de una cita en espera se puede iniciar la consulta (CU-09).</summary>
     public static bool PuedeIniciarConsulta(CitaAgendaModel cita) => cita.Estado == EnEspera;
 
-    /// <summary>Solo en la consulta abierta de una cita en consulta se registran diagnósticos (CU-10).</summary>
-    public static bool PuedeRegistrarDiagnostico(CitaAgendaModel cita) => cita.ClaveConsulta is not null && cita.Estado == EnConsulta;
+    /// <summary>Solo en la consulta abierta de una cita en consulta se registran diagnósticos (CU-10) y acciones preventivas (CU-12).</summary>
+    public static bool PuedeRegistrarEnConsulta(CitaAgendaModel cita) => cita.ClaveConsulta is not null && cita.Estado == EnConsulta;
 
     /// <summary>Solo la consulta subsecuente de una cita en consulta lleva nota de evolución (CU-11).</summary>
     public static bool PuedeRegistrarNota(CitaAgendaModel cita) => cita.TipoConsulta == Subsecuente && cita.Estado == EnConsulta;

@@ -143,23 +143,35 @@ public sealed partial class ClienteWeb(HttpClient http)
         return (pagina, await http.GetAsync(destino));
     }
 
+    /// <summary>CU-10: envía el formulario de la página del diagnóstico (ver <see cref="EnviarEnConsultaAsync"/>).</summary>
+    public Task<(string Pagina, HttpResponseMessage Respuesta)> RegistrarDiagnosticoAsync(
+        Guid claveConsulta,
+        Dictionary<string, string> campos) =>
+        EnviarEnConsultaAsync(RutasWeb.RegistrarDiagnostico, claveConsulta, campos);
+
+    /// <summary>CU-12: como <see cref="RegistrarDiagnosticoAsync"/>, con la página de las acciones preventivas.</summary>
+    public Task<(string Pagina, HttpResponseMessage Respuesta)> RegistrarAccionPreventivaAsync(
+        Guid claveConsulta,
+        Dictionary<string, string> campos) =>
+        EnviarEnConsultaAsync(RutasWeb.AccionPreventiva, claveConsulta, campos);
+
     /// <summary>
-    /// CU-10: abre la página de la consulta y envía su formulario, con la consulta y el token que
-    /// renderiza, más los campos indicados. Regresa la página abierta y la respuesta del envío.
+    /// Abre la página de la consulta y envía su formulario, con la consulta y el token que renderiza,
+    /// más los campos indicados. Regresa el HTML de la página abierta y la respuesta del envío.
     /// </summary>
-    public async Task<(string Pagina, HttpResponseMessage Respuesta)> RegistrarDiagnosticoAsync(
+    private async Task<(string Pagina, HttpResponseMessage Respuesta)> EnviarEnConsultaAsync(
+        string ruta,
         Guid claveConsulta,
         Dictionary<string, string> campos)
     {
-        using var pagina = await http.GetAsync(
-            QueryHelpers.AddQueryString(RutasWeb.RegistrarDiagnostico, "ClaveConsulta", claveConsulta.ToString()));
+        using var pagina = await http.GetAsync(QueryHelpers.AddQueryString(ruta, "ClaveConsulta", claveConsulta.ToString()));
         var html = await pagina.Content.ReadAsStringAsync();
         var formulario = new Dictionary<string, string>(campos)
         {
             ["ClaveConsulta"] = claveConsulta.ToString(),
             [CampoAntifalsificacion] = TokenAntifalsificacion().Match(html).Groups[1].Value,
         };
-        return (html, await PostFormularioAsync(RutasWeb.RegistrarDiagnostico, formulario));
+        return (html, await PostFormularioAsync(ruta, formulario));
     }
 
     /// <summary>Texto de cada celda de cada fila de la tabla, separadas por " · ", y las filas por "; ".</summary>
