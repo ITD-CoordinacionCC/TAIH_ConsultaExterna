@@ -1,0 +1,26 @@
+@page
+@model ConsultaExterna.Web.Pages.Acceso.IniciarSesionModel
+@{
+    ViewData["Title"] = "Iniciar sesión";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-4">
+        <h1 class="h3 mb-4">Iniciar sesión</h1>
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <input type="hidden" asp-for="ReturnUrl" />
+            <div class="mb-3">
+                <label asp-for="Entrada.Usuario" class="form-label"></label>
+                <input asp-for="Entrada.Usuario" class="form-control" autocomplete="username" />
+                <span asp-validation-for="Entrada.Usuario" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Entrada.Contrasena" class="form-label"></label>
+                <input asp-for="Entrada.Contrasena" class="form-control" autocomplete="current-password" />
+                <span asp-validation-for="Entrada.Contrasena" class="text-danger small"></span>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Entrar</button>
+        </form>
+    </div>
+</div>
