@@ -25,6 +25,10 @@ public sealed class Cita : IEntidad
         Columnas.Motivo, Columnas.Estado, Columnas.AgendadaEn,
     ];
 
+    public long Id { get; init; }
+
+    public Guid Clave { get; init; }
+
     public long EspacioId { get; init; }
 
     public Guid ClavePaciente { get; init; }

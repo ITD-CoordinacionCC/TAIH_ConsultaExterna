@@ -14,15 +14,18 @@ public sealed record SolicitudCita(string ClavePaciente, string Espacio, string 
     public const string EspacioInexistente = "inexistente";
 
     /// <summary>Clave del espacio en la base de pruebas, o nula si no se envía.</summary>
-    public async Task<Guid?> ClaveEspacioAsync(string cadena)
+    public Task<Guid?> ClaveEspacioAsync(string cadena) => ClaveEspacioAsync(cadena, Espacio);
+
+    /// <summary>Clave del espacio <c>Médico|fecha|hora</c>; <c>inexistente</c> da una que no existe y un texto vacío, nula.</summary>
+    public static async Task<Guid?> ClaveEspacioAsync(string cadena, string espacio)
     {
-        if (Espacio.Length == 0)
+        if (espacio.Length == 0)
         {
             return null;
         }
 
-        var partes = Espacio.Split('|');
-        return Espacio == EspacioInexistente
+        var partes = espacio.Split('|');
+        return espacio == EspacioInexistente
             ? Guid.Parse("019b0a3c-0000-7000-8000-000000000000")
             : await ConsultasPrueba.ClaveEspacioAsync(
                 cadena,
@@ -41,18 +44,22 @@ public sealed record SolicitudCita(string ClavePaciente, string Espacio, string 
         motivo = MotivoCompleto,
     };
 
-    /// <summary>"fecha inicio-fin médico consultorio" de la cita agendada, o los errores de la respuesta.</summary>
-    public static string Resumir(JsonDocument json)
-    {
-        if (json.RootElement.TryGetProperty("errors", out var errores))
-        {
-            return string.Join(" ", errores.EnumerateArray().Select(error => error.GetString()));
-        }
+    /// <summary>"fecha inicio-fin médico consultorio" de la cita, o los errores de la respuesta.</summary>
+    public static string Resumir(JsonDocument json) =>
+        json.RootElement.TryGetProperty("errors", out var errores)
+            ? string.Join(" ", errores.EnumerateArray().Select(error => error.GetString()))
+            : Resumir(ApiCliente.Atributos(json));
 
-        var cita = ApiCliente.Atributos(json);
-        return $"{cita.GetProperty("fecha").GetString()} " +
-            $"{cita.GetProperty("horaInicio").GetString()}-{cita.GetProperty("horaFin").GetString()} " +
-            $"{cita.GetProperty("medico").GetProperty("nombre").GetString()} " +
-            $"{cita.GetProperty("consultorio").GetProperty("nombre").GetString()}";
-    }
+    /// <summary>Cada cita de la lista resumida como en <see cref="Resumir(JsonDocument)"/>, separadas por "; ", o los errores.</summary>
+    public static string ResumirLista(JsonDocument json) =>
+        json.RootElement.TryGetProperty("errors", out _)
+            ? Resumir(json)
+            : string.Join("; ", json.RootElement.GetProperty("data").EnumerateArray()
+                .Select(recurso => Resumir(recurso.GetProperty("attributes"))));
+
+    private static string Resumir(JsonElement cita) =>
+        $"{cita.GetProperty("fecha").GetString()} " +
+        $"{cita.GetProperty("horaInicio").GetString()}-{cita.GetProperty("horaFin").GetString()} " +
+        $"{cita.GetProperty("medico").GetProperty("nombre").GetString()} " +
+        $"{cita.GetProperty("consultorio").GetProperty("nombre").GetString()}";
 }

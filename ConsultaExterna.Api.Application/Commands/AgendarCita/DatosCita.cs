@@ -1,14 +1,13 @@
 using ConsultaExterna.Api.Application.Interfaces;
-using ConsultaExterna.Api.Domain.Entidades;
 
 namespace ConsultaExterna.Api.Application.Commands.AgendarCita;
 
-/// <summary>Acceso a datos del CU-04: la conexión de escritura y los repositorios que comparten su transacción.</summary>
-public sealed class DatosCita(IConexionesBaseDatos conexiones, IEspaciosRepository espacios, IRepository<Cita> citas)
+/// <summary>Acceso a datos de los CU-04 y CU-05: la conexión de escritura y los repositorios que comparten su transacción.</summary>
+public sealed class DatosCita(IConexionesBaseDatos conexiones, IEspaciosRepository espacios, ICitasRepository citas)
 {
     public IConexionesBaseDatos Conexiones => conexiones;
 
     public IEspaciosRepository Espacios => espacios;
 
-    public IRepository<Cita> Citas => citas;
+    public ICitasRepository Citas => citas;
 }

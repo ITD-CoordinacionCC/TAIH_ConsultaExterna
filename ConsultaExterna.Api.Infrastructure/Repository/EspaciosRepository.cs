@@ -30,33 +30,24 @@ public sealed class EspaciosRepository : Repository<Espacio>, IEspaciosRepositor
         $"s.{Especialidad.Columnas.Nombre.Nombre} AS {nameof(EspacioDisponible.Especialidad)}, " +
         $"c.{Clave} AS {nameof(EspacioDisponible.ClaveConsultorio)}, " +
         $"c.{Consultorio.Columnas.Nombre.Nombre} AS {nameof(EspacioDisponible.NombreConsultorio)} " +
-        $"FROM {Espacio.Tabla} e " +
-        $"JOIN {HorarioAtencion.Tabla} h ON h.{Id} = e.{E.HorarioId.Nombre} " +
-        $"JOIN {Medico.Tabla} m ON m.{Id} = h.{H.MedicoId.Nombre} " +
-        $"JOIN {Usuario.Tabla} u ON u.{Id} = m.{M.UsuarioId.Nombre} " +
-        $"JOIN {Especialidad.Tabla} s ON s.{Id} = m.{M.EspecialidadId.Nombre} " +
-        $"JOIN {Consultorio.Tabla} c ON c.{Id} = h.{H.ConsultorioId.Nombre} " +
+        $"FROM {UnionesEspacio.Tablas} " +
         $"WHERE s.{Clave} = @{ClaveEspecialidad.Nombre} AND h.{H.Fecha.Nombre} = @{H.Fecha.Nombre} " +
         $"AND (@{ClaveMedico.Nombre} IS NULL OR m.{Clave} = @{ClaveMedico.Nombre}) " +
         $"AND NOT e.{E.Ocupado.Nombre} " +
         $"AND h.{H.Fecha.Nombre} + e.{E.HoraInicio.Nombre} > @{Ahora.Nombre} " +
         $"ORDER BY e.{E.HoraInicio.Nombre}, u.{Usuario.Columnas.Nombre.Nombre}";
 
-    /// <summary>Solo bloquea la fila del espacio (<c>FOR UPDATE OF e</c>), no la de su médico ni su consultorio.</summary>
+    /// <summary>Los bloqueos solo toman la fila del espacio (<c>FOR UPDATE OF e</c>), no la de su médico ni su consultorio.</summary>
+    private static readonly string SeleccionDetalle =
+        $"SELECT e.{Id}, e.{Clave}, e.{E.Ocupado.Nombre}, {UnionesEspacio.Datos} FROM {UnionesEspacio.Tablas} ";
+
     private static readonly string ConsultaDetalle =
-        $"SELECT e.{Id}, e.{Clave}, h.{H.Fecha.Nombre}, e.{E.HoraInicio.Nombre}, e.{E.HoraFin.Nombre}, e.{E.Ocupado.Nombre}, " +
-        $"m.{Clave} AS {nameof(EspacioDetalle.ClaveMedico)}, " +
-        $"u.{Usuario.Columnas.Nombre.Nombre} AS {nameof(EspacioDetalle.NombreMedico)}, " +
-        $"s.{Especialidad.Columnas.Nombre.Nombre} AS {nameof(EspacioDetalle.Especialidad)}, " +
-        $"c.{Clave} AS {nameof(EspacioDetalle.ClaveConsultorio)}, " +
-        $"c.{Consultorio.Columnas.Nombre.Nombre} AS {nameof(EspacioDetalle.NombreConsultorio)} " +
-        $"FROM {Espacio.Tabla} e " +
-        $"JOIN {HorarioAtencion.Tabla} h ON h.{Id} = e.{E.HorarioId.Nombre} " +
-        $"JOIN {Medico.Tabla} m ON m.{Id} = h.{H.MedicoId.Nombre} " +
-        $"JOIN {Usuario.Tabla} u ON u.{Id} = m.{M.UsuarioId.Nombre} " +
-        $"JOIN {Especialidad.Tabla} s ON s.{Id} = m.{M.EspecialidadId.Nombre} " +
-        $"JOIN {Consultorio.Tabla} c ON c.{Id} = h.{H.ConsultorioId.Nombre} " +
-        $"WHERE e.{Clave} = @{ClaveEspacio.Nombre} FOR UPDATE OF e";
+        $"{SeleccionDetalle}WHERE e.{Clave} = @{ClaveEspacio.Nombre} FOR UPDATE OF e";
+
+    /// <summary>Con <c>ORDER BY</c>, PostgreSQL bloquea las filas en ese orden.</summary>
+    private static readonly string ConsultaDetalles =
+        $"{SeleccionDetalle}WHERE e.{Id} = @{IdEspacio.Nombre} OR e.{Clave} = @{ClaveEspacio.Nombre} " +
+        $"ORDER BY e.{Id} FOR UPDATE OF e";
 
     private static readonly string ActualizacionOcupado =
         $"UPDATE {Espacio.Tabla} SET {E.Ocupado.Nombre} = @{E.Ocupado.Nombre} WHERE {Id} = @{IdEspacio.Nombre}";
@@ -80,6 +71,20 @@ public sealed class EspaciosRepository : Repository<Espacio>, IEspaciosRepositor
         var comando = new CommandDefinition(
             ConsultaDetalle, Parametros((ClaveEspacio, clave)), transaccion, cancellationToken: cancellationToken);
         return await transaccion.Connection!.QuerySingleOrDefaultAsync<EspacioDetalle>(comando);
+    }
+
+    public async Task<List<EspacioDetalle>> BloquearDetallesAsync(
+        DbTransaction transaccion,
+        long espacioActualId,
+        Guid claveNuevo,
+        CancellationToken cancellationToken)
+    {
+        var comando = new CommandDefinition(
+            ConsultaDetalles,
+            Parametros((IdEspacio, espacioActualId), (ClaveEspacio, claveNuevo)),
+            transaccion,
+            cancellationToken: cancellationToken);
+        return (await transaccion.Connection!.QueryAsync<EspacioDetalle>(comando)).AsList();
     }
 
     public async Task MarcarOcupadoAsync(DbTransaction transaccion, long espacioId, bool ocupado, CancellationToken cancellationToken)

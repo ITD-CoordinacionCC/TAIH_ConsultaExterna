@@ -11,6 +11,6 @@ public sealed class FabricaApiConFalla : FabricaApi
     protected override void AjustarServicios(IServiceCollection servicios)
     {
         servicios.AddScoped<IRepository<Espacio>, EspaciosRepositoryConFalla>();
-        servicios.AddScoped<IEspaciosRepository, EspaciosRepositoryConFallaAlOcupar>();
+        servicios.AddScoped<IEspaciosRepository, EspaciosRepositoryConFallaAlMarcar>();
     }
 }

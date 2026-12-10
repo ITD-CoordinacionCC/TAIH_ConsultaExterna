@@ -32,6 +32,9 @@ public static class UsuariosPrueba
     public const string MedicoSinPermisoCitas = "medico.sin.permiso.citas";
     public const string RecepcionRollbackCita = "recepcion.rollback.cita";
     public const string RecepcionSocketCita = "recepcion.socket.cita";
+    public const string RecepcionReprogramar = "recepcion.reprogramar";
+    public const string RecepcionRollbackReprogramar = "recepcion.rollback.reprogramar";
+    public const string RecepcionSocketReprogramar = "recepcion.socket.reprogramar";
 
     public const string RecepcionWeb = "recepcion.web";
     public const string MedicoWebIncorrecta = "medico.web.incorrecta";
@@ -46,6 +49,8 @@ public static class UsuariosPrueba
     public const string JefeWebPacientes = "jefe.web.pacientes";
     public const string RecepcionWebCitas = "recepcion.web.citas";
     public const string JefeWebCitas = "jefe.web.citas";
+    public const string RecepcionWebReprogramar = "recepcion.web.reprogramar";
+    public const string JefeWebReprogramar = "jefe.web.reprogramar";
 
     public const string NombreMedicoToken = "Laura Méndez Ruiz";
     public const string NombreServicioToken = "Farmacia";
@@ -62,6 +67,7 @@ public static class UsuariosPrueba
     public const string MedicoTraumaTarde = "Nora Gil Ochoa";
     public const string MedicoWebSocket = "Lucía Mora Díaz";
     public const string MedicoCitas = "Diego Salas Rey";
+    public const string MedicoReprogramacion = "Elena Vargas Ruiz";
 
     private static readonly List<(string Usuario, Rol Rol, string Nombre)> Usuarios =
     [
@@ -90,6 +96,9 @@ public static class UsuariosPrueba
         (MedicoSinPermisoCitas, Rol.Medico, "Julio Vera Sáenz"),
         (RecepcionRollbackCita, Rol.Recepcion, "Marcos Gil Torres"),
         (RecepcionSocketCita, Rol.Recepcion, "Noemí Cruz Peña"),
+        (RecepcionReprogramar, Rol.Recepcion, "Sonia Paredes Lugo"),
+        (RecepcionRollbackReprogramar, Rol.Recepcion, "Rubén Ochoa Mena"),
+        (RecepcionSocketReprogramar, Rol.Recepcion, "Clara Ibáñez Soto"),
         (RecepcionWebDisponibilidad, Rol.Recepcion, "Gloria Peña Ruiz"),
         (JefeWebDisponibilidad, Rol.JefeServicio, "Ramón Ayala Gil"),
         (RecepcionWebSocket, Rol.Recepcion, "Clara Ortiz Mena"),
@@ -98,6 +107,8 @@ public static class UsuariosPrueba
         (JefeWebPacientes, Rol.JefeServicio, "Arturo Bravo Lara"),
         (RecepcionWebCitas, Rol.Recepcion, "Lidia Mora Salas"),
         (JefeWebCitas, Rol.JefeServicio, "Tomás Ibarra Luna"),
+        (RecepcionWebReprogramar, Rol.Recepcion, "Inés Duarte Rojas"),
+        (JefeWebReprogramar, Rol.JefeServicio, "Hernán Solís Vega"),
         ("medico.agenda", Rol.Medico, MedicoAgenda),
         ("medico.ocupado", Rol.Medico, MedicoOcupado),
         ("medico.consultorio.ocupado", Rol.Medico, MedicoConsultorioOcupado),
@@ -108,6 +119,7 @@ public static class UsuariosPrueba
         ("medico.trauma.tarde", Rol.Medico, MedicoTraumaTarde),
         ("medico.web.socket", Rol.Medico, MedicoWebSocket),
         ("medico.agenda.citas", Rol.Medico, MedicoCitas),
+        ("medico.agenda.reprogramar", Rol.Medico, MedicoReprogramacion),
     ];
 
     private static readonly List<(string Usuario, string Cedula, string Especialidad)> Medicos =
@@ -122,6 +134,7 @@ public static class UsuariosPrueba
         ("medico.trauma.tarde", "1000008", "Traumatología y Ortopedia"),
         ("medico.web.socket", "1000009", "Medicina General"),
         ("medico.agenda.citas", "1000010", "Medicina Interna"),
+        ("medico.agenda.reprogramar", "1000011", "Medicina Interna"),
     ];
 
     public static async Task InsertarAsync(NpgsqlConnection conexion)

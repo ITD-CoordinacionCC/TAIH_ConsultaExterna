@@ -1,0 +1,43 @@
+@page
+@model ConsultaExterna.Web.Pages.Citas.ReprogramarModel
+@{
+    ViewData["Title"] = "Reprogramar cita";
+}
+
+<h1 class="h3 mb-4">Reprogramar cita</h1>
+@if (Model.Confirmacion is not null)
+{
+    <div class="alert alert-success" role="status">@Model.Confirmacion</div>
+}
+<partial name="_BusquedaCita" model="Model" />
+
+@if (Model.Paciente is not null)
+{
+    @if (Model.Citas.Count == 0)
+    {
+        <p class="alert alert-info" role="status">El paciente no tiene citas agendadas.</p>
+    }
+    else if (Model.Espacios.Count == 0)
+    {
+        <p class="alert alert-info" role="status">No hay espacios libres para esa especialidad y fecha.</p>
+    }
+    else
+    {
+        <form method="post">
+            <input type="hidden" asp-for="Filtro.Curp" />
+            <input type="hidden" asp-for="Filtro.ClaveEspecialidad" />
+            <input type="hidden" asp-for="Filtro.Fecha" />
+            <fieldset class="mb-3">
+                <legend class="form-label fs-6">Cita</legend>
+                <partial name="_CitasAgendadas" model="Model.Citas" />
+                <span asp-validation-for="Entrada.ClaveCita" class="text-danger small"></span>
+            </fieldset>
+            <fieldset class="mb-3">
+                <legend class="form-label fs-6">Nuevo espacio</legend>
+                <partial name="_EspaciosLibres" model="Model.Espacios" />
+                <span asp-validation-for="Entrada.ClaveEspacio" class="text-danger small"></span>
+            </fieldset>
+            <button type="submit" class="btn btn-primary">Reprogramar</button>
+        </form>
+    }
+}

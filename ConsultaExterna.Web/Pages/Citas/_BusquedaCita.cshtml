@@ -1,0 +1,42 @@
+@model ConsultaExterna.Web.Pages.Citas.BusquedaCitaModel
+
+@* Búsqueda del paciente por su CURP y de los espacios libres, y la ficha del paciente encontrado. *@
+<form method="get" class="mb-4">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    <div class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label asp-for="Filtro.Curp" class="form-label"></label>
+            <input asp-for="Filtro.Curp" class="form-control text-uppercase" maxlength="18" autocomplete="off" />
+            <span asp-validation-for="Filtro.Curp" class="text-danger small"></span>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="Filtro.ClaveEspecialidad" class="form-label"></label>
+            <select asp-for="Filtro.ClaveEspecialidad" asp-items="Model.Especialidades" class="form-select">
+                <option value="">Elige una especialidad</option>
+            </select>
+            <span asp-validation-for="Filtro.ClaveEspecialidad" class="text-danger small"></span>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="Filtro.Fecha" class="form-label"></label>
+            <input asp-for="Filtro.Fecha" type="date" class="form-control" />
+            <span asp-validation-for="Filtro.Fecha" class="text-danger small"></span>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">Buscar</button>
+        </div>
+    </div>
+</form>
+
+@if (Model.Paciente is { } paciente)
+{
+    <section class="card mb-4">
+        <div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-4">Paciente</dt>
+                <dd class="col-sm-8">@paciente.Nombre</dd>
+                <dt class="col-sm-4">Vigencia de derechos</dt>
+                <dd class="col-sm-8">@(paciente.Vigente ? "Vigente" : "Sin vigencia")</dd>
+            </dl>
+        </div>
+    </section>
+}

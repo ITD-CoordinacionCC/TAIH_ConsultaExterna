@@ -6,10 +6,13 @@ using ConsultaExterna.Api.Infrastructure.Repository;
 
 namespace ConsultaExterna.Api.Test.Fallas;
 
-/// <summary>Falla al marcar el espacio como ocupado, cuando la cita ya se guardó: una falla a mitad del guardado.</summary>
-public sealed class EspaciosRepositoryConFallaAlOcupar : IEspaciosRepository
+/// <summary>
+/// Falla al marcar un espacio como ocupado o libre, cuando la cita ya se guardó (CU-04) o ya se movió
+/// (CU-05): una falla a mitad del guardado.
+/// </summary>
+public sealed class EspaciosRepositoryConFallaAlMarcar : IEspaciosRepository
 {
-    public const string Mensaje = "Falla simulada al ocupar el espacio.";
+    public const string Mensaje = "Falla simulada al marcar el espacio.";
 
     private readonly EspaciosRepository real = new();
 
@@ -30,6 +33,13 @@ public sealed class EspaciosRepositoryConFallaAlOcupar : IEspaciosRepository
 
     public Task<EspacioDetalle?> BloquearDetalleAsync(DbTransaction transaccion, Guid clave, CancellationToken cancellationToken) =>
         real.BloquearDetalleAsync(transaccion, clave, cancellationToken);
+
+    public Task<List<EspacioDetalle>> BloquearDetallesAsync(
+        DbTransaction transaccion,
+        long espacioActualId,
+        Guid claveNuevo,
+        CancellationToken cancellationToken) =>
+        real.BloquearDetallesAsync(transaccion, espacioActualId, claveNuevo, cancellationToken);
 
     public Task MarcarOcupadoAsync(DbTransaction transaccion, long espacioId, bool ocupado, CancellationToken cancellationToken) =>
         throw new InvalidOperationException(Mensaje);

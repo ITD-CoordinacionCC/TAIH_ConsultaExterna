@@ -14,6 +14,7 @@ public static class RutasApi
     public const string Espacios = Interna + "/espacios";
     public const string Pacientes = Interna + "/pacientes";
     public const string Citas = Interna + "/citas";
+    public const string Reprogramacion = "reprogramacion";
 
     public const string Hubs = "/hubs";
     public const string HubDisponibilidad = Hubs + "/disponibilidad";

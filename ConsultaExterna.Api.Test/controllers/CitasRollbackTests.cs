@@ -24,4 +24,25 @@ public sealed class CitasRollbackTests(FabricaApiConFalla fabrica) : IClassFixtu
         Assert.Equal([MensajesError.ErrorInesperado], await ApiCliente.LeerErroresAsync(respuesta));
         Assert.Equal("0 citas · libre", await ConsultasPrueba.EstadoEspacioAsync(fabrica.CadenaConexion, claveEspacio!.Value));
     }
+
+    /// <summary>La cita se mueve y el repositorio falla al liberar su espacio: la cita queda en su espacio original.</summary>
+    [Theory]
+    [InlineData(UsuariosPrueba.RecepcionRollbackReprogramar,
+        UsuariosPrueba.MedicoReprogramacion + "|2026-12-14|09:30", UsuariosPrueba.MedicoReprogramacion + "|2026-12-14|11:30")]
+    public async Task ReprogramarCita_SiFallaAMitadDelGuardado_LaCitaQuedaEnSuEspacio(string usuario, string cita, string espacio)
+    {
+        var espacioActual = (await SolicitudCita.ClaveEspacioAsync(fabrica.CadenaConexion, cita))!.Value;
+        var espacioNuevo = (await SolicitudCita.ClaveEspacioAsync(fabrica.CadenaConexion, espacio))!.Value;
+        var claveCita = await ConsultasPrueba.ClaveCitaAsync(fabrica.CadenaConexion, espacioActual);
+        var cliente = new ApiCliente(fabrica.CreateClient());
+        await cliente.AutenticarAsync(usuario);
+
+        using var respuesta = await cliente.PostJsonAsync(Rutas.Reprogramacion(claveCita), new { claveEspacio = espacioNuevo });
+
+        Assert.Equal(HttpStatusCode.InternalServerError, respuesta.StatusCode);
+        Assert.Equal([MensajesError.ErrorInesperado], await ApiCliente.LeerErroresAsync(respuesta));
+        Assert.Equal(claveCita, await ConsultasPrueba.ClaveCitaAsync(fabrica.CadenaConexion, espacioActual));
+        Assert.Equal("1 citas · ocupado", await ConsultasPrueba.EstadoEspacioAsync(fabrica.CadenaConexion, espacioActual));
+        Assert.Equal("0 citas · libre", await ConsultasPrueba.EstadoEspacioAsync(fabrica.CadenaConexion, espacioNuevo));
+    }
 }
