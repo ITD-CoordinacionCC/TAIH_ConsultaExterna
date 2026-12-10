@@ -7,17 +7,21 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace ConsultaExterna.Web.Pages.Agenda;
 
-/// <summary>CU-08 · Consultar agenda del médico. Abre con la fecha de hoy del reloj del hospital.</summary>
+/// <summary>
+/// CU-08 · Consultar agenda del médico. Abre con la fecha de hoy del reloj del hospital. Desde cada
+/// cita en espera se inicia su consulta (CU-09).
+/// </summary>
 public sealed class AgendaModel(IAgendaService agenda, RelojHospital reloj) : PageModel
 {
     public const string SinCitas = "No tienes citas en esta fecha.";
     public const string SinLlegada = "—";
+    private const string EnEspera = "EN_ESPERA";
 
     /// <summary>Texto de cada estado que manda la API.</summary>
     private static readonly Dictionary<string, string> Estados = new()
     {
         ["AGENDADA"] = "Agendada",
-        ["EN_ESPERA"] = "En espera",
+        [EnEspera] = "En espera",
         ["EN_CONSULTA"] = "En consulta",
         ["ATENDIDA"] = "Atendida",
     };
@@ -28,6 +32,10 @@ public sealed class AgendaModel(IAgendaService agenda, RelojHospital reloj) : Pa
 
     public List<CitaAgendaModel> Citas { get; private set; } = [];
 
+    /// <summary>Mensaje que deja la página de origen, como "Consulta iniciada" (CU-09).</summary>
+    [TempData]
+    public string? Confirmacion { get; set; }
+
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
         Fecha ??= reloj.Hoy();
@@ -37,6 +45,9 @@ public sealed class AgendaModel(IAgendaService agenda, RelojHospital reloj) : Pa
     }
 
     public static string Estado(CitaAgendaModel cita) => Estados.GetValueOrDefault(cita.Estado, cita.Estado);
+
+    /// <summary>Solo de una cita en espera se puede iniciar la consulta (CU-09).</summary>
+    public static bool PuedeIniciarConsulta(CitaAgendaModel cita) => cita.Estado == EnEspera;
 
     /// <summary>Hora local de llegada del paciente, o una raya si no ha llegado.</summary>
     public string Llegada(CitaAgendaModel cita) =>

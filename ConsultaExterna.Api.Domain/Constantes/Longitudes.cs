@@ -15,4 +15,8 @@ public static class Longitudes
     public const int NombreConsultorio = 50;
     public const int MotivoCita = 200;
     public const int EstadoCita = 20;
+    public const int TipoConsulta = 20;
+    public const int MotivoConsulta = 500;
+    public const int TextoClinico = 2000;
+    public const int EstadoConsulta = 20;
 }

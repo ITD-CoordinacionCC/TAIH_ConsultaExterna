@@ -10,6 +10,8 @@ public static class Paginas
     public const string CarpetaCitas = "/Citas";
     public const string CarpetaAgenda = "/Agenda";
     public const string CarpetaMedicamentos = "/Medicamentos";
+    public const string CarpetaConsultas = "/Consultas";
+    public const string Agenda = "/Agenda/Index";
 }
 
 /// <summary>Políticas de autorización de las páginas.</summary>

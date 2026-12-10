@@ -6,6 +6,10 @@
 }
 
 <h1 class="h3 mb-4">Mi agenda</h1>
+@if (Model.Confirmacion is not null)
+{
+    <div class="alert alert-success" role="status">@Model.Confirmacion</div>
+}
 <form method="get" class="mb-4">
     <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
     <div class="row g-3 align-items-end">
@@ -33,6 +37,7 @@ else
                 <th scope="col">Consultorio</th>
                 <th scope="col">Estado</th>
                 <th scope="col">Llegada</th>
+                <th scope="col"><span class="visually-hidden">Acciones</span></th>
             </tr>
         </thead>
         <tbody>
@@ -44,6 +49,12 @@ else
                     <td>@cita.Consultorio.Nombre</td>
                     <td>@AgendaModel.Estado(cita)</td>
                     <td>@Model.Llegada(cita)</td>
+                    <td>
+                        @if (AgendaModel.PuedeIniciarConsulta(cita))
+                        {
+                            <a class="btn btn-sm btn-primary" asp-page="/Consultas/Iniciar" asp-route-ClaveCita="@cita.Clave">Iniciar consulta</a>
+                        }
+                    </td>
                 </tr>
             }
         </tbody>

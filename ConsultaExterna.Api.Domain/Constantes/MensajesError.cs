@@ -30,4 +30,9 @@ public static class MensajesError
     public const string CitaNoAgendada = "La cita no está agendada.";
     public const string CitaNoEsDeHoy = "La cita no es de hoy.";
     public const string FarmaciaNoDisponible = "Farmacia no está disponible. Intenta más tarde.";
+    public const string ValorNoPermitido = "El campo {0} no tiene un valor permitido.";
+    public const string DiastolicaNoMenor = "La tensión arterial diastólica debe ser menor que la sistólica.";
+    public const string CitaDeOtroMedico = "La cita es de otro médico.";
+    public const string CitaNoEnEspera = "La cita no está en espera.";
+    public const string CitaConConsulta = "La cita ya tiene una consulta.";
 }
