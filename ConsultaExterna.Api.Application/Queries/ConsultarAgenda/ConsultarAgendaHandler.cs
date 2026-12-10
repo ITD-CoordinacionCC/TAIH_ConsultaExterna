@@ -18,6 +18,7 @@ public sealed class ConsultarAgendaHandler(IConexionesBaseDatos conexiones, ICit
             HoraInicio = cita.HoraInicio,
             HoraFin = cita.HoraFin,
             NombrePaciente = cita.NombrePaciente,
+            ClavePaciente = cita.ClavePaciente,
             Consultorio = new ConsultorioResponse(cita.ClaveConsultorio, cita.NombreConsultorio),
             Estado = cita.Estado,
             LlegadaEn = cita.LlegadaEn,
