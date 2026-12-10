@@ -13,6 +13,21 @@ namespace ConsultaExterna.Api.Infrastructure.Repository;
 
 public sealed class CitasRepository : Repository<Cita>, ICitasRepository
 {
+    private static readonly Columna Desde = new("desde", DbType.Date);
+    private static readonly Columna Hasta = new("hasta", DbType.Date);
+    private static readonly Columna ClaveEspecialidadFiltro = new("clave_especialidad", DbType.Guid);
+
+    /// <summary>Una especialidad opcional se filtra con <c>@clave_especialidad IS NULL</c>, sin armar SQL distinto.</summary>
+    private static readonly string ConsultaIndicadores =
+        $"SELECT s.{ColumnasComunes.Clave.Nombre} AS {nameof(CitaIndicador.ClaveEspecialidad)}, " +
+        $"s.{Especialidad.Columnas.Nombre.Nombre} AS {nameof(CitaIndicador.Especialidad)}, " +
+        $"ci.{C.Estado.Nombre}, h.{H.Fecha.Nombre}, ci.{C.AgendadaEn.Nombre}, ci.{C.LlegadaEn.Nombre}, " +
+        $"co.{Consulta.Columnas.InicioEn.Nombre} AS {nameof(CitaIndicador.InicioConsultaEn)} " +
+        $"FROM {Cita.Tabla} ci JOIN {UnionesEspacio.Tablas} ON e.{ColumnasComunes.Id.Nombre} = ci.{C.EspacioId.Nombre} " +
+        $"LEFT JOIN {Consulta.Tabla} co ON co.{Consulta.Columnas.CitaId.Nombre} = ci.{ColumnasComunes.Id.Nombre} " +
+        $"WHERE h.{H.Fecha.Nombre} BETWEEN @{Desde.Nombre} AND @{Hasta.Nombre} " +
+        $"AND (@{ClaveEspecialidadFiltro.Nombre} IS NULL OR s.{ColumnasComunes.Clave.Nombre} = @{ClaveEspecialidadFiltro.Nombre})";
+
     private static readonly Columna IdCita = new("id_cita", DbType.Int64);
 
     private static readonly string Id = ColumnasComunes.Id.Nombre;
@@ -173,5 +188,15 @@ public sealed class CitasRepository : Repository<Cita>, ICitasRepository
             transaccion,
             cancellationToken: cancellationToken);
         await transaccion.Connection!.ExecuteAsync(comando);
+    }
+
+    public async Task<List<CitaIndicador>> ListarParaIndicadoresAsync(
+        DbConnection conexion,
+        FiltroIndicadores filtro,
+        CancellationToken cancellationToken)
+    {
+        var parametros = Parametros((Desde, filtro.Desde), (Hasta, filtro.Hasta), (ClaveEspecialidadFiltro, filtro.ClaveEspecialidad));
+        var comando = new CommandDefinition(ConsultaIndicadores, parametros, cancellationToken: cancellationToken);
+        return (await conexion.QueryAsync<CitaIndicador>(comando)).AsList();
     }
 }

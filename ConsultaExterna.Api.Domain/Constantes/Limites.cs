@@ -30,4 +30,7 @@ public static class Limites
     public const string PesoMaximoKg = "350";
     public const int TallaMinimaCm = 30;
     public const int TallaMaximaCm = 250;
+
+    /// <summary>Días que puede abarcar el rango de los indicadores de oportunidad (CU-21), contando el inicio y el fin.</summary>
+    public const int DiasIndicadores = 31;
 }
