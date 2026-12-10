@@ -9,6 +9,7 @@ public static class Rutas
     public const string Consultorios = "/api/interna/consultorios";
     public const string Especialidades = "/api/interna/especialidades";
     public const string Espacios = "/api/interna/espacios";
+    public const string Pacientes = "/api/interna/pacientes";
     public const string HubDisponibilidad = "/hubs/disponibilidad";
     public const string NegociarHub = HubDisponibilidad + "/negotiate?negotiateVersion=1";
     public const string TokenHub = "access_token";

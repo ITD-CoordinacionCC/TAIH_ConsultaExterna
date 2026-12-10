@@ -17,4 +17,7 @@ public static class MensajesError
     public const string ConsultorioNoEncontrado = "El consultorio no existe.";
     public const string MedicoConTraslape = "El médico ya tiene un horario que se traslapa con el solicitado.";
     public const string ConsultorioConTraslape = "El consultorio ya tiene un horario que se traslapa con el solicitado.";
+    public const string CurpInvalida = "La CURP no tiene un formato válido.";
+    public const string PacienteNoEncontrado = "Trabajo Social no tiene registrada a una persona con esa CURP.";
+    public const string TrabajoSocialNoDisponible = "Trabajo Social no está disponible. Intenta más tarde.";
 }

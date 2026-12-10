@@ -68,6 +68,8 @@ services:
       ConnectionStrings__Escritura: Host=db-principal;Port=5432;Database=${POSTGRES_DB};Username=${DB_APP_USUARIO};Password=${DB_APP_CONTRASENA}
       ConnectionStrings__Lectura: Host=db-replica;Port=5432;Database=${POSTGRES_DB};Username=${DB_APP_USUARIO};Password=${DB_APP_CONTRASENA}
       Jwt__LlaveFirma: ${JWT_LLAVE_FIRMA:?Define JWT_LLAVE_FIRMA en .env}
+      Modulos__TrabajoSocial__Url: ${TRABAJO_SOCIAL_URL:?Define TRABAJO_SOCIAL_URL en .env}
+      Modulos__TrabajoSocial__Token: ${TRABAJO_SOCIAL_TOKEN:-}
     ports:
       - "${API_PUERTO:-5080}:8080"
     depends_on:
@@ -90,6 +92,21 @@ services:
       api:
         condition: service_healthy
     healthcheck: *salud-http
+    restart: unless-stopped
+
+  # Simuladores de los módulos que aún no están disponibles. Se levantan con el perfil
+  # "simuladores" (COMPOSE_PROFILES en .env) y responden según el contrato de cada petición.
+  simulador-trabajo-social:
+    image: wiremock/wiremock:3.13.2
+    profiles: ["simuladores"]
+    volumes:
+      - ./simuladores/trabajo-social:/home/wiremock:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://127.0.0.1:8080/__admin/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
     restart: unless-stopped
 
 volumes:

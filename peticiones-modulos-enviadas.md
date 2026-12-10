@@ -53,7 +53,8 @@ Aplican a todas las peticiones de abajo, salvo que el otro equipo acuerde algo d
 
 - **Rutas:** bajo `/api/externa/v1/` del módulo destino.
 - **Autenticación:** JWT Bearer de una cuenta de servicio que el módulo destino emite a Consulta
-  Externa en su `POST api/auth/token`. Las credenciales se intercambian en privado.
+  Externa en su `POST api/auth/token`. Las credenciales se intercambian en privado. Si el módulo
+  destino valida los tokens de Seguridad Informática, se usa la cuenta de servicio de ENV-011.
 - **Respuesta de éxito:** `{ "data": { "type", "attributes" } }`. Las listas van como arreglo en
   `data`.
 - **Errores:** `{ "errors": [ "..." ] }`, con 400 (datos inválidos o regla de negocio), 401 (sin
@@ -98,10 +99,20 @@ Aplican a todas las peticiones de abajo, salvo que el otro equipo acuerde algo d
     }
     ```
   - Errores: 400 si la CURP no tiene 18 caracteres válidos; 404 si la clave no existe.
-- **Estado:** Borrador
+- **Estado:** Aceptada
 - **Fecha de envío:**
-- **Respuesta del otro equipo:**
+- **Respuesta del otro equipo:** Trabajo Social la implementó en su repositorio
+  (`ExternaPacientesController`, merge 81d297e del 2026-12-09). Cambia la búsqueda por CURP: regresa
+  un solo paciente o 404, en lugar de una lista. Su 404 va sin cuerpo, y no valida el formato de la
+  CURP. Por ahora el endpoint no exige token; su API valida los tokens de Seguridad Informática
+  (emisor `hospital-seguridad`, audiencia `hospital-api`), no tokens propios (ver ENV-011).
 - **Contrato acordado:**
+  - `GET /api/externa/v1/pacientes?curp={curp}`: el paciente, o 404 si no existe.
+  - `GET /api/externa/v1/pacientes/{clavePaciente}`: el paciente, o 404 si no existe.
+  - La respuesta de cada paciente es la del contrato propuesto, con `data.type` igual a `paciente`.
+    `segundoApellido` y `vigenteHasta` pueden ser `null`; `sexo` es `HOMBRE` o `MUJER`.
+  - Consulta Externa valida el formato de la CURP antes de llamar. Cualquier respuesta distinta de
+    200 o 404, o un cuerpo que no sigue el contrato, se trata como falla del módulo (503).
 
 ## ENV-002 · Recibir la canalización de un paciente
 
@@ -479,6 +490,47 @@ Aplican a todas las peticiones de abajo, salvo que el otro equipo acuerde algo d
     }
     ```
   - Errores: 400 si faltan datos.
+- **Estado:** Borrador
+- **Fecha de envío:**
+- **Respuesta del otro equipo:**
+- **Contrato acordado:**
+
+## ENV-011 · Cuenta de servicio de Consulta Externa en Seguridad Informática
+
+- **Módulo destino:** Seguridad Informática
+- **Contacto del otro equipo:**
+- **Issue que la origina:** #6 (CU-03); la usan también los casos de uso de ENV-002 a ENV-010
+- **Tipo:** Cuenta de servicio
+- **Qué necesitamos y para qué:** Trabajo Social valida los tokens que emite Seguridad
+  Informática, y otros módulos podrían hacer lo mismo. Para llamar a sus API externas, la API de
+  Consulta Externa necesita una cuenta de servicio en Seguridad y una forma de obtener su token
+  sin que intervenga una persona.
+- **Contrato propuesto:**
+  - Una cuenta de servicio `consulta-externa`, con acceso a los módulos que consume Consulta
+    Externa: Trabajo Social, Expediente Clínico, Farmacia, Imagenología, Quirófano, Piso
+    Hospitalario y Urgencias.
+  - Obtener el token con el endpoint que ya existe, `POST /api/auth/login`, con
+    `{ "nombreUsuario", "password" }`, o con uno de credenciales de cliente si Seguridad lo
+    prefiere para cuentas de servicio. Respuesta 200, como la de su login (Consulta Externa no usa
+    `modulos`):
+    ```json
+    {
+      "data": {
+        "type": "token",
+        "attributes": {
+          "accessToken": "eyJhbGciOi...",
+          "tokenType": "Bearer",
+          "expiresIn": 3600,
+          "modulos": []
+        }
+      }
+    }
+    ```
+  - El token lleva el emisor `hospital-seguridad` y la audiencia `hospital-api`, que ya validan
+    los demás módulos.
+  - Errores: 401 si las credenciales no son válidas.
+  - Mientras no exista la cuenta, Consulta Externa envía el token que se configure en
+    `TRABAJO_SOCIAL_TOKEN`, o ninguno si está vacío.
 - **Estado:** Borrador
 - **Fecha de envío:**
 - **Respuesta del otro equipo:**

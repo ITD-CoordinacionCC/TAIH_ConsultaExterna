@@ -1,0 +1,10 @@
+{
+  "priority": 10,
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/externa/v1/pacientes"
+  },
+  "response": {
+    "status": 404
+  }
+}

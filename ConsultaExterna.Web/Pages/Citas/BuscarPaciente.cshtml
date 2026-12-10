@@ -1,0 +1,54 @@
+@page
+@model ConsultaExterna.Web.Pages.Citas.BuscarPacienteModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "Buscar paciente";
+}
+
+<h1 class="h3 mb-4">Buscar paciente</h1>
+<form method="get" class="mb-4">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    <div class="row g-3 align-items-end">
+        <div class="col-md-5">
+            <label asp-for="Curp" class="form-label"></label>
+            <input asp-for="Curp" class="form-control text-uppercase" maxlength="18" autocomplete="off" />
+            <span asp-validation-for="Curp" class="text-danger small"></span>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">Buscar</button>
+        </div>
+    </div>
+</form>
+
+@if (Model.Paciente is { } paciente)
+{
+    <section class="card">
+        <div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-4">Nombre</dt>
+                <dd class="col-sm-8">@paciente.Nombre</dd>
+                <dt class="col-sm-4">CURP</dt>
+                <dd class="col-sm-8">@paciente.Curp</dd>
+                <dt class="col-sm-4">Fecha de nacimiento</dt>
+                <dd class="col-sm-8">@paciente.FechaNacimiento.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture)</dd>
+                <dt class="col-sm-4">Sexo</dt>
+                <dd class="col-sm-8">@paciente.SexoTexto</dd>
+                <dt class="col-sm-4">Vigencia de derechos</dt>
+                <dd class="col-sm-8">
+                    @if (paciente.Vigente)
+                    {
+                        <span class="badge text-bg-success">Vigente</span>
+                    }
+                    else
+                    {
+                        <span class="badge text-bg-danger">Sin vigencia</span>
+                    }
+                    @if (paciente.VigenteHasta is { } hasta)
+                    {
+                        <span>hasta @hasta.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture)</span>
+                    }
+                </dd>
+            </dl>
+        </div>
+    </section>
+}

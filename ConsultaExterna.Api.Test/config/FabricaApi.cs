@@ -1,4 +1,6 @@
+using ConsultaExterna.Api.Application.Interfaces;
 using ConsultaExterna.Api.Test.BaseDatos;
+using ConsultaExterna.Api.Test.Helpers;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -35,6 +37,10 @@ public class FabricaApi : WebApplicationFactory<Program>, IAsyncLifetime
             ["ConnectionStrings:Lectura"] = CadenaConexion,
             ["Jwt:LlaveFirma"] = LlaveFirma,
             ["LimitesSolicitudes:Token:Permisos"] = "1000",
+            ["Modulos:TrabajoSocial:Url"] = TrabajoSocialFalso.Url,
+            ["Modulos:TrabajoSocial:Token"] = TrabajoSocialFalso.Token,
+            // Corto para que la prueba del módulo que no responde no tarde.
+            ["Modulos:TrabajoSocial:TimeoutSegundos"] = "1",
         };
         Ajustar(ajustes);
         foreach (var (clave, valor) in ajustes)
@@ -45,6 +51,9 @@ public class FabricaApi : WebApplicationFactory<Program>, IAsyncLifetime
         builder.ConfigureTestServices(servicios =>
         {
             servicios.AddSingleton<TimeProvider>(Reloj);
+            // Nunca se llama a otro módulo ni a su simulador: responde un handler falso según el contrato.
+            servicios.AddHttpClient(nameof(ITrabajoSocialCliente))
+                .ConfigurePrimaryHttpMessageHandler(() => new TrabajoSocialFalso());
             AjustarServicios(servicios);
         });
     }

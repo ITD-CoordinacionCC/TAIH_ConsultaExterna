@@ -3,10 +3,12 @@ using ConsultaExterna.Api.Domain.POCOS;
 using ConsultaExterna.Api.Infrastructure.Context;
 using ConsultaExterna.Api.Infrastructure.Repository;
 using ConsultaExterna.Api.Infrastructure.services;
+using System.Net.Http.Headers;
 using Dapper;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Options;
 using Npgsql;
 
 namespace ConsultaExterna.Api.Infrastructure;
@@ -44,7 +46,33 @@ public static class DependencyContainer
             .ValidateOnStart();
         services.AddSingleton<IRelojHospital, RelojHospital>();
 
+        services.AgregarModuloExterno<ITrabajoSocialCliente, TrabajoSocialCliente>(OpcionesModuloExterno.TrabajoSocial);
+
         return services;
+    }
+
+    /// <summary>
+    /// Cliente HTTP tipado de otro módulo, con la URL, el tiempo de espera y el token de
+    /// <c>Modulos:&lt;modulo&gt;</c>. Las opciones se validan al arrancar.
+    /// </summary>
+    private static void AgregarModuloExterno<TCliente, TImplementacion>(this IServiceCollection services, string modulo)
+        where TCliente : class
+        where TImplementacion : class, TCliente
+    {
+        services.AddOptions<OpcionesModuloExterno>(modulo)
+            .BindConfiguration(ConfigurationPath.Combine(OpcionesModuloExterno.Seccion, modulo))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+        services.AddHttpClient<TCliente, TImplementacion>((proveedor, cliente) =>
+        {
+            var opciones = proveedor.GetRequiredService<IOptionsMonitor<OpcionesModuloExterno>>().Get(modulo);
+            cliente.BaseAddress = opciones.Url;
+            cliente.Timeout = TimeSpan.FromSeconds(opciones.TimeoutSegundos);
+            if (!string.IsNullOrEmpty(opciones.Token))
+            {
+                cliente.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", opciones.Token);
+            }
+        });
     }
 
     private static NpgsqlDataSource CrearOrigen(IServiceProvider proveedor, string nombre)

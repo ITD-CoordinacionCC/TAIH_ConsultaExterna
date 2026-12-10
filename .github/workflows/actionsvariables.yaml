@@ -42,7 +42,7 @@ jobs:
           cp docker-compose.yml .dockerignore despliegue/
           cp ConsultaExterna.Api/Dockerfile despliegue/ConsultaExterna.Api/
           cp ConsultaExterna.Web/Dockerfile despliegue/ConsultaExterna.Web/
-          cp -r database despliegue/
+          cp -r database simuladores despliegue/
 
       - name: Subir el artifact
         uses: actions/upload-artifact@v7.0.2
@@ -94,11 +94,15 @@ jobs:
           REPLICACION_CONTRASENA: ${{ secrets.REPLICACION_CONTRASENA }}
           JWT_LLAVE_FIRMA: ${{ secrets.JWT_LLAVE_FIRMA }}
           USUARIOS_INICIALES: ${{ secrets.USUARIOS_INICIALES }}
+          COMPOSE_PROFILES: ${{ vars.COMPOSE_PROFILES }}
+          TRABAJO_SOCIAL_URL: ${{ vars.TRABAJO_SOCIAL_URL }}
+          TRABAJO_SOCIAL_TOKEN: ${{ secrets.TRABAJO_SOCIAL_TOKEN }}
         run: |
           umask 077
           for variable in API_PUERTO WEB_PUERTO DB_PRINCIPAL_PUERTO DB_REPLICA_PUERTO \
             POSTGRES_DB POSTGRES_USER POSTGRES_PASSWORD DB_APP_USUARIO DB_APP_CONTRASENA \
-            REPLICACION_USUARIO REPLICACION_CONTRASENA JWT_LLAVE_FIRMA USUARIOS_INICIALES; do
+            REPLICACION_USUARIO REPLICACION_CONTRASENA JWT_LLAVE_FIRMA USUARIOS_INICIALES \
+            COMPOSE_PROFILES TRABAJO_SOCIAL_URL TRABAJO_SOCIAL_TOKEN; do
             printf '%s=%s\n' "$variable" "${!variable}"
           done > despliegue/.env
 

@@ -9,4 +9,5 @@ public static class TiposRecurso
     public const string Consultorio = "consultorio";
     public const string Especialidad = "especialidad";
     public const string Espacio = "espacio";
+    public const string Paciente = "paciente";
 }

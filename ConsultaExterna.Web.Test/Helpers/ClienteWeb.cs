@@ -74,7 +74,11 @@ public sealed partial class ClienteWeb(HttpClient http)
         .Select(fila => string.Join(" · ", Celda().Matches(fila.Groups[1].Value)
             .Select(celda => WebUtility.HtmlDecode(celda.Groups[1].Value.Trim())))));
 
-    /// <summary>Mensajes de validación y de estado que muestra la página.</summary>
+    /// <summary>Datos de la ficha de la página: el texto de cada <c>dd</c>, separados por " · ".</summary>
+    public static string Datos(string html) => string.Join(" · ", Dato().Matches(html)
+        .Select(dato => WebUtility.HtmlDecode(Espacios().Replace(Etiqueta().Replace(dato.Groups[1].Value, " "), " ").Trim())));
+
+    /// <summary>Mensajes de validación, de estado y del resumen de errores que muestra la página.</summary>
     public static string Mensajes(string html) =>
         string.Join(" ", Mensaje().Matches(html).Select(mensaje => WebUtility.HtmlDecode(mensaje.Groups[1].Value)));
 
@@ -113,6 +117,15 @@ public sealed partial class ClienteWeb(HttpClient http)
     [GeneratedRegex("<td>(.*?)</td>", RegexOptions.Singleline)]
     private static partial Regex Celda();
 
-    [GeneratedRegex("(?:field-validation-error\"|role=\"status\")[^>]*>([^<]+)<")]
+    [GeneratedRegex("(?:(?:field-validation-error\"|role=\"status\")[^>]*>|<li>)([^<]+)<")]
     private static partial Regex Mensaje();
+
+    [GeneratedRegex("<dd[^>]*>(.*?)</dd>", RegexOptions.Singleline)]
+    private static partial Regex Dato();
+
+    [GeneratedRegex("<[^>]+>")]
+    private static partial Regex Etiqueta();
+
+    [GeneratedRegex("\\s+")]
+    private static partial Regex Espacios();
 }
