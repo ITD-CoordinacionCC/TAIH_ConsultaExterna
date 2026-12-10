@@ -1,0 +1,59 @@
+using System.Text;
+using ConsultaExterna.Api.Domain.Constantes;
+using ConsultaExterna.Api.Domain.Enums;
+using ConsultaExterna.Api.Domain.POCOS;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
+
+namespace ConsultaExterna.Api.Configuracion;
+
+public static class PoliticasAutorizacion
+{
+    public const string Interna = "Interna";
+    public const string Externa = "Externa";
+}
+
+public static class ConfiguracionAutenticacion
+{
+    /// <summary>JWT emitido por el propio módulo; su vigencia se valida con el reloj inyectado.</summary>
+    public static IServiceCollection AgregarAutenticacion(this IServiceCollection services)
+    {
+        services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
+        services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
+            .Configure<IOptions<OpcionesJwt>, TimeProvider>((opciones, jwt, reloj) =>
+            {
+                opciones.MapInboundClaims = false;
+                opciones.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidIssuer = jwt.Value.Emisor,
+                    ValidAudience = jwt.Value.Audiencia,
+                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Value.LlaveFirma)),
+                    NameClaimType = ClaimsToken.Nombre,
+                    RoleClaimType = ClaimsToken.Rol,
+                    // Solo se revisa la expiración: el módulo emite sus tokens con nbf igual a iat.
+                    LifetimeValidator = (_, expira, _, _) => expira.GetValueOrDefault() > reloj.GetUtcNow().UtcDateTime,
+                };
+                opciones.Events = new JwtBearerEvents
+                {
+                    OnChallenge = contexto =>
+                    {
+                        contexto.HandleResponse();
+                        return EscritorErrores.EscribirAsync(
+                            contexto.Response, StatusCodes.Status401Unauthorized, MensajesError.TokenRequerido);
+                    },
+                    OnForbidden = contexto => EscritorErrores.EscribirAsync(
+                        contexto.Response, StatusCodes.Status403Forbidden, MensajesError.SinPermiso),
+                };
+            });
+
+        services.AddAuthorizationBuilder()
+            .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build())
+            .AddPolicy(PoliticasAutorizacion.Interna, politica => politica.RequireRole(
+                nameof(Rol.Recepcion), nameof(Rol.Medico), nameof(Rol.JefeServicio)))
+            .AddPolicy(PoliticasAutorizacion.Externa, politica => politica.RequireRole(nameof(Rol.ServicioExterno)));
+
+        return services;
+    }
+}

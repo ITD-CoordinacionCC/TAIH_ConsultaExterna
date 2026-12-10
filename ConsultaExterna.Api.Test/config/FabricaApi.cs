@@ -1,0 +1,50 @@
+using ConsultaExterna.Api.Test.BaseDatos;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
+
+namespace ConsultaExterna.Api.Test.config;
+
+/// <summary>API de pruebas sobre una base PostgreSQL 18 exclusiva y con el reloj fijo.</summary>
+public class FabricaApi : WebApplicationFactory<Program>, IAsyncLifetime
+{
+    public const string LlaveFirma = "llave-exclusiva-de-las-pruebas-de-consulta-externa";
+    public const string Emisor = "ConsultaExterna.Api";
+    public const string Audiencia = "ConsultaExterna";
+    public static readonly DateTimeOffset Ahora = new(2026, 12, 10, 15, 0, 0, TimeSpan.Zero);
+
+    private string cadenaConexion = string.Empty;
+
+    public FakeTimeProvider Reloj { get; } = new(Ahora);
+
+    protected virtual string NombreBaseDatos => "consultaexterna_pruebas_api";
+
+    public async Task InitializeAsync() => cadenaConexion = await BaseDatosPruebas.PrepararAsync(NombreBaseDatos);
+
+    Task IAsyncLifetime.DisposeAsync() => Task.CompletedTask;
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        // Las dos cadenas apuntan a la principal: el retraso de la réplica volvería intermitentes las pruebas.
+        var ajustes = new Dictionary<string, string>
+        {
+            ["ConnectionStrings:Escritura"] = cadenaConexion,
+            ["ConnectionStrings:Lectura"] = cadenaConexion,
+            ["Jwt:LlaveFirma"] = LlaveFirma,
+            ["LimitesSolicitudes:Token:Permisos"] = "1000",
+        };
+        Ajustar(ajustes);
+        foreach (var (clave, valor) in ajustes)
+        {
+            builder.UseSetting(clave, valor);
+        }
+
+        builder.ConfigureTestServices(servicios => servicios.AddSingleton<TimeProvider>(Reloj));
+    }
+
+    protected virtual void Ajustar(Dictionary<string, string> ajustes)
+    {
+    }
+}
