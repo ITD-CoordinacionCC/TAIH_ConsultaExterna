@@ -21,6 +21,7 @@ else
                 <th scope="col">Médico</th>
                 <th scope="col">Diagnósticos</th>
                 <th scope="col">Estado</th>
+                <th scope="col">Receta</th>
                 <th scope="col"><span class="visually-hidden">Acciones</span></th>
             </tr>
         </thead>
@@ -32,6 +33,7 @@ else
                     <td>@consulta.Medico</td>
                     <td>@consulta.Diagnosticos</td>
                     <td>@consulta.Estado</td>
+                    <td>@consulta.Receta</td>
                     <td>
                         @if (consulta.ClaveHoja is { } claveHoja)
                         {

@@ -4,9 +4,9 @@ namespace ConsultaExterna.Api.Domain.POCOS;
 
 /// <summary>
 /// Lo que se lee de una consulta para su hoja de indicaciones (CU-20): su estado, su paciente, su
-/// médico, su cierre y sus diagnósticos, el principal primero.
+/// médico, su cierre, su receta y sus diagnósticos, el principal primero.
 /// </summary>
-public sealed class HojaIndicaciones
+public sealed class HojaIndicaciones : ConRecetaLeida
 {
     public EstadoConsulta Estado { get; init; }
 

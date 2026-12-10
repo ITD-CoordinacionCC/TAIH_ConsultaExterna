@@ -1,6 +1,8 @@
+using ConsultaExterna.Web.Models;
+
 namespace ConsultaExterna.Web.Pages.Consultas;
 
-/// <summary>Textos de la receta en la Web.</summary>
+/// <summary>La receta de una consulta como texto, en el historial y en la hoja de indicaciones.</summary>
 public static class TextoReceta
 {
     public const string ListaParaRecoger = "LISTA_PARA_RECOGER";
@@ -12,6 +14,10 @@ public static class TextoReceta
         [ListaParaRecoger] = "lista para recoger",
         [ParcialConVale] = "surtida en parte, con vale",
     };
+
+    /// <summary>"folio · Farmacia folio · estado".</summary>
+    public static string De(RecetaModel receta) =>
+        $"{receta.Folio} · Farmacia {receta.FolioFarmacia} · {Estado(receta.Estado)}";
 
     public static string Estado(string estado) => Estados.GetValueOrDefault(estado, estado);
 }

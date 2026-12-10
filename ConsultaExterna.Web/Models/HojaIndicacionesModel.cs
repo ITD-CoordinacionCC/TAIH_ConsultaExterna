@@ -17,4 +17,7 @@ public sealed class HojaIndicacionesModel
     public string PlanManejo { get; init; } = string.Empty;
 
     public DateOnly? FechaSeguimiento { get; init; }
+
+    /// <summary>La receta de la consulta; nula si no tiene.</summary>
+    public RecetaModel? Receta { get; init; }
 }

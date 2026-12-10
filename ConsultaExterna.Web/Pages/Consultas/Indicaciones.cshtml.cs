@@ -36,6 +36,9 @@ public sealed class IndicacionesModel(IConsultasService consultas, RelojHospital
     public string Fecha(HojaIndicacionesModel hoja) =>
         reloj.ALocal(hoja.InicioEn.UtcDateTime).ToString(FormatoFecha + " HH:mm", CultureInfo.InvariantCulture);
 
+    public static string Receta(HojaIndicacionesModel hoja) =>
+        hoja.Receta is { } receta ? TextoReceta.De(receta) : SinReceta;
+
     public static string Seguimiento(HojaIndicacionesModel hoja) =>
         hoja.FechaSeguimiento?.ToString(FormatoFecha, CultureInfo.InvariantCulture) ?? SinSeguimiento;
 }

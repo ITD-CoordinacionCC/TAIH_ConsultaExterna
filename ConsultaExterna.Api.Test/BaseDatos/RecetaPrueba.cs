@@ -6,7 +6,9 @@ namespace ConsultaExterna.Api.Test.BaseDatos;
 /// <summary>
 /// Consultas de las recetas (CU-17). Hoy el médico de la receta atiende de 10:00 a 15:00 en el
 /// Consultorio 10; cada cita tiene su consulta abierta, iniciada a las 14:55 UTC, y cada prueba usa la
-/// suya. La de las 11:00 ya tiene receta y la de las 13:30 está cerrada.
+/// suya. La de las 11:00 ya tiene receta y la de las 13:30 está cerrada. Además siembra una receta
+/// en la consulta completa del cierre (CU-19), en la completa de la hoja (CU-20) y en la consulta de
+/// las 08:00 del historial (CU-13), con un folio fijo para cada una.
 /// </summary>
 public static class RecetaPrueba
 {
@@ -21,6 +23,9 @@ public static class RecetaPrueba
     public const string Rollback = "14:00";
 
     public const string FolioConReceta = "CE-REC-2026-900001";
+    public const string FolioCierre = "CE-REC-2026-900002";
+    public const string FolioHoja = "CE-REC-2026-900003";
+    public const string FolioHistorial = "CE-REC-2026-900004";
     public const string FolioFarmaciaSembrado = "FAR-REC-SEMBRADA";
 
     /// <summary>
@@ -76,6 +81,9 @@ public static class RecetaPrueba
         }
 
         await SembrarRecetaAsync(conexion, (UsuariosPrueba.MedicoDeLaReceta, HorariosPrueba.FechaDisponibilidad, ConReceta), FolioConReceta);
+        await SembrarRecetaAsync(conexion, (UsuariosPrueba.MedicoDelCierre, HorariosPrueba.FechaDisponibilidad, CierrePrueba.Completa), FolioCierre);
+        await SembrarRecetaAsync(conexion, (UsuariosPrueba.MedicaDeLaHoja, HorariosPrueba.FechaDisponibilidad, HojaPrueba.Completa), FolioHoja);
+        await SembrarRecetaAsync(conexion, (UsuariosPrueba.MedicoDelHistorial, HorariosPrueba.FechaHistorial, "08:00"), FolioHistorial);
     }
 
     /// <summary>Siembra una receta con <see cref="PartidasSembradas"/> en la consulta de la cita del médico a esa fecha y hora.</summary>

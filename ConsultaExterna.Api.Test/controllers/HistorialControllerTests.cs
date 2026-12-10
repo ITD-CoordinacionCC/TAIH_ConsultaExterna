@@ -25,11 +25,14 @@ public sealed class HistorialControllerTests(FabricaApi fabrica) : IClassFixture
     /// CU-13 · Consultar historial de consultas del paciente. El paciente del historial tiene once
     /// consultas de dos médicos (ver <see cref="HistorialPrueba"/>), en páginas de diez, de la más
     /// reciente a la más antigua; cualquier médico las ve. Cada consulta se resume como "MM-dd HH:mm
-    /// (UTC) médico ESTADO diagnósticos". Es una consulta: nunca guarda.
+    /// (UTC) médico ESTADO diagnósticos", seguido de " · folio folioFarmacia ESTADO" si tiene receta.
+    /// Es una consulta: nunca guarda.
     /// </summary>
     [Theory]
     [InlineData(Medico, ConHistorial, "1", HttpStatusCode.OK, PaginaUno)]
-    [InlineData(UsuariosPrueba.MedicoNotas, ConHistorial, "2", HttpStatusCode.OK, "12-09 14:00" + " " + UsuariosPrueba.MedicoDelHistorial + " CERRADA J00 PRINCIPAL")]
+    [InlineData(UsuariosPrueba.MedicoNotas, ConHistorial, "2", HttpStatusCode.OK,
+        "12-09 14:00" + " " + UsuariosPrueba.MedicoDelHistorial + " CERRADA J00 PRINCIPAL · " +
+        RecetaPrueba.FolioHistorial + " " + RecetaPrueba.FolioFarmaciaSembrado + " LISTA_PARA_RECOGER")]
     [InlineData(Medico, ConHistorial, "3", HttpStatusCode.OK, "")]
     [InlineData(Medico, PacientesPrueba.ClaveSinHistorial, "1", HttpStatusCode.OK, "")]
     [InlineData(Medico, ConHistorial, "0", HttpStatusCode.BadRequest, "El campo pagina debe ser 1 o mayor.")]
@@ -78,7 +81,8 @@ public sealed class HistorialControllerTests(FabricaApi fabrica) : IClassFixture
                 .ToList();
             return $"{consulta.GetProperty("inicioEn").GetDateTimeOffset().UtcDateTime.ToString("MM-dd HH:mm", CultureInfo.InvariantCulture)} " +
                 $"{consulta.GetProperty("nombreMedico").GetString()} {consulta.GetProperty("estado").GetString()} " +
-                (diagnosticos.Count == 0 ? "-" : string.Join(", ", diagnosticos));
+                (diagnosticos.Count == 0 ? "-" : string.Join(", ", diagnosticos)) +
+                (consulta.GetProperty("receta").ValueKind == JsonValueKind.Null ? string.Empty : " · " + HojaIndicacionesControllerTests.ResumirReceta(consulta.GetProperty("receta")));
         }));
     }
 }

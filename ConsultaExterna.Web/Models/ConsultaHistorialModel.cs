@@ -14,6 +14,9 @@ public sealed class ConsultaHistorialModel
     public string Estado { get; init; } = string.Empty;
 
     public List<DiagnosticoHistorialModel> Diagnosticos { get; init; } = [];
+
+    /// <summary>La receta de la consulta; nula si no tiene.</summary>
+    public RecetaModel? Receta { get; init; }
 }
 
 /// <summary>Diagnóstico de una consulta del historial.</summary>

@@ -37,6 +37,9 @@ public sealed class ConsultarHojaIndicacionesHandler(IConexionesBaseDatos conexi
             [.. hoja.Diagnosticos.Select(diagnostico =>
                 new DiagnosticoHistorialResponse(diagnostico.CodigoCie10, diagnostico.Descripcion, diagnostico.Tipo))],
             hoja.PlanManejo!,
-            hoja.FechaSeguimiento));
+            hoja.FechaSeguimiento)
+        {
+            Receta = hoja.AReceta(),
+        });
     }
 }
