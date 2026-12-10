@@ -22,6 +22,7 @@ public static class RutasWeb
     public const string AccionPreventiva = "/Consultas/AccionPreventiva";
     public const string CerrarConsulta = "/Consultas/Cerrar";
     public const string Historial = "/Consultas/Historial";
+    public const string HojaIndicaciones = "/Consultas/Indicaciones";
     public const string HubDisponibilidad = "/hubs/disponibilidad";
     public const string NegociarHub = HubDisponibilidad + "/negotiate?negotiateVersion=1";
 }

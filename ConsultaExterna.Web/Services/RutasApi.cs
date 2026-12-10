@@ -27,6 +27,8 @@ public static class RutasApi
 
     public static string Cierre(Guid claveConsulta) => $"{Consultas}/{claveConsulta}/cierre";
 
+    public static string HojaIndicaciones(Guid claveConsulta) => $"{Consultas}/{claveConsulta}/hoja-indicaciones";
+
     public static string AccionesPreventivas(Guid claveConsulta) => $"{Consultas}/{claveConsulta}/acciones-preventivas";
 
     public static string HistorialPaciente(Guid clavePaciente) => $"{Pacientes}/{clavePaciente}/consultas";
