@@ -1,0 +1,26 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/externa/v1/pacientes",
+    "queryParameters": { "curp": { "equalTo": "LOXA750315MDGPXN04" } }
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "data": {
+        "type": "paciente",
+        "attributes": {
+          "clave": "019b0a3c-6a11-7c22-9b3d-4e5f60718293",
+          "curp": "LOXA750315MDGPXN04",
+          "nombre": "Ana",
+          "primerApellido": "López",
+          "segundoApellido": null,
+          "fechaNacimiento": "1975-03-15",
+          "sexo": "MUJER",
+          "vigenciaDerechos": { "vigente": false, "vigenteHasta": null }
+        }
+      }
+    }
+  }
+}
