@@ -1,11 +1,8 @@
 using System.Net;
-using System.Text;
 using ConsultaExterna.Api.Domain.Constantes;
 using ConsultaExterna.Api.Test.BaseDatos;
 using ConsultaExterna.Api.Test.config;
 using ConsultaExterna.Api.Test.Helpers;
-using Microsoft.IdentityModel.JsonWebTokens;
-using Microsoft.IdentityModel.Tokens;
 
 namespace ConsultaExterna.Api.Test.controllers;
 
@@ -14,10 +11,9 @@ public sealed class AuthControllerTests(FabricaApi fabrica) : IClassFixture<Fabr
     private readonly ApiCliente cliente = new(fabrica.CreateClient());
 
     [Theory]
-    [InlineData(UsuariosPrueba.MedicoToken, "MEDICO", "Medico", UsuariosPrueba.NombreMedicoToken)]
-    [InlineData(UsuariosPrueba.ServicioToken, "SERVICIO_EXTERNO", "ServicioExterno", UsuariosPrueba.NombreServicioToken)]
-    public async Task GenerarToken_ConCredencialesValidas_RegresaTokenFirmado(
-        string usuario, string rol, string rolEnToken, string nombre)
+    [InlineData(UsuariosPrueba.MedicoToken, "CE_MEDICO", UsuariosPrueba.NombreMedicoToken)]
+    [InlineData(UsuariosPrueba.ServicioToken, "SERVICIO", UsuariosPrueba.NombreServicioToken)]
+    public async Task GenerarToken_ConCredencialesValidas_RegresaTokenFirmado(string usuario, string rol, string nombre)
     {
         using var respuesta = await cliente.PostJsonAsync(Rutas.Token, new { usuario, contrasena = UsuariosPrueba.Contrasena });
 
@@ -29,17 +25,11 @@ public sealed class AuthControllerTests(FabricaApi fabrica) : IClassFixture<Fabr
         Assert.Equal(nombre, atributos.GetProperty("nombre").GetString());
         Assert.Equal("2026-12-10T16:00:00Z", atributos.GetProperty("expiraEn").GetString());
 
-        var validacion = await new JsonWebTokenHandler().ValidateTokenAsync(
-            atributos.GetProperty("token").GetString(),
-            new TokenValidationParameters
-            {
-                ValidIssuer = FabricaApi.Emisor,
-                ValidAudience = FabricaApi.Audiencia,
-                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(FabricaApi.LlaveFirma)),
-                ValidateLifetime = false,
-            });
+        // Cualquier módulo lo valida con la llave, el emisor y la audiencia comunes del hospital.
+        var validacion = await TokenHospital.ValidarAsync(atributos.GetProperty("token").GetString());
         Assert.True(validacion.IsValid);
-        Assert.Equal(rolEnToken, validacion.Claims[ClaimsToken.Rol]);
+        Assert.Equal(rol, validacion.Claims[ClaimsToken.Rol]);
+        Assert.Equal(ModuloHospital.Codigo, validacion.Claims[ClaimsToken.Modulo]);
     }
 
     [Theory]

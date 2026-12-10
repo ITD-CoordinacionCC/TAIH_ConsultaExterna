@@ -12,9 +12,10 @@ namespace ConsultaExterna.Api.Test.config;
 /// <summary>API de pruebas sobre una base PostgreSQL 18 exclusiva y con el reloj fijo.</summary>
 public class FabricaApi : WebApplicationFactory<Program>, IAsyncLifetime
 {
-    public const string LlaveFirma = "llave-exclusiva-de-las-pruebas-de-consulta-externa";
-    public const string Emisor = "ConsultaExterna.Api";
-    public const string Audiencia = "ConsultaExterna";
+    /// <summary>Hace las veces de la llave común del hospital: la comparten la API y Trabajo Social falso.</summary>
+    public const string LlaveFirma = "llave-comun-del-hospital-exclusiva-de-las-pruebas-de-consulta-externa";
+    public const string Emisor = "hospital-seguridad";
+    public const string Audiencia = "hospital-api";
     public static readonly DateTimeOffset Ahora = new(2026, 12, 10, 15, 0, 0, TimeSpan.Zero);
 
     public FakeTimeProvider Reloj { get; } = new(Ahora);
@@ -38,7 +39,6 @@ public class FabricaApi : WebApplicationFactory<Program>, IAsyncLifetime
             ["Jwt:LlaveFirma"] = LlaveFirma,
             ["LimitesSolicitudes:Token:Permisos"] = "1000",
             ["Modulos:TrabajoSocial:Url"] = TrabajoSocialFalso.Url,
-            ["Modulos:TrabajoSocial:Token"] = TrabajoSocialFalso.Token,
             // Corto para que la prueba del módulo que no responde no tarde.
             ["Modulos:TrabajoSocial:TimeoutSegundos"] = "1",
         };

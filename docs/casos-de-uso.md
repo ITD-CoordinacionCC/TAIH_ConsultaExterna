@@ -30,11 +30,11 @@
 
 ## 2. Roles
 
-| Rol | Qué hace |
+| Rol (claim `rol`) | Qué hace |
 |---|---|
-| **Recepción** | Agenda, reprograma y cancela citas; registra la llegada; busca pacientes. |
-| **Médico** | Atiende consultas, diagnostica, prescribe, solicita estudios, refiere y cierra consultas. |
-| **Jefe de servicio** | Programa horarios de atención y consulta los indicadores de oportunidad. |
+| **Recepción** (`CE_RECEPCION`) | Agenda, reprograma y cancela citas; registra la llegada; busca pacientes. |
+| **Médico** (`CE_MEDICO`) | Atiende consultas, diagnostica, prescribe, solicita estudios, refiere y cierra consultas. |
+| **Jefe de servicio** (`CE_JEFE_SERVICIO`) | Programa horarios de atención y consulta los indicadores de oportunidad. |
 
 ## 3. Catálogos propios
 

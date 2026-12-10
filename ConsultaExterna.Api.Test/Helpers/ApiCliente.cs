@@ -21,9 +21,10 @@ public sealed class ApiCliente(HttpClient http)
     }
 
     /// <summary>Envía en adelante el token del usuario de prueba en cada solicitud.</summary>
-    public async Task AutenticarAsync(string usuario) =>
-        http.DefaultRequestHeaders.Authorization =
-            new AuthenticationHeaderValue("Bearer", await GetToken(usuario, UsuariosPrueba.Contrasena));
+    public async Task AutenticarAsync(string usuario) => UsarToken(await GetToken(usuario, UsuariosPrueba.Contrasena));
+
+    /// <summary>Envía en adelante el token dado, por ejemplo uno generado por otro módulo.</summary>
+    public void UsarToken(string token) => http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
     /// <summary>Lee un catálogo de la API como un diccionario de nombre a clave.</summary>
     public async Task<Dictionary<string, Guid>> CatalogoAsync(string ruta)

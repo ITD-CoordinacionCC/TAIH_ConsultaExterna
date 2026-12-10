@@ -5,7 +5,7 @@ namespace ConsultaExterna.Api.Domain.POCOS;
 public sealed class OpcionesJwt
 {
     public const string Seccion = "Jwt";
-    public const int LongitudMinimaLlave = 32;
+    public const int LongitudMinimaLlave = 64;
     public const int MaximoMinutosVigencia = 1440;
 
     [Required]
@@ -17,7 +17,7 @@ public sealed class OpcionesJwt
     [Range(1, MaximoMinutosVigencia)]
     public int MinutosVigencia { get; init; }
 
-    /// <summary>Llega solo por variable de entorno (<c>Jwt__LlaveFirma</c>).</summary>
+    /// <summary>Llave común del hospital; llega solo por variable de entorno (<c>Jwt__LlaveFirma</c>).</summary>
     [Required]
     [MinLength(LongitudMinimaLlave)]
     public string LlaveFirma { get; init; } = string.Empty;

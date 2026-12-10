@@ -3,7 +3,6 @@ using ConsultaExterna.Api.Configuracion;
 using ConsultaExterna.Api.Domain.Constantes;
 using ConsultaExterna.Api.Domain.dtos.requests;
 using ConsultaExterna.Api.Domain.dtos.responses;
-using ConsultaExterna.Api.Domain.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -12,7 +11,7 @@ namespace ConsultaExterna.Api.Controllers.Interna;
 
 [ApiController]
 [Route(RutasApi.Horarios)]
-[Authorize(Policy = PoliticasAutorizacion.Interna, Roles = nameof(Rol.JefeServicio))]
+[Authorize(Policy = PoliticasAutorizacion.Interna, Roles = Roles.JefeServicio)]
 public sealed class HorariosController(ISender sender) : ControllerBase
 {
     /// <summary>CU-01: programa el horario de atención de un médico en un consultorio y genera sus espacios.</summary>

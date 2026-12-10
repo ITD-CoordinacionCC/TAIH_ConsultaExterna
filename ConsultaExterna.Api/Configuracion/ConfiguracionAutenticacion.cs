@@ -1,6 +1,5 @@
 using System.Text;
 using ConsultaExterna.Api.Domain.Constantes;
-using ConsultaExterna.Api.Domain.Enums;
 using ConsultaExterna.Api.Domain.POCOS;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
@@ -17,7 +16,10 @@ public static class PoliticasAutorizacion
 
 public static class ConfiguracionAutenticacion
 {
-    /// <summary>JWT emitido por el propio módulo; su vigencia se valida con el reloj inyectado.</summary>
+    /// <summary>
+    /// JWT común del hospital: valida tokens de cualquier módulo firmados con la llave común. Su
+    /// vigencia se valida con el reloj inyectado.
+    /// </summary>
     public static IServiceCollection AgregarAutenticacion(this IServiceCollection services)
     {
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
@@ -32,7 +34,7 @@ public static class ConfiguracionAutenticacion
                     IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Value.LlaveFirma)),
                     NameClaimType = ClaimsToken.Nombre,
                     RoleClaimType = ClaimsToken.Rol,
-                    // Solo se revisa la expiración: el módulo emite sus tokens con nbf igual a iat.
+                    // Solo se revisa la expiración: no todos los módulos incluyen nbf en sus tokens.
                     LifetimeValidator = (_, expira, _, _) => expira.GetValueOrDefault() > reloj.GetUtcNow().UtcDateTime,
                 };
                 opciones.Events = new JwtBearerEvents
@@ -58,8 +60,8 @@ public static class ConfiguracionAutenticacion
         services.AddAuthorizationBuilder()
             .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build())
             .AddPolicy(PoliticasAutorizacion.Interna, politica => politica.RequireRole(
-                nameof(Rol.Recepcion), nameof(Rol.Medico), nameof(Rol.JefeServicio)))
-            .AddPolicy(PoliticasAutorizacion.Externa, politica => politica.RequireRole(nameof(Rol.ServicioExterno)));
+                Roles.Recepcion, Roles.Medico, Roles.JefeServicio))
+            .AddPolicy(PoliticasAutorizacion.Externa, politica => politica.RequireRole(Roles.Servicio));
 
         return services;
     }

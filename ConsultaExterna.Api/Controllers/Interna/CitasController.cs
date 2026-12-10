@@ -5,7 +5,6 @@ using ConsultaExterna.Api.Configuracion;
 using ConsultaExterna.Api.Domain.Constantes;
 using ConsultaExterna.Api.Domain.dtos.requests;
 using ConsultaExterna.Api.Domain.dtos.responses;
-using ConsultaExterna.Api.Domain.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -14,7 +13,7 @@ namespace ConsultaExterna.Api.Controllers.Interna;
 
 [ApiController]
 [Route(RutasApi.Citas)]
-[Authorize(Policy = PoliticasAutorizacion.Interna, Roles = nameof(Rol.Recepcion))]
+[Authorize(Policy = PoliticasAutorizacion.Interna, Roles = Roles.Recepcion)]
 public sealed class CitasController(ISender sender) : ControllerBase
 {
     /// <summary>CU-04: agenda una cita en un espacio libre para un paciente con vigencia de derechos.</summary>

@@ -1,4 +1,4 @@
-using ConsultaExterna.Api.Domain.Enums;
+using ConsultaExterna.Api.Domain.Constantes;
 using Npgsql;
 
 namespace ConsultaExterna.Api.Test.BaseDatos;
@@ -27,7 +27,7 @@ public static class UsuariosPrueba
     public const string MedicoDisponibilidad = "medico.disponibilidad";
     public const string RecepcionPacientes = "recepcion.pacientes";
     public const string MedicoPacientes = "medico.pacientes";
-    public const string RecepcionSinTokenTrabajoSocial = "recepcion.sin.token.ts";
+    public const string RecepcionTokenRechazadoTrabajoSocial = "recepcion.token.rechazado.ts";
     public const string RecepcionCitas = "recepcion.citas";
     public const string MedicoSinPermisoCitas = "medico.sin.permiso.citas";
     public const string RecepcionRollbackCita = "recepcion.rollback.cita";
@@ -69,57 +69,57 @@ public static class UsuariosPrueba
     public const string MedicoCitas = "Diego Salas Rey";
     public const string MedicoReprogramacion = "Elena Vargas Ruiz";
 
-    private static readonly List<(string Usuario, Rol Rol, string Nombre)> Usuarios =
+    private static readonly List<(string Usuario, string Rol, string Nombre)> Usuarios =
     [
-        (MedicoToken, Rol.Medico, NombreMedicoToken),
-        (ServicioToken, Rol.ServicioExterno, NombreServicioToken),
-        (RecepcionIncorrecta, Rol.Recepcion, "Carmen Díaz Luna"),
-        (JefeLimite, Rol.JefeServicio, "Jorge Salas Peña"),
-        (JefeHorarios, Rol.JefeServicio, "Patricia Núñez Oro"),
-        (MedicoHorarios, Rol.Medico, "Diego Fuentes Paz"),
-        (JefeSocket, Rol.JefeServicio, "Andrés Mora Leal"),
-        (RecepcionSocket, Rol.Recepcion, "Lucía Reyes Soto"),
-        (JefeRollback, Rol.JefeServicio, "Óscar Medina Gil"),
-        (RecepcionCatalogos, Rol.Recepcion, "Beatriz Luna Paz"),
-        (ServicioCatalogos, Rol.ServicioExterno, "Imagenología"),
-        (RecepcionWeb, Rol.Recepcion, NombreRecepcionWeb),
-        (MedicoWebIncorrecta, Rol.Medico, "Ana Ríos Cano"),
-        (JefeWebCerrarSesion, Rol.JefeServicio, "Luis Vega Mora"),
-        (JefeWebHorarios, Rol.JefeServicio, "Teresa Ibarra Sol"),
-        (RecepcionWebHorarios, Rol.Recepcion, "Mario Cruz Lima"),
-        (RecepcionDisponibilidad, Rol.Recepcion, "Elsa Rangel Paz"),
-        (MedicoDisponibilidad, Rol.Medico, "Iván Soto Leal"),
-        (RecepcionPacientes, Rol.Recepcion, "Rosa Medina Paz"),
-        (MedicoPacientes, Rol.Medico, "Óscar Luna Vela"),
-        (RecepcionSinTokenTrabajoSocial, Rol.Recepcion, "Irene Campos Vera"),
-        (RecepcionCitas, Rol.Recepcion, "Paula Ríos Mena"),
-        (MedicoSinPermisoCitas, Rol.Medico, "Julio Vera Sáenz"),
-        (RecepcionRollbackCita, Rol.Recepcion, "Marcos Gil Torres"),
-        (RecepcionSocketCita, Rol.Recepcion, "Noemí Cruz Peña"),
-        (RecepcionReprogramar, Rol.Recepcion, "Sonia Paredes Lugo"),
-        (RecepcionRollbackReprogramar, Rol.Recepcion, "Rubén Ochoa Mena"),
-        (RecepcionSocketReprogramar, Rol.Recepcion, "Clara Ibáñez Soto"),
-        (RecepcionWebDisponibilidad, Rol.Recepcion, "Gloria Peña Ruiz"),
-        (JefeWebDisponibilidad, Rol.JefeServicio, "Ramón Ayala Gil"),
-        (RecepcionWebSocket, Rol.Recepcion, "Clara Ortiz Mena"),
-        (JefeWebSocket, Rol.JefeServicio, "Emilio Ruiz Soto"),
-        (RecepcionWebPacientes, Rol.Recepcion, "Sofía Navarro Gil"),
-        (JefeWebPacientes, Rol.JefeServicio, "Arturo Bravo Lara"),
-        (RecepcionWebCitas, Rol.Recepcion, "Lidia Mora Salas"),
-        (JefeWebCitas, Rol.JefeServicio, "Tomás Ibarra Luna"),
-        (RecepcionWebReprogramar, Rol.Recepcion, "Inés Duarte Rojas"),
-        (JefeWebReprogramar, Rol.JefeServicio, "Hernán Solís Vega"),
-        ("medico.agenda", Rol.Medico, MedicoAgenda),
-        ("medico.ocupado", Rol.Medico, MedicoOcupado),
-        ("medico.consultorio.ocupado", Rol.Medico, MedicoConsultorioOcupado),
-        ("medico.socket", Rol.Medico, MedicoSocket),
-        ("medico.rollback", Rol.Medico, MedicoRollback),
-        ("medico.web", Rol.Medico, MedicoWeb),
-        ("medico.trauma.manana", Rol.Medico, MedicoTraumaManana),
-        ("medico.trauma.tarde", Rol.Medico, MedicoTraumaTarde),
-        ("medico.web.socket", Rol.Medico, MedicoWebSocket),
-        ("medico.agenda.citas", Rol.Medico, MedicoCitas),
-        ("medico.agenda.reprogramar", Rol.Medico, MedicoReprogramacion),
+        (MedicoToken, Roles.Medico, NombreMedicoToken),
+        (ServicioToken, Roles.Servicio, NombreServicioToken),
+        (RecepcionIncorrecta, Roles.Recepcion, "Carmen Díaz Luna"),
+        (JefeLimite, Roles.JefeServicio, "Jorge Salas Peña"),
+        (JefeHorarios, Roles.JefeServicio, "Patricia Núñez Oro"),
+        (MedicoHorarios, Roles.Medico, "Diego Fuentes Paz"),
+        (JefeSocket, Roles.JefeServicio, "Andrés Mora Leal"),
+        (RecepcionSocket, Roles.Recepcion, "Lucía Reyes Soto"),
+        (JefeRollback, Roles.JefeServicio, "Óscar Medina Gil"),
+        (RecepcionCatalogos, Roles.Recepcion, "Beatriz Luna Paz"),
+        (ServicioCatalogos, Roles.Servicio, "Imagenología"),
+        (RecepcionWeb, Roles.Recepcion, NombreRecepcionWeb),
+        (MedicoWebIncorrecta, Roles.Medico, "Ana Ríos Cano"),
+        (JefeWebCerrarSesion, Roles.JefeServicio, "Luis Vega Mora"),
+        (JefeWebHorarios, Roles.JefeServicio, "Teresa Ibarra Sol"),
+        (RecepcionWebHorarios, Roles.Recepcion, "Mario Cruz Lima"),
+        (RecepcionDisponibilidad, Roles.Recepcion, "Elsa Rangel Paz"),
+        (MedicoDisponibilidad, Roles.Medico, "Iván Soto Leal"),
+        (RecepcionPacientes, Roles.Recepcion, "Rosa Medina Paz"),
+        (MedicoPacientes, Roles.Medico, "Óscar Luna Vela"),
+        (RecepcionTokenRechazadoTrabajoSocial, Roles.Recepcion, "Irene Campos Vera"),
+        (RecepcionCitas, Roles.Recepcion, "Paula Ríos Mena"),
+        (MedicoSinPermisoCitas, Roles.Medico, "Julio Vera Sáenz"),
+        (RecepcionRollbackCita, Roles.Recepcion, "Marcos Gil Torres"),
+        (RecepcionSocketCita, Roles.Recepcion, "Noemí Cruz Peña"),
+        (RecepcionReprogramar, Roles.Recepcion, "Sonia Paredes Lugo"),
+        (RecepcionRollbackReprogramar, Roles.Recepcion, "Rubén Ochoa Mena"),
+        (RecepcionSocketReprogramar, Roles.Recepcion, "Clara Ibáñez Soto"),
+        (RecepcionWebDisponibilidad, Roles.Recepcion, "Gloria Peña Ruiz"),
+        (JefeWebDisponibilidad, Roles.JefeServicio, "Ramón Ayala Gil"),
+        (RecepcionWebSocket, Roles.Recepcion, "Clara Ortiz Mena"),
+        (JefeWebSocket, Roles.JefeServicio, "Emilio Ruiz Soto"),
+        (RecepcionWebPacientes, Roles.Recepcion, "Sofía Navarro Gil"),
+        (JefeWebPacientes, Roles.JefeServicio, "Arturo Bravo Lara"),
+        (RecepcionWebCitas, Roles.Recepcion, "Lidia Mora Salas"),
+        (JefeWebCitas, Roles.JefeServicio, "Tomás Ibarra Luna"),
+        (RecepcionWebReprogramar, Roles.Recepcion, "Inés Duarte Rojas"),
+        (JefeWebReprogramar, Roles.JefeServicio, "Hernán Solís Vega"),
+        ("medico.agenda", Roles.Medico, MedicoAgenda),
+        ("medico.ocupado", Roles.Medico, MedicoOcupado),
+        ("medico.consultorio.ocupado", Roles.Medico, MedicoConsultorioOcupado),
+        ("medico.socket", Roles.Medico, MedicoSocket),
+        ("medico.rollback", Roles.Medico, MedicoRollback),
+        ("medico.web", Roles.Medico, MedicoWeb),
+        ("medico.trauma.manana", Roles.Medico, MedicoTraumaManana),
+        ("medico.trauma.tarde", Roles.Medico, MedicoTraumaTarde),
+        ("medico.web.socket", Roles.Medico, MedicoWebSocket),
+        ("medico.agenda.citas", Roles.Medico, MedicoCitas),
+        ("medico.agenda.reprogramar", Roles.Medico, MedicoReprogramacion),
     ];
 
     private static readonly List<(string Usuario, string Cedula, string Especialidad)> Medicos =
@@ -148,7 +148,7 @@ public static class UsuariosPrueba
             comando.Parameters.AddWithValue("usuario", usuario);
             comando.Parameters.AddWithValue("contrasena", Contrasena);
             comando.Parameters.AddWithValue("nombre", nombre);
-            comando.Parameters.AddWithValue("rol", rol.ToString());
+            comando.Parameters.AddWithValue("rol", rol);
             await comando.ExecuteNonQueryAsync();
         }
 
