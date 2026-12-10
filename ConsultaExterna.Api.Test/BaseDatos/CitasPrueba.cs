@@ -140,9 +140,9 @@ public static class CitasPrueba
     private const string ConsultaSembrada =
         "INSERT INTO consultas (cita_id, tipo, motivo_consulta, padecimiento_actual, tension_arterial_sistolica, " +
         "tension_arterial_diastolica, frecuencia_cardiaca, frecuencia_respiratoria, temperatura, saturacion_oxigeno, " +
-        "peso_kg, talla_cm, exploracion_fisica, estado, inicio_en) " +
+        "peso_kg, talla_cm, exploracion_fisica, estado, inicio_en, " + ConsultasPrueba.ColumnasSembradas + ") " +
         "SELECT ci.id, @tipo, 'Control', 'Sin cambios', 118, 76, 70, 15, 36.4, 98, 70.00, 165, 'Normal', @estado, " +
-        "TIMESTAMPTZ '2026-12-10 14:55Z' " + UnionesCita;
+        "TIMESTAMPTZ '2026-12-10 14:55Z', " + ConsultasPrueba.ValoresSembrados + " " + UnionesCita;
 
     public static async Task InsertarAsync(NpgsqlConnection conexion)
     {

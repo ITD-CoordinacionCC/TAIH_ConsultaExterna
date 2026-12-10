@@ -17,8 +17,13 @@ public sealed class ConsultasRepository : Repository<Consulta>, IConsultasReposi
     /// <summary>De 64 bits, para que una página muy grande no se desborde y solo llegue vacía.</summary>
     private static readonly Columna Desplazamiento = new("desplazamiento", DbType.Int64);
 
+    /// <summary>Secuencia del número del folio de la nota (script 015).</summary>
+    private const string SecuenciaFolioNota = "consultas_folio_nota";
+
     private static readonly string Id = ColumnasComunes.Id.Nombre;
     private static readonly string Clave = ColumnasComunes.Clave.Nombre;
+
+    private static readonly string SiguienteNumeroNota = $"SELECT nextval('{SecuenciaFolioNota}')";
 
     private static readonly string ConsultaParaRegistro =
         $"SELECT co.{Id}, co.{Clave}, co.{CO.Estado.Nombre}, co.{CO.Tipo.Nombre}, " +
@@ -75,5 +80,11 @@ public sealed class ConsultasRepository : Repository<Consulta>, IConsultasReposi
             transaccion,
             cancellationToken: cancellationToken);
         return await transaccion.Connection!.QuerySingleOrDefaultAsync<ConsultaParaRegistro>(comando);
+    }
+
+    public async Task<long> SiguienteNumeroNotaAsync(DbTransaction transaccion, CancellationToken cancellationToken)
+    {
+        var comando = new CommandDefinition(SiguienteNumeroNota, transaction: transaccion, cancellationToken: cancellationToken);
+        return await transaccion.Connection!.ExecuteScalarAsync<long>(comando);
     }
 }

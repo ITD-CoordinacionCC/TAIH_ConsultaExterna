@@ -171,6 +171,12 @@ public static class ConsultasPrueba
         return (string)(await comando.ExecuteScalarAsync())!;
     }
 
+    /// <summary>Columna del folio de la nota (script 015) en las consultas sembradas.</summary>
+    public const string ColumnasSembradas = "folio_nota";
+
+    /// <summary>Valor de <see cref="ColumnasSembradas"/> para una consulta sembrada: su folio de la secuencia.</summary>
+    public const string ValoresSembrados = "'CE-NOTA-2026-' || lpad(nextval('consultas_folio_nota')::text, 6, '0')";
+
     private static async Task<long> ContarAsync(string cadena, string sql, (string Nombre, object Valor) parametro)
     {
         await using var conexion = new NpgsqlConnection(cadena);

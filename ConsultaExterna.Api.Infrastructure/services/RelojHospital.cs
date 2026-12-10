@@ -9,7 +9,9 @@ public sealed class RelojHospital(TimeProvider reloj, IOptions<OpcionesHospital>
 {
     private readonly TimeZoneInfo zona = TimeZoneInfo.FindSystemTimeZoneById(opciones.Value.ZonaHoraria);
 
-    public DateTime AhoraLocal() => TimeZoneInfo.ConvertTime(reloj.GetUtcNow(), zona).DateTime;
+    public DateTime AhoraLocal() => ALocal(reloj.GetUtcNow());
+
+    public DateTime ALocal(DateTimeOffset momento) => TimeZoneInfo.ConvertTime(momento, zona).DateTime;
 
     public DateTimeOffset AhoraUtc() => reloj.GetUtcNow();
 }
