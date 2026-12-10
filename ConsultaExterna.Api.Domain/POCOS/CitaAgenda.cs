@@ -24,4 +24,7 @@ public sealed class CitaAgenda
 
     /// <summary>Clave de la consulta de la cita; nula si no se ha iniciado.</summary>
     public Guid? ClaveConsulta { get; init; }
+
+    /// <summary>Tipo de la consulta de la cita; nulo si no se ha iniciado.</summary>
+    public TipoConsulta? TipoConsulta { get; init; }
 }

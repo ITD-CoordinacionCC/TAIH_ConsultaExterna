@@ -114,6 +114,19 @@ public static class ConsultasPrueba
         return diagnosticos is string texto ? texto : "sin diagnósticos";
     }
 
+    /// <summary>"respuesta · evolución · ajuste" de la nota de evolución de la consulta, o "sin nota", para revisar qué se guardó.</summary>
+    public static async Task<string> NotaEvolucionAsync(string cadena, Guid claveConsulta)
+    {
+        await using var conexion = new NpgsqlConnection(cadena);
+        await conexion.OpenAsync();
+        await using var comando = new NpgsqlCommand(
+            "SELECT concat_ws(' · ', n.respuesta_tratamiento, n.evolucion, n.ajuste_tratamiento) " +
+            "FROM notas_evolucion n JOIN consultas co ON co.id = n.consulta_id WHERE co.clave = @clave",
+            conexion);
+        comando.Parameters.AddWithValue("clave", claveConsulta);
+        return (string?)await comando.ExecuteScalarAsync() ?? "sin nota";
+    }
+
     /// <summary>"N citas · ocupado" o "N citas · libre" del espacio, para revisar qué se guardó.</summary>
     public static async Task<string> EstadoEspacioAsync(string cadena, Guid claveEspacio)
     {

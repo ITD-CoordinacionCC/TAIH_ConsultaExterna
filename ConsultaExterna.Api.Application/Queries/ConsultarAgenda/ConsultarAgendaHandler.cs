@@ -22,6 +22,7 @@ public sealed class ConsultarAgendaHandler(IConexionesBaseDatos conexiones, ICit
             Estado = cita.Estado,
             LlegadaEn = cita.LlegadaEn,
             ClaveConsulta = cita.ClaveConsulta,
+            TipoConsulta = cita.TipoConsulta,
         }));
     }
 }
