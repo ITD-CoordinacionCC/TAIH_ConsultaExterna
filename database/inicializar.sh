@@ -34,7 +34,7 @@ for registro in "${registros[@]}"; do
 INSERT INTO usuarios (nombre_usuario, contrasena_hash, nombre, rol)
 VALUES (:'usuario', crypt(:'contrasena', gen_salt('bf', 10)), :'nombre', :'rol');
 SQL
-    if [[ "$rol" == "Medico" ]]; then
+    if [[ "$rol" == "CE_MEDICO" ]]; then
         # Una especialidad que no existe deja especialidad_id en NULL y detiene la inicialización.
         ejecutar_sql -v usuario="$usuario" -v cedula="${cedula:-}" -v especialidad="${especialidad:-}" <<'SQL'
 INSERT INTO medicos (usuario_id, cedula_profesional, especialidad_id)

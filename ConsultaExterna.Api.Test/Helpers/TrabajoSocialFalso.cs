@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using ConsultaExterna.Api.Domain.Constantes;
 using ConsultaExterna.Api.Test.BaseDatos;
 using Microsoft.AspNetCore.WebUtilities;
 
@@ -7,16 +8,16 @@ namespace ConsultaExterna.Api.Test.Helpers;
 
 /// <summary>
 /// Sustituye a Trabajo Social en las pruebas y responde según el contrato de ENV-001. Si la
-/// solicitud no lleva el token de la cuenta de servicio, responde 401 como lo haría el módulo real.
+/// solicitud no lleva el token de servicio de Consulta Externa firmado con la llave común,
+/// responde 401 como lo haría el módulo real.
 /// </summary>
 public sealed class TrabajoSocialFalso : HttpMessageHandler
 {
     public const string Url = "http://trabajo-social.pruebas/";
-    public const string Token = "token-de-pruebas-para-trabajo-social";
 
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
-        if (request.Headers.Authorization?.ToString() != $"Bearer {Token}")
+        if (!await EsTokenDeServicioAsync(request))
         {
             return new HttpResponseMessage(HttpStatusCode.Unauthorized);
         }
@@ -44,6 +45,16 @@ public sealed class TrabajoSocialFalso : HttpMessageHandler
                 Content = JsonContent.Create(new { data = new { type = "paciente", attributes = paciente } }),
             }
             : new HttpResponseMessage(HttpStatusCode.NotFound);
+    }
+
+    /// <summary>Token de la cuenta de servicio de Consulta Externa, como lo exige el contrato.</summary>
+    private static async Task<bool> EsTokenDeServicioAsync(HttpRequestMessage request)
+    {
+        var validacion = await TokenHospital.ValidarAsync(request.Headers.Authorization?.Parameter);
+        return validacion.IsValid
+            && Equals(validacion.Claims[ClaimsToken.Sujeto], ModuloHospital.ClientId)
+            && Equals(validacion.Claims[ClaimsToken.Rol], Roles.Servicio)
+            && Equals(validacion.Claims[ClaimsToken.Modulo], ModuloHospital.Codigo);
     }
 
     /// <summary>

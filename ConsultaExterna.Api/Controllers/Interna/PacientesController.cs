@@ -3,7 +3,6 @@ using ConsultaExterna.Api.Configuracion;
 using ConsultaExterna.Api.Domain.Constantes;
 using ConsultaExterna.Api.Domain.dtos.requests;
 using ConsultaExterna.Api.Domain.dtos.responses;
-using ConsultaExterna.Api.Domain.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -12,7 +11,7 @@ namespace ConsultaExterna.Api.Controllers.Interna;
 
 [ApiController]
 [Route(RutasApi.Pacientes)]
-[Authorize(Policy = PoliticasAutorizacion.Interna, Roles = nameof(Rol.Recepcion))]
+[Authorize(Policy = PoliticasAutorizacion.Interna, Roles = Roles.Recepcion)]
 public sealed class PacientesController(ISender sender) : ControllerBase
 {
     /// <summary>CU-03: busca al paciente en Trabajo Social por su CURP y regresa su vigencia de derechos.</summary>

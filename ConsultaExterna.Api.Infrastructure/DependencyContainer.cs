@@ -1,4 +1,3 @@
-using System.Net.Http.Headers;
 using ConsultaExterna.Api.Application.Interfaces;
 using ConsultaExterna.Api.Domain.POCOS;
 using ConsultaExterna.Api.Infrastructure.Context;
@@ -37,6 +36,7 @@ public static class DependencyContainer
             .ValidateOnStart();
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<IGeneradorToken, GeneradorTokenJwt>();
+        services.AddTransient<TokenServicioHandler>();
 
         services.AddOptions<OpcionesHospital>()
             .BindConfiguration(OpcionesHospital.Seccion)
@@ -53,8 +53,9 @@ public static class DependencyContainer
     }
 
     /// <summary>
-    /// Cliente HTTP tipado de otro módulo, con la URL, el tiempo de espera y el token de
-    /// <c>Modulos:&lt;modulo&gt;</c>. Las opciones se validan al arrancar.
+    /// Cliente HTTP tipado de otro módulo, con la URL y el tiempo de espera de
+    /// <c>Modulos:&lt;modulo&gt;</c> y el token de servicio de Consulta Externa. Las opciones se
+    /// validan al arrancar.
     /// </summary>
     private static void AgregarModuloExterno<TCliente, TImplementacion>(this IServiceCollection services, string modulo)
         where TCliente : class
@@ -69,11 +70,7 @@ public static class DependencyContainer
             var opciones = proveedor.GetRequiredService<IOptionsMonitor<OpcionesModuloExterno>>().Get(modulo);
             cliente.BaseAddress = opciones.Url;
             cliente.Timeout = TimeSpan.FromSeconds(opciones.TimeoutSegundos);
-            if (!string.IsNullOrEmpty(opciones.Token))
-            {
-                cliente.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", opciones.Token);
-            }
-        });
+        }).AddHttpMessageHandler<TokenServicioHandler>();
     }
 
     private static NpgsqlDataSource CrearOrigen(IServiceProvider proveedor, string nombre)

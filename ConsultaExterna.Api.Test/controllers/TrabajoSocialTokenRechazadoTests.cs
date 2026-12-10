@@ -6,15 +6,15 @@ using ConsultaExterna.Api.Test.Helpers;
 
 namespace ConsultaExterna.Api.Test.controllers;
 
-public sealed class TrabajoSocialSinTokenTests(FabricaApiSinTokenTrabajoSocial fabrica) : IClassFixture<FabricaApiSinTokenTrabajoSocial>
+public sealed class TrabajoSocialTokenRechazadoTests(FabricaApiOtraLlave fabrica) : IClassFixture<FabricaApiOtraLlave>
 {
     /// <summary>
-    /// Sin token configurado, la solicitud a Trabajo Social no lleva <c>Authorization</c>. Si Trabajo
-    /// Social exige token, la rechaza y la búsqueda responde 503.
+    /// Firmado con una llave que no es la común, el token de servicio no vale en Trabajo Social:
+    /// responde 401 y la búsqueda responde 503.
     /// </summary>
     [Theory]
-    [InlineData(UsuariosPrueba.RecepcionSinTokenTrabajoSocial, PacientesPrueba.CurpVigente)]
-    public async Task BuscarPaciente_SinTokenDeTrabajoSocial_Regresa503(string usuario, string curp)
+    [InlineData(UsuariosPrueba.RecepcionTokenRechazadoTrabajoSocial, PacientesPrueba.CurpVigente)]
+    public async Task BuscarPaciente_TokenRechazadoPorTrabajoSocial_Regresa503(string usuario, string curp)
     {
         var cliente = new ApiCliente(fabrica.CreateClient());
         await cliente.AutenticarAsync(usuario);

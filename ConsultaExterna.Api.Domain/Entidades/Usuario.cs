@@ -1,6 +1,5 @@
 using System.Data;
 using ConsultaExterna.Api.Domain.Constantes;
-using ConsultaExterna.Api.Domain.Enums;
 using ConsultaExterna.Api.Domain.POCOS;
 
 namespace ConsultaExterna.Api.Domain.Entidades;
@@ -29,5 +28,5 @@ public sealed class Usuario : IEntidad
 
     public string Nombre { get; init; } = string.Empty;
 
-    public Rol Rol { get; init; }
+    public string Rol { get; init; } = string.Empty;
 }

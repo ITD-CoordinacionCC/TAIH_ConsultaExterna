@@ -55,6 +55,12 @@ Los puertos se cambian en `.env` para que varios módulos convivan en la misma m
 
 - `POST api/auth/token` emite el JWT de los usuarios del módulo y de las cuentas de servicio de
   otros módulos.
+- El JWT sigue la configuración común del hospital: HS256 con la llave común (`JWT_LLAVE_FIRMA`),
+  emisor `hospital-seguridad`, audiencia `hospital-api`, 60 minutos de vigencia y los claims
+  `sub`, `modulo` y `rol`. Así, la API acepta los tokens de servicio que generan los demás módulos
+  con esa misma llave.
+- Roles: `CE_RECEPCION`, `CE_MEDICO` y `CE_JEFE_SERVICIO` para los usuarios del módulo, y
+  `SERVICIO` para las cuentas de servicio de otros módulos.
 - Las respuestas exitosas usan `{ "data": { "type", "attributes" } }`, y los errores,
   `{ "errors": [ "..." ] }`.
 - Las fechas van en UTC con `Z`, y los valores de catálogo como texto en MAYÚSCULAS.
@@ -77,11 +83,12 @@ Consulta Externa consume las API externas de otros módulos según los contratos
 
 | Módulo | Petición | Variables de `.env` | Simulador |
 |---|---|---|---|
-| Trabajo Social | ENV-001 | `TRABAJO_SOCIAL_URL`, `TRABAJO_SOCIAL_TOKEN` | `simuladores/trabajo-social` |
+| Trabajo Social | ENV-001 | `TRABAJO_SOCIAL_URL` | `simuladores/trabajo-social` |
 
-- El tiempo de espera va en `appsettings.json` (`Modulos:<Modulo>:TimeoutSegundos`); la URL y el
-  token de la cuenta de servicio, solo en variables de entorno. Con el token vacío, las
-  solicitudes van sin `Authorization`.
+- El tiempo de espera va en `appsettings.json` (`Modulos:<Modulo>:TimeoutSegundos`); la URL, solo
+  en variables de entorno.
+- Cada solicitud lleva un token de servicio que genera la propia API con la llave común del
+  hospital: `sub` `consulta-externa`, `modulo` `CE` y `rol` `SERVICIO`.
 - Si el otro módulo no responde, falla, se pasa del tiempo de espera o regresa un cuerpo que no
   sigue el contrato, la API responde 503.
 - Mientras un módulo no esté disponible, su URL apunta a un simulador de WireMock
@@ -126,7 +133,7 @@ El despliegue se omite mientras no exista la variable `DEPLOY_HOST`. Se configur
   `TRABAJO_SOCIAL_URL`.
 - **Secrets:** `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`, `POSTGRES_DB`, `POSTGRES_USER`,
   `POSTGRES_PASSWORD`, `DB_APP_USUARIO`, `DB_APP_CONTRASENA`, `REPLICACION_USUARIO`,
-  `REPLICACION_CONTRASENA`, `JWT_LLAVE_FIRMA`, `USUARIOS_INICIALES` y `TRABAJO_SOCIAL_TOKEN`.
+  `REPLICACION_CONTRASENA`, `JWT_LLAVE_FIRMA` y `USUARIOS_INICIALES`.
 
 La Web escucha en HTTP dentro de su contenedor. Su cookie de sesión es `Secure`, así que fuera de
 `localhost` necesita HTTPS delante, por ejemplo un proxy del servidor.

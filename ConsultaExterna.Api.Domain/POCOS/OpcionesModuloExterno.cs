@@ -3,8 +3,8 @@ using System.ComponentModel.DataAnnotations;
 namespace ConsultaExterna.Api.Domain.POCOS;
 
 /// <summary>
-/// Conexión con otro módulo del hospital: sección <c>Modulos:&lt;Modulo&gt;</c>. La URL y el token
-/// llegan solo por variables de entorno.
+/// Conexión con otro módulo del hospital: sección <c>Modulos:&lt;Modulo&gt;</c>. La URL llega solo por
+/// variable de entorno; el token de servicio lo genera el propio módulo.
 /// </summary>
 public sealed class OpcionesModuloExterno
 {
@@ -17,7 +17,4 @@ public sealed class OpcionesModuloExterno
 
     [Range(1, MaximoSegundosEspera)]
     public int TimeoutSegundos { get; init; }
-
-    /// <summary>Token Bearer de la cuenta de servicio; si está vacío, las solicitudes van sin token.</summary>
-    public string? Token { get; init; }
 }

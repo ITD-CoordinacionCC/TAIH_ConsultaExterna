@@ -69,7 +69,6 @@ services:
       ConnectionStrings__Lectura: Host=db-replica;Port=5432;Database=${POSTGRES_DB};Username=${DB_APP_USUARIO};Password=${DB_APP_CONTRASENA}
       Jwt__LlaveFirma: ${JWT_LLAVE_FIRMA:?Define JWT_LLAVE_FIRMA en .env}
       Modulos__TrabajoSocial__Url: ${TRABAJO_SOCIAL_URL:?Define TRABAJO_SOCIAL_URL en .env}
-      Modulos__TrabajoSocial__Token: ${TRABAJO_SOCIAL_TOKEN:-}
     ports:
       - "${API_PUERTO:-5080}:8080"
     depends_on:
