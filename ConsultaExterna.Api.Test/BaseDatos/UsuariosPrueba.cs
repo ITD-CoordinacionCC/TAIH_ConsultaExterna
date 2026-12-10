@@ -51,6 +51,9 @@ public static class UsuariosPrueba
     public const string MedicoPreventivas = "medico.preventivas";
     public const string RecepcionPreventivas = "recepcion.preventivas";
     public const string RecepcionWebPreventivas = "recepcion.web.preventivas";
+    public const string MedicoHistorial = "medico.historial";
+    public const string RecepcionHistorial = "recepcion.historial";
+    public const string RecepcionWebHistorial = "recepcion.web.historial";
     public const string RecepcionMedicamentos = "recepcion.medicamentos";
 
     public const string RecepcionWeb = "recepcion.web";
@@ -96,6 +99,7 @@ public static class UsuariosPrueba
     public const string MedicoDiagnostico = "Ulises Zamora Gil";
     public const string MedicaNotas = "Yara Fuentes Lara";
     public const string MedicaPreventivas = "Zoe Andrade Cruz";
+    public const string MedicoDelHistorial = "Ramón Beltrán Solís";
 
     private static readonly List<(string Usuario, string Rol, string Nombre)> Usuarios =
     [
@@ -168,6 +172,9 @@ public static class UsuariosPrueba
         (MedicoPreventivas, Roles.Medico, MedicaPreventivas),
         (RecepcionPreventivas, Roles.Recepcion, "Octavio Sáenz Rivas"),
         (RecepcionWebPreventivas, Roles.Recepcion, "Paula Tapia Ochoa"),
+        (MedicoHistorial, Roles.Medico, MedicoDelHistorial),
+        (RecepcionHistorial, Roles.Recepcion, "Quetzal Uribe Leal"),
+        (RecepcionWebHistorial, Roles.Recepcion, "Rocío Valdez Mena"),
         (RecepcionMedicamentos, Roles.Recepcion, "Fátima Lugo Ríos"),
         (MedicoWebMedicamentos, Roles.Medico, "Gael Ponce Vidal"),
         (RecepcionWebMedicamentos, Roles.Recepcion, "Hilda Cano Ruiz"),
@@ -192,6 +199,7 @@ public static class UsuariosPrueba
         (MedicoDiagnosticos, "1000015", "Medicina General"),
         (MedicoNotas, "1000016", "Medicina General"),
         (MedicoPreventivas, "1000017", "Medicina General"),
+        (MedicoHistorial, "1000018", "Medicina General"),
     ];
 
     public static async Task InsertarAsync(NpgsqlConnection conexion)

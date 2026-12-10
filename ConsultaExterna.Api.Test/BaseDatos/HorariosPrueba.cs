@@ -43,6 +43,12 @@ public static class HorariosPrueba
     /// </summary>
     public static readonly DateOnly FechaOtroDiaAgenda = new(2026, 12, 18);
 
+    /// <summary>
+    /// El médico del historial atendió el 2026-12-09, de 08:00 a 13:00 en el Consultorio 2, con
+    /// espacios de 30 minutos que ocupan las citas de <see cref="HistorialPrueba"/>.
+    /// </summary>
+    public static readonly DateOnly FechaHistorial = new(2026, 12, 9);
+
     private static readonly List<(string Medico, string Consultorio, DateOnly Fecha, TimeOnly Inicio, TimeOnly Fin, int Duracion, TimeOnly Ocupada)> ConEspacios =
     [
         (UsuariosPrueba.MedicoTraumaManana, "Consultorio 6", FechaDisponibilidad, new(8, 0), new(11, 0), 30, HoraOcupada),
@@ -57,6 +63,7 @@ public static class HorariosPrueba
         (UsuariosPrueba.MedicoDiagnostico, "Consultorio 2", FechaDisponibilidad, new(8, 0), new(12, 0), 30, new(12, 0)),
         (UsuariosPrueba.MedicaNotas, "Consultorio 1", FechaDisponibilidad, new(8, 0), new(12, 0), 30, new(12, 0)),
         (UsuariosPrueba.MedicaPreventivas, "Consultorio 8", FechaDisponibilidad, new(8, 0), new(12, 0), 30, new(12, 0)),
+        (UsuariosPrueba.MedicoDelHistorial, "Consultorio 2", FechaHistorial, new(8, 0), new(13, 0), 30, new(13, 0)),
     ];
 
     public static async Task InsertarAsync(NpgsqlConnection conexion)
