@@ -7,7 +7,8 @@ namespace ConsultaExterna.Api.Test.BaseDatos;
 /// Consultas de las solicitudes de estudio (CU-14). Hoy el médico del estudio atiende de 12:00 a 15:00
 /// en el Consultorio 1; cada cita tiene su consulta abierta, iniciada a las 14:55 UTC, y cada prueba usa
 /// la suya. La de las 14:00 está cerrada y la de las 14:30 ya tiene un estudio sembrado, con un folio
-/// fijo.
+/// fijo. Además siembra dos estudios en la consulta completa del cierre (CU-19) y dos en la completa de
+/// la hoja (CU-20).
 /// </summary>
 public static class EstudioPrueba
 {
@@ -19,6 +20,7 @@ public static class EstudioPrueba
     public const string ConEstudio = "14:30";
 
     public const string FolioSembrado = "IMG-SOL-SEMBRADA";
+    public const string FolioRadiografia = "IMG-SOL-SEMBRADA-RX";
 
     /// <summary>El estudio sembrado, como lo resume <c>ConsultasPrueba.EstudiosAsync</c>.</summary>
     public const string EstudioSembrado =
@@ -49,12 +51,16 @@ public static class EstudioPrueba
         "SELECT cita.id, 'PrimeraVez', 'Tos persistente', 'Tos seca de tres semanas', 118, 76, 80, 18, 36.8, 96, 70.00, 172, " +
         "'Estertores en base derecha', @estado, TIMESTAMPTZ '2026-12-10 14:55Z', " + ConsultasPrueba.ValoresSembrados + " FROM cita";
 
-    private const string Estudio =
+    /// <summary>El ultrasonido sembrado y, si <c>@dos</c>, después una radiografía de tórax preferente.</summary>
+    private const string Estudios =
         "INSERT INTO solicitudes_estudio (consulta_id, tipo_estudio, region_anatomica, justificacion_clinica, prioridad, " +
         "folio_imagenologia, solicitada_en) " +
-        "SELECT co.id, 'Ultrasonido', 'Abdomen superior', 'Dolor en hipocondrio derecho', 'Ordinaria', '" + FolioSembrado + "', " +
-        "TIMESTAMPTZ '2026-12-10 14:57Z' FROM consultas co JOIN citas ci ON ci.id = co.cita_id " +
-        "WHERE ci.espacio_id = (SELECT e.id " + Espacio + ")";
+        "SELECT co.id, s.tipo, s.region, s.justificacion, s.prioridad, s.folio, TIMESTAMPTZ '2026-12-10 14:57Z' " +
+        "FROM consultas co JOIN citas ci ON ci.id = co.cita_id, " +
+        "(VALUES (1, 'Ultrasonido', 'Abdomen superior', 'Dolor en hipocondrio derecho', 'Ordinaria', '" + FolioSembrado + "'), " +
+        "(2, 'Radiografia', 'Tórax', 'Tos persistente', 'Preferente', '" + FolioRadiografia + "')) " +
+        "AS s (orden, tipo, region, justificacion, prioridad, folio) " +
+        "WHERE ci.espacio_id = (SELECT e.id " + Espacio + ") AND (s.orden = 1 OR @dos) ORDER BY s.orden";
 
     public static async Task InsertarAsync(NpgsqlConnection conexion)
     {
@@ -66,8 +72,17 @@ public static class EstudioPrueba
             await consulta.ExecuteNonQueryAsync();
         }
 
-        await using var estudio = Comando(Estudio, conexion, (UsuariosPrueba.MedicoDelEstudio, HorariosPrueba.FechaDisponibilidad, ConEstudio));
-        await estudio.ExecuteNonQueryAsync();
+        await SembrarEstudiosAsync(conexion, (UsuariosPrueba.MedicoDelEstudio, HorariosPrueba.FechaDisponibilidad, ConEstudio), false);
+        await SembrarEstudiosAsync(conexion, (UsuariosPrueba.MedicoDelCierre, HorariosPrueba.FechaDisponibilidad, CierrePrueba.Completa), true);
+        await SembrarEstudiosAsync(conexion, (UsuariosPrueba.MedicaDeLaHoja, HorariosPrueba.FechaDisponibilidad, HojaPrueba.Completa), true);
+    }
+
+    /// <summary>Siembra el ultrasonido y, si se piden dos, la radiografía, en la consulta de la cita del médico a esa fecha y hora.</summary>
+    private static async Task SembrarEstudiosAsync(NpgsqlConnection conexion, (string Medico, DateOnly Fecha, string Hora) cita, bool dos)
+    {
+        await using var estudios = Comando(Estudios, conexion, cita);
+        estudios.Parameters.AddWithValue("dos", dos);
+        await estudios.ExecuteNonQueryAsync();
     }
 
     private static NpgsqlCommand Comando(string sql, NpgsqlConnection conexion, (string Medico, DateOnly Fecha, string Hora) cita)

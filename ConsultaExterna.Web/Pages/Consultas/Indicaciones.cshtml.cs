@@ -16,6 +16,10 @@ public sealed class IndicacionesModel(IConsultasService consultas, RelojHospital
     public const string SinSeguimiento = "Sin fecha sugerida.";
     public const string SinReceta = "Sin receta en esta consulta.";
     public const string SinEstudios = "Sin estudios solicitados.";
+
+    /// <summary>Un estudio: <c>{0}</c> es el tipo, <c>{1}</c> la región, <c>{2}</c> la prioridad y <c>{3}</c> el folio de Imagenología.</summary>
+    public const string Estudio = "{0} de {1} ({2}), folio {3}";
+    private const string SeparadorEstudios = "; ";
     public const string SinReferencias = "Sin referencias a otros servicios.";
     private const string FormatoFecha = "dd/MM/yyyy";
 
@@ -38,6 +42,16 @@ public sealed class IndicacionesModel(IConsultasService consultas, RelojHospital
 
     public static string Receta(HojaIndicacionesModel hoja) =>
         hoja.Receta is { } receta ? TextoReceta.De(receta) : SinReceta;
+
+    public static string Estudios(HojaIndicacionesModel hoja) => hoja.EstudiosSolicitados.Count == 0
+        ? SinEstudios
+        : string.Join(SeparadorEstudios, hoja.EstudiosSolicitados.Select(estudio => string.Format(
+            CultureInfo.InvariantCulture,
+            Estudio,
+            EntradaEstudio.Tipos[estudio.TipoEstudio],
+            estudio.RegionAnatomica,
+            EntradaEstudio.Prioridades[estudio.Prioridad].ToLowerInvariant(),
+            estudio.FolioImagenologia)));
 
     public static string Seguimiento(HojaIndicacionesModel hoja) =>
         hoja.FechaSeguimiento?.ToString(FormatoFecha, CultureInfo.InvariantCulture) ?? SinSeguimiento;

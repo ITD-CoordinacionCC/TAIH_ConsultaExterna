@@ -40,6 +40,8 @@ public sealed class ConsultarHojaIndicacionesHandler(IConexionesBaseDatos conexi
             hoja.FechaSeguimiento)
         {
             Receta = hoja.AReceta(),
+            EstudiosSolicitados = hoja.Estudios.ConvertAll(estudio => new EstudioSolicitadoResponse(
+                estudio.Clave, estudio.TipoEstudio, estudio.RegionAnatomica, estudio.Prioridad, estudio.FolioImagenologia)),
         });
     }
 }

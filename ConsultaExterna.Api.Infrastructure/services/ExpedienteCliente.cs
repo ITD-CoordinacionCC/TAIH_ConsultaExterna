@@ -94,6 +94,7 @@ public sealed class ExpedienteCliente(HttpClient http, ILogger<ExpedienteCliente
                 Receta = consulta.Receta is { } receta
                     ? new RecetaContenido(receta.Folio, receta.Partidas.ConvertAll(APartida))
                     : null,
+                EstudiosSolicitados = consulta.Estudios,
                 PlanManejo = nota.PlanManejo,
             },
         }));
@@ -144,8 +145,8 @@ public sealed class ExpedienteCliente(HttpClient http, ILogger<ExpedienteCliente
     }
 
     /// <summary>
-    /// Contenido de la nota. Los estudios y las referencias los agregan los CU-14 y CU-18; mientras no
-    /// existan, viajan vacíos como pide el contrato.
+    /// Contenido de la nota. Las referencias las agrega el CU-18; mientras no exista, viajan vacías como
+    /// pide el contrato.
     /// </summary>
     private sealed class ContenidoNota
     {
@@ -171,7 +172,7 @@ public sealed class ExpedienteCliente(HttpClient http, ILogger<ExpedienteCliente
 
         public RecetaContenido? Receta { get; init; }
 
-        public List<object> EstudiosSolicitados { get; init; } = [];
+        public List<EstudioNota> EstudiosSolicitados { get; init; } = [];
 
         public List<object> Referencias { get; init; } = [];
 
