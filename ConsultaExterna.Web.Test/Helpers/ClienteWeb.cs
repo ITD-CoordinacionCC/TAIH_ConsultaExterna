@@ -104,18 +104,35 @@ public sealed partial class ClienteWeb(HttpClient http)
     /// CU-09: abre la página de la cita y envía su formulario, con la cita y el token que renderiza,
     /// más los campos indicados. Si la API la acepta, sigue la redirección a la agenda.
     /// </summary>
-    public async Task<(HttpResponseMessage Pagina, HttpResponseMessage Respuesta)> IniciarConsultaAsync(
+    public Task<(HttpResponseMessage Pagina, HttpResponseMessage Respuesta)> IniciarConsultaAsync(
         Guid claveCita,
+        Dictionary<string, string> campos) =>
+        EnviarYSeguirAsync(RutasWeb.IniciarConsulta, "ClaveCita", claveCita, campos);
+
+    /// <summary>CU-11: como <see cref="IniciarConsultaAsync"/>, con la página de la nota de evolución de la consulta.</summary>
+    public Task<(HttpResponseMessage Pagina, HttpResponseMessage Respuesta)> RegistrarNotaEvolucionAsync(
+        Guid claveConsulta,
+        Dictionary<string, string> campos) =>
+        EnviarYSeguirAsync(RutasWeb.NotaEvolucion, "ClaveConsulta", claveConsulta, campos);
+
+    /// <summary>
+    /// Abre la página del recurso indicado, envía su formulario con la clave y el token que renderiza
+    /// más los campos indicados y, si la página redirige, sigue la redirección.
+    /// </summary>
+    private async Task<(HttpResponseMessage Pagina, HttpResponseMessage Respuesta)> EnviarYSeguirAsync(
+        string ruta,
+        string campoClave,
+        Guid clave,
         Dictionary<string, string> campos)
     {
-        var pagina = await http.GetAsync(QueryHelpers.AddQueryString(RutasWeb.IniciarConsulta, "ClaveCita", claveCita.ToString()));
+        var pagina = await http.GetAsync(QueryHelpers.AddQueryString(ruta, campoClave, clave.ToString()));
         var html = await pagina.Content.ReadAsStringAsync();
         var formulario = new Dictionary<string, string>(campos)
         {
-            ["ClaveCita"] = claveCita.ToString(),
+            [campoClave] = clave.ToString(),
             [CampoAntifalsificacion] = TokenAntifalsificacion().Match(html).Groups[1].Value,
         };
-        var respuesta = await PostFormularioAsync(RutasWeb.IniciarConsulta, formulario);
+        var respuesta = await PostFormularioAsync(ruta, formulario);
         if (respuesta.StatusCode != HttpStatusCode.Redirect)
         {
             return (pagina, respuesta);
@@ -148,7 +165,7 @@ public sealed partial class ClienteWeb(HttpClient http)
     /// <summary>Texto de cada celda de cada fila de la tabla, separadas por " · ", y las filas por "; ".</summary>
     public static string Filas(string html) => string.Join("; ", Fila().Matches(html)
         .Select(fila => string.Join(" · ", Celda().Matches(fila.Groups[1].Value)
-            .Select(celda => WebUtility.HtmlDecode(Etiqueta().Replace(celda.Groups[1].Value, string.Empty).Trim())))));
+            .Select(celda => WebUtility.HtmlDecode(Espacios().Replace(Etiqueta().Replace(celda.Groups[1].Value, string.Empty), " ").Trim())))));
 
     /// <summary>Datos de la ficha de la página: el texto de cada <c>dd</c>, separados por " · ".</summary>
     public static string Datos(string html) => string.Join(" · ", Dato().Matches(html)

@@ -10,4 +10,9 @@ public interface IConsultasService
         Guid claveConsulta,
         RegistrarDiagnosticoModel diagnostico,
         CancellationToken cancellationToken);
+
+    Task<ResultadoApi<NotaEvolucionRegistradaModel>> RegistrarNotaEvolucionAsync(
+        Guid claveConsulta,
+        RegistrarNotaEvolucionModel nota,
+        CancellationToken cancellationToken);
 }

@@ -17,6 +17,7 @@ public static class RutasWeb
     public const string BuscarMedicamento = "/Medicamentos/Buscar";
     public const string IniciarConsulta = "/Consultas/Iniciar";
     public const string RegistrarDiagnostico = "/Consultas/Diagnostico";
+    public const string NotaEvolucion = "/Consultas/NotaEvolucion";
     public const string HubDisponibilidad = "/hubs/disponibilidad";
     public const string NegociarHub = HubDisponibilidad + "/negotiate?negotiateVersion=1";
 }

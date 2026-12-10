@@ -1,0 +1,45 @@
+@page
+@model ConsultaExterna.Web.Pages.Consultas.NotaEvolucionModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "Nota de evolución";
+}
+
+<h1 class="h3 mb-4">Nota de evolución</h1>
+@if (Model.Cita is { } cita)
+{
+    <dl class="row">
+        <dt class="col-sm-3">Paciente</dt>
+        <dd class="col-sm-9">@cita.NombrePaciente</dd>
+        <dt class="col-sm-3">Cita</dt>
+        <dd class="col-sm-9">@cita.HoraInicio.ToString("HH:mm", CultureInfo.InvariantCulture) a @cita.HoraFin.ToString("HH:mm", CultureInfo.InvariantCulture) · @cita.Consultorio.Nombre</dd>
+    </dl>
+}
+<form method="post">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="ClaveConsulta" />
+    <div class="row g-3">
+        <div class="col-12">
+            <label asp-for="Entrada.Evolucion" class="form-label"></label>
+            <textarea asp-for="Entrada.Evolucion" class="form-control" rows="4" maxlength="@EntradaNotaEvolucion.LongitudTexto"></textarea>
+            <span asp-validation-for="Entrada.Evolucion" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Entrada.RespuestaTratamiento" class="form-label"></label>
+            <select asp-for="Entrada.RespuestaTratamiento" asp-items="Model.Respuestas" class="form-select">
+                <option value="">Elige…</option>
+            </select>
+            <span asp-validation-for="Entrada.RespuestaTratamiento" class="text-danger small"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Entrada.AjusteTratamiento" class="form-label"></label>
+            <textarea asp-for="Entrada.AjusteTratamiento" class="form-control" rows="3" maxlength="@EntradaNotaEvolucion.LongitudTexto"></textarea>
+            <span asp-validation-for="Entrada.AjusteTratamiento" class="text-danger small"></span>
+        </div>
+    </div>
+
+    <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Registrar nota</button>
+        <a class="btn btn-outline-secondary" asp-page="/Agenda/Index">Volver a mi agenda</a>
+    </div>
+</form>
