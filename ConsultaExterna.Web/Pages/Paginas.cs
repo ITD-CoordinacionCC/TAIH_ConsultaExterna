@@ -7,10 +7,12 @@ public static class Paginas
     public const string Error = "/Error";
     public const string CarpetaHorarios = "/Horarios";
     public const string ProgramarHorario = "/Horarios/Programar";
+    public const string CarpetaCitas = "/Citas";
 }
 
 /// <summary>Políticas de autorización de las páginas.</summary>
 public static class PoliticasWeb
 {
     public const string JefeServicio = "JefeServicio";
+    public const string Recepcion = "Recepcion";
 }

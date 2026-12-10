@@ -56,6 +56,28 @@ public sealed partial class ClienteWeb(HttpClient http)
         return await PostFormularioAsync(RutasWeb.ProgramarHorario, campos);
     }
 
+    /// <summary>
+    /// Llena el formulario del CU-02 eligiendo especialidad y médico por su nombre en las listas de
+    /// la página, y lo envía por GET como el navegador.
+    /// </summary>
+    public async Task<HttpResponseMessage> ConsultarDisponibilidadAsync(ConsultaDisponibilidad consulta)
+    {
+        using var pagina = await http.GetAsync(RutasWeb.ConsultarDisponibilidad);
+        var html = await pagina.Content.ReadAsStringAsync();
+        var especialidades = Claves(Opciones(html, "ClaveEspecialidad"));
+        var medicos = Claves(Opciones(html, "ClaveMedico"));
+        return await http.GetAsync(consulta.Ruta(RutasWeb.ConsultarDisponibilidad, especialidades, medicos));
+    }
+
+    /// <summary>Celdas de cada fila de la tabla separadas por " · ", y las filas por "; ".</summary>
+    public static string Filas(string html) => string.Join("; ", Fila().Matches(html)
+        .Select(fila => string.Join(" · ", Celda().Matches(fila.Groups[1].Value)
+            .Select(celda => WebUtility.HtmlDecode(celda.Groups[1].Value.Trim())))));
+
+    /// <summary>Mensajes de validación y de estado que muestra la página.</summary>
+    public static string Mensajes(string html) =>
+        string.Join(" ", Mensaje().Matches(html).Select(mensaje => WebUtility.HtmlDecode(mensaje.Groups[1].Value)));
+
     public Task<HttpResponseMessage> PostFormularioAsync(string ruta, Dictionary<string, string> campos) =>
         http.PostAsync(ruta, new FormUrlEncodedContent(campos));
 
@@ -74,6 +96,9 @@ public sealed partial class ClienteWeb(HttpClient http)
                 opcion => WebUtility.HtmlDecode(opcion.Groups[2].Value).Split(" · ")[0],
                 opcion => opcion.Groups[1].Value);
 
+    private static Dictionary<string, Guid> Claves(Dictionary<string, string> opciones) =>
+        opciones.ToDictionary(opcion => opcion.Key, opcion => Guid.Parse(opcion.Value));
+
     private static Regex Lista(string id) => new($"<select[^>]*id=\"{id}\"[^>]*>(.*?)</select>", RegexOptions.Singleline);
 
     [GeneratedRegex("name=\"__RequestVerificationToken\" type=\"hidden\" value=\"([^\"]+)\"")]
@@ -81,4 +106,13 @@ public sealed partial class ClienteWeb(HttpClient http)
 
     [GeneratedRegex("<option value=\"([^\"]*)\">([^<]*)</option>")]
     private static partial Regex Opcion();
+
+    [GeneratedRegex("<tr>\\s*(<td>.*?)</tr>", RegexOptions.Singleline)]
+    private static partial Regex Fila();
+
+    [GeneratedRegex("<td>(.*?)</td>", RegexOptions.Singleline)]
+    private static partial Regex Celda();
+
+    [GeneratedRegex("(?:field-validation-error\"|role=\"status\")[^>]*>([^<]+)<")]
+    private static partial Regex Mensaje();
 }
