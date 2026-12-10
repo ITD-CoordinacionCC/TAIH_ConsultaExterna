@@ -33,6 +33,19 @@ public static class ConsultasPrueba
         return (Guid?)await comando.ExecuteScalarAsync() ?? Guid.Empty;
     }
 
+    /// <summary>La clave de la cita no cancelada que ocupa el espacio.</summary>
+    public static async Task<Guid> ClaveCitaAsync(string cadena, Guid claveEspacio)
+    {
+        await using var conexion = new NpgsqlConnection(cadena);
+        await conexion.OpenAsync();
+        await using var comando = new NpgsqlCommand(
+            "SELECT c.clave FROM citas c JOIN espacios e ON e.id = c.espacio_id " +
+            "WHERE e.clave = @clave AND c.estado <> 'Cancelada'",
+            conexion);
+        comando.Parameters.AddWithValue("clave", claveEspacio);
+        return (Guid)(await comando.ExecuteScalarAsync())!;
+    }
+
     /// <summary>"N citas · ocupado" o "N citas · libre" del espacio, para revisar qué se guardó.</summary>
     public static async Task<string> EstadoEspacioAsync(string cadena, Guid claveEspacio)
     {

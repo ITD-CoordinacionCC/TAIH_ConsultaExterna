@@ -49,17 +49,9 @@ public sealed class AgendarCitaHandler(
         await datos.Espacios.MarcarOcupadoAsync(transaccion, espacio.Id, true, cancellationToken);
         await transaccion.CommitAsync(cancellationToken);
 
-        await notificador.NotificarAsync([Disponibilidad(espacio)], cancellationToken);
+        await notificador.NotificarAsync([MapeoCitas.Disponibilidad(espacio, libre: false)], cancellationToken);
 
-        return Resultado<CitaResponse>.Exito(new CitaResponse
-        {
-            Clave = insertada.Clave,
-            Fecha = espacio.Fecha,
-            HoraInicio = espacio.HoraInicio,
-            HoraFin = espacio.HoraFin,
-            Medico = new MedicoResponse(espacio.ClaveMedico, espacio.NombreMedico, espacio.Especialidad),
-            Consultorio = new ConsultorioResponse(espacio.ClaveConsultorio, espacio.NombreConsultorio),
-        });
+        return Resultado<CitaResponse>.Exito(MapeoCitas.Cita(insertada.Clave, espacio));
     }
 
     /// <summary>El paciente según Trabajo Social, o la falla si no existe, no responde o no tiene vigencia.</summary>
@@ -70,16 +62,4 @@ public sealed class AgendarCitaHandler(
             ? Resultado<Paciente>.Fallo(TipoFalla.Validacion, [MensajesError.PacienteSinVigencia])
             : resultado;
     }
-
-    /// <summary>El espacio que se acaba de ocupar, como lo anuncia el socket.</summary>
-    private static DisponibilidadEspacioResponse Disponibilidad(EspacioDetalle espacio) => new()
-    {
-        ClaveEspacio = espacio.Clave,
-        ClaveMedico = espacio.ClaveMedico,
-        ClaveConsultorio = espacio.ClaveConsultorio,
-        Especialidad = espacio.Especialidad,
-        Fecha = espacio.Fecha,
-        Hora = espacio.HoraInicio,
-        Libre = false,
-    };
 }

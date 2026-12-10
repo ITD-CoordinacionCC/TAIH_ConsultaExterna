@@ -29,6 +29,7 @@ public static class DependencyContainer
         services.AddScoped<IMedicosRepository, MedicosRepository>();
         services.AddScoped<IHorariosRepository, HorariosRepository>();
         services.AddScoped<IEspaciosRepository, EspaciosRepository>();
+        services.AddScoped<ICitasRepository, CitasRepository>();
 
         services.AddOptions<OpcionesJwt>()
             .BindConfiguration(OpcionesJwt.Seccion)

@@ -11,6 +11,8 @@ public static class Rutas
     public const string Espacios = "/api/interna/espacios";
     public const string Pacientes = "/api/interna/pacientes";
     public const string Citas = "/api/interna/citas";
+
+    public static string Reprogramacion(Guid claveCita) => $"{Citas}/{claveCita}/reprogramacion";
     public const string HubDisponibilidad = "/hubs/disponibilidad";
     public const string NegociarHub = HubDisponibilidad + "/negotiate?negotiateVersion=1";
     public const string TokenHub = "access_token";
