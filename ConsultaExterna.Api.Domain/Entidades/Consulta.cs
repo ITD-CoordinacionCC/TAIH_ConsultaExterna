@@ -25,6 +25,13 @@ public sealed class Consulta : IEntidad
         public static readonly Columna Estado = new("estado", DbType.String, Longitudes.EstadoConsulta);
         public static readonly Columna InicioEn = new("inicio_en", DbType.DateTimeOffset);
         public static readonly Columna FolioNota = new("folio_nota", DbType.String, Longitudes.Folio);
+
+        /// <summary>Datos del cierre (CU-19); no se escriben al iniciar, así que no están en <see cref="ColumnasDatos"/>.</summary>
+        public static readonly Columna PlanManejo = new("plan_manejo", DbType.String, Longitudes.TextoClinico);
+
+        public static readonly Columna FechaSeguimiento = new("fecha_seguimiento", DbType.Date);
+        public static readonly Columna FolioExpediente = new("folio_expediente", DbType.String, Longitudes.Folio);
+        public static readonly Columna CerradaEn = new("cerrada_en", DbType.DateTimeOffset);
     }
 
     public static string Tabla => "consultas";

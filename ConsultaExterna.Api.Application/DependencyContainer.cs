@@ -1,4 +1,5 @@
 using ConsultaExterna.Api.Application.Commands.AgendarCita;
+using ConsultaExterna.Api.Application.Commands.CerrarConsulta;
 using ConsultaExterna.Api.Application.Commands.IniciarConsulta;
 using ConsultaExterna.Api.Application.Commands.ProgramarHorario;
 using ConsultaExterna.Api.Application.Commands.RegistrarAccionPreventiva;
@@ -18,5 +19,6 @@ public static class DependencyContainer
             .AddScoped<DatosConsulta>()
             .AddScoped<DatosDiagnostico>()
             .AddScoped<DatosNotaEvolucion>()
-            .AddScoped<DatosAccionPreventiva>();
+            .AddScoped<DatosAccionPreventiva>()
+            .AddScoped<DatosCierre>();
 }

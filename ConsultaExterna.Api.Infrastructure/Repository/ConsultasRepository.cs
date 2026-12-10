@@ -4,6 +4,7 @@ using ConsultaExterna.Api.Application.Interfaces;
 using ConsultaExterna.Api.Domain.Entidades;
 using ConsultaExterna.Api.Domain.POCOS;
 using ConsultaExterna.Api.Domain.Constantes;
+using ConsultaExterna.Api.Domain.Enums;
 using Dapper;
 using CO = ConsultaExterna.Api.Domain.Entidades.Consulta.Columnas;
 using E = ConsultaExterna.Api.Domain.Entidades.Espacio.Columnas;
@@ -17,6 +18,8 @@ public sealed class ConsultasRepository : Repository<Consulta>, IConsultasReposi
     /// <summary>De 64 bits, para que una página muy grande no se desborde y solo llegue vacía.</summary>
     private static readonly Columna Desplazamiento = new("desplazamiento", DbType.Int64);
 
+    private static readonly Columna IdConsulta = new("id_consulta", DbType.Int64);
+
     /// <summary>Secuencia del número del folio de la nota (script 015).</summary>
     private const string SecuenciaFolioNota = "consultas_folio_nota";
 
@@ -24,6 +27,47 @@ public sealed class ConsultasRepository : Repository<Consulta>, IConsultasReposi
     private static readonly string Clave = ColumnasComunes.Clave.Nombre;
 
     private static readonly string SiguienteNumeroNota = $"SELECT nextval('{SecuenciaFolioNota}')";
+
+    /// <summary>
+    /// Cuatro lecturas en un solo viaje: la consulta con su paciente, médico y especialidad; sus
+    /// diagnósticos, el principal primero; su nota de evolución, si tiene; y sus acciones preventivas
+    /// en orden de registro.
+    /// </summary>
+    private static readonly string ConsultaNota =
+        $"SELECT ci.{Id} AS {nameof(FilaNota.CitaId)}, co.{CO.FolioNota.Nombre}, " +
+        $"ci.{Cita.Columnas.ClavePaciente.Nombre}, m.{Clave} AS {nameof(FilaNota.ClaveMedico)}, " +
+        $"s.{Especialidad.Columnas.Nombre.Nombre} AS {nameof(FilaNota.Especialidad)}, co.{CO.InicioEn.Nombre}, " +
+        $"co.{CO.Tipo.Nombre}, co.{CO.MotivoConsulta.Nombre}, co.{CO.PadecimientoActual.Nombre}, " +
+        $"co.{CO.TensionArterialSistolica.Nombre}, co.{CO.TensionArterialDiastolica.Nombre}, co.{CO.FrecuenciaCardiaca.Nombre}, " +
+        $"co.{CO.FrecuenciaRespiratoria.Nombre}, co.{CO.Temperatura.Nombre}, co.{CO.SaturacionOxigeno.Nombre}, " +
+        $"co.{CO.PesoKg.Nombre}, co.{CO.TallaCm.Nombre}, co.{CO.ExploracionFisica.Nombre} " +
+        $"FROM {Consulta.Tabla} co JOIN {Cita.Tabla} ci ON ci.{Id} = co.{CO.CitaId.Nombre} " +
+        $"JOIN {Espacio.Tabla} e ON e.{Id} = ci.{Cita.Columnas.EspacioId.Nombre} " +
+        $"JOIN {HorarioAtencion.Tabla} h ON h.{Id} = e.{E.HorarioId.Nombre} " +
+        $"JOIN {Medico.Tabla} m ON m.{Id} = h.{H.MedicoId.Nombre} " +
+        $"JOIN {Especialidad.Tabla} s ON s.{Id} = m.{Medico.Columnas.EspecialidadId.Nombre} " +
+        $"WHERE co.{Id} = @{IdConsulta.Nombre}; " +
+        $"SELECT x.{Cie10.Columnas.Codigo.Nombre} AS {nameof(FilaDiagnostico.CodigoCie10)}, " +
+        $"x.{Cie10.Columnas.Descripcion.Nombre} AS {nameof(FilaDiagnostico.Descripcion)}, " +
+        $"d.{Diagnostico.Columnas.Tipo.Nombre} AS {nameof(FilaDiagnostico.Tipo)}, " +
+        $"d.{Diagnostico.Columnas.Certeza.Nombre} AS {nameof(FilaDiagnostico.Certeza)} " +
+        $"FROM {Diagnostico.Tabla} d JOIN {Cie10.Tabla} x ON x.{Id} = d.{Diagnostico.Columnas.Cie10Id.Nombre} " +
+        $"WHERE d.{Diagnostico.Columnas.ConsultaId.Nombre} = @{IdConsulta.Nombre} " +
+        $"ORDER BY d.{Diagnostico.Columnas.Tipo.Nombre}, x.{Cie10.Columnas.Codigo.Nombre}; " +
+        $"SELECT {NotaEvolucion.Columnas.Evolucion.Nombre} AS {nameof(FilaEvolucion.Evolucion)}, " +
+        $"{NotaEvolucion.Columnas.RespuestaTratamiento.Nombre} AS {nameof(FilaEvolucion.RespuestaTratamiento)}, " +
+        $"{NotaEvolucion.Columnas.AjusteTratamiento.Nombre} AS {nameof(FilaEvolucion.AjusteTratamiento)} " +
+        $"FROM {NotaEvolucion.Tabla} WHERE {NotaEvolucion.Columnas.ConsultaId.Nombre} = @{IdConsulta.Nombre}; " +
+        $"SELECT {AccionPreventiva.Columnas.Tipo.Nombre} AS {nameof(FilaAccion.Tipo)}, " +
+        $"{AccionPreventiva.Columnas.Descripcion.Nombre} AS {nameof(FilaAccion.Descripcion)}, " +
+        $"{AccionPreventiva.Columnas.Resultado.Nombre} AS {nameof(FilaAccion.Resultado)} " +
+        $"FROM {AccionPreventiva.Tabla} WHERE {AccionPreventiva.Columnas.ConsultaId.Nombre} = @{IdConsulta.Nombre} " +
+        $"ORDER BY {AccionPreventiva.Columnas.RegistradaEn.Nombre}, {Id}";
+
+    private static readonly string ActualizacionCierre =
+        $"UPDATE {Consulta.Tabla} SET {CO.Estado.Nombre} = @{CO.Estado.Nombre}, {CO.PlanManejo.Nombre} = @{CO.PlanManejo.Nombre}, " +
+        $"{CO.FechaSeguimiento.Nombre} = @{CO.FechaSeguimiento.Nombre}, {CO.FolioExpediente.Nombre} = @{CO.FolioExpediente.Nombre}, " +
+        $"{CO.CerradaEn.Nombre} = @{CO.CerradaEn.Nombre} WHERE {Id} = @{IdConsulta.Nombre}";
 
     private static readonly string ConsultaParaRegistro =
         $"SELECT co.{Id}, co.{Clave}, co.{CO.Estado.Nombre}, co.{CO.Tipo.Nombre}, " +
@@ -86,5 +130,131 @@ public sealed class ConsultasRepository : Repository<Consulta>, IConsultasReposi
     {
         var comando = new CommandDefinition(SiguienteNumeroNota, transaction: transaccion, cancellationToken: cancellationToken);
         return await transaccion.Connection!.ExecuteScalarAsync<long>(comando);
+    }
+
+    public async Task<NotaConsulta> LeerNotaAsync(DbTransaction transaccion, long consultaId, CancellationToken cancellationToken)
+    {
+        var comando = new CommandDefinition(
+            ConsultaNota, Parametros((IdConsulta, consultaId)), transaccion, cancellationToken: cancellationToken);
+        await using var lector = await transaccion.Connection!.QueryMultipleAsync(comando);
+        var fila = await lector.ReadSingleAsync<FilaNota>();
+        var diagnosticos = await lector.ReadAsync<FilaDiagnostico>();
+        var evolucion = await lector.ReadSingleOrDefaultAsync<FilaEvolucion>();
+        var acciones = await lector.ReadAsync<FilaAccion>();
+        return new NotaConsulta
+        {
+            CitaId = fila.CitaId,
+            FolioNota = fila.FolioNota,
+            ClavePaciente = fila.ClavePaciente,
+            ClaveMedico = fila.ClaveMedico,
+            Especialidad = fila.Especialidad,
+            InicioEn = fila.InicioEn,
+            Valoracion = fila.AValoracion(),
+            Diagnosticos = [.. diagnosticos.Select(diagnostico => diagnostico.ADiagnostico())],
+            NotaEvolucion = evolucion?.AEvolucion(),
+            AccionesPreventivas = [.. acciones.Select(accion => accion.AAccion())],
+        };
+    }
+
+    public async Task CerrarAsync(DbTransaction transaccion, long consultaId, CierreConsulta cierre, CancellationToken cancellationToken)
+    {
+        var comando = new CommandDefinition(
+            ActualizacionCierre,
+            Parametros(
+                (CO.Estado, nameof(EstadoConsulta.Cerrada)),
+                (CO.PlanManejo, cierre.Captura.PlanManejo),
+                (CO.FechaSeguimiento, cierre.Captura.FechaSeguimiento),
+                (CO.FolioExpediente, cierre.FolioExpediente),
+                (CO.CerradaEn, cierre.CerradaEn),
+                (IdConsulta, consultaId)),
+            transaccion,
+            cancellationToken: cancellationToken);
+        await transaccion.Connection!.ExecuteAsync(comando);
+    }
+
+    /// <summary>Fila de la consulta para su nota; los catálogos llegan como el nombre de su enum.</summary>
+    private sealed class FilaNota
+    {
+        public long CitaId { get; init; }
+
+        public string FolioNota { get; init; } = string.Empty;
+
+        public Guid ClavePaciente { get; init; }
+
+        public Guid ClaveMedico { get; init; }
+
+        public string Especialidad { get; init; } = string.Empty;
+
+        public DateTimeOffset InicioEn { get; init; }
+
+        public string Tipo { get; init; } = string.Empty;
+
+        public string MotivoConsulta { get; init; } = string.Empty;
+
+        public string PadecimientoActual { get; init; } = string.Empty;
+
+        public short TensionArterialSistolica { get; init; }
+
+        public short TensionArterialDiastolica { get; init; }
+
+        public short FrecuenciaCardiaca { get; init; }
+
+        public short FrecuenciaRespiratoria { get; init; }
+
+        public decimal Temperatura { get; init; }
+
+        public short SaturacionOxigeno { get; init; }
+
+        public decimal PesoKg { get; init; }
+
+        public short TallaCm { get; init; }
+
+        public string ExploracionFisica { get; init; } = string.Empty;
+
+        public Valoracion AValoracion() => new(
+            Enum.Parse<TipoConsulta>(Tipo),
+            MotivoConsulta,
+            PadecimientoActual,
+            new SignosVitales(
+                TensionArterialSistolica, TensionArterialDiastolica, FrecuenciaCardiaca, FrecuenciaRespiratoria,
+                Temperatura, SaturacionOxigeno, PesoKg, TallaCm),
+            ExploracionFisica);
+    }
+
+    private sealed class FilaDiagnostico
+    {
+        public string CodigoCie10 { get; init; } = string.Empty;
+
+        public string Descripcion { get; init; } = string.Empty;
+
+        public string Tipo { get; init; } = string.Empty;
+
+        public string Certeza { get; init; } = string.Empty;
+
+        public DiagnosticoNota ADiagnostico() =>
+            new(CodigoCie10, Descripcion, Enum.Parse<TipoDiagnostico>(Tipo), Enum.Parse<CertezaDiagnostico>(Certeza));
+    }
+
+    private sealed class FilaEvolucion
+    {
+        public string Evolucion { get; init; } = string.Empty;
+
+        public string RespuestaTratamiento { get; init; } = string.Empty;
+
+        public string AjusteTratamiento { get; init; } = string.Empty;
+
+        public EvolucionNota AEvolucion() =>
+            new(Evolucion, Enum.Parse<Domain.Enums.RespuestaTratamiento>(RespuestaTratamiento), AjusteTratamiento);
+    }
+
+    private sealed class FilaAccion
+    {
+        public string Tipo { get; init; } = string.Empty;
+
+        public string Descripcion { get; init; } = string.Empty;
+
+        public string? Resultado { get; init; }
+
+        public AccionPreventivaNota AAccion() => new(Enum.Parse<TipoAccionPreventiva>(Tipo), Descripcion, Resultado);
     }
 }

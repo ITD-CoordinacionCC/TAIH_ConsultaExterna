@@ -46,6 +46,8 @@ public static class MensajesError
     public const string DeteccionSinResultado = "La detección requiere un resultado.";
     public const string PaginaInvalida = "El campo {0} debe ser 1 o mayor.";
     public const string ValorInvalido = "El campo {0} no tiene un valor válido.";
+    public const string SinDiagnosticoPrincipal = "La consulta no tiene diagnóstico principal.";
+    public const string SeguimientoNoFuturo = "La fecha sugerida de seguimiento debe ser posterior a hoy.";
     public const string PacienteSinExpediente = "Expediente Clínico no tiene expediente del paciente.";
     public const string PacienteFallecido = "Expediente Clínico tiene registrado al paciente como fallecido.";
     public const string ExpedienteNoDisponible = "Expediente Clínico no está disponible. Intenta más tarde.";

@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using ConsultaExterna.Api.Application.Commands.CerrarConsulta;
 using ConsultaExterna.Api.Application.Commands.IniciarConsulta;
 using ConsultaExterna.Api.Application.Commands.RegistrarAccionPreventiva;
 using ConsultaExterna.Api.Application.Commands.RegistrarDiagnostico;
@@ -90,6 +91,23 @@ public sealed class ConsultasController(ISender sender) : ControllerBase
         var comando = new RegistrarAccionPreventivaCommand(clave, ClaveUsuario(), request.AAccion());
         var resultado = await sender.Send(comando, cancellationToken);
         return resultado.ARespuesta(TiposRecurso.AccionPreventiva, StatusCodes.Status201Created);
+    }
+
+    /// <summary>
+    /// CU-19: el médico cierra su consulta abierta con el plan de manejo; la nota se integra al
+    /// expediente del paciente, la consulta pasa a <c>Cerrada</c> y la cita a <c>Atendida</c>.
+    /// </summary>
+    [HttpPost("{clave:guid}/cierre")]
+    [ProducesResponseType<Respuesta<ConsultaCerradaResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<RespuestaErrores>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<RespuestaErrores>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<RespuestaErrores>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<RespuestaErrores>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<RespuestaErrores>(StatusCodes.Status503ServiceUnavailable)]
+    public async Task<IActionResult> Cerrar(Guid clave, CerrarConsultaRequest request, CancellationToken cancellationToken)
+    {
+        var resultado = await sender.Send(new CerrarConsultaCommand(clave, ClaveUsuario(), request.ACierre()), cancellationToken);
+        return resultado.ARespuesta(TiposRecurso.Consulta);
     }
 
     /// <summary>El médico es el usuario del token: el claim sub lleva la clave del usuario.</summary>
