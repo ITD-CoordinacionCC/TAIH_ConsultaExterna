@@ -48,7 +48,7 @@ public sealed class TrabajoSocialFalso : HttpMessageHandler
     }
 
     /// <summary>Token de la cuenta de servicio de Consulta Externa, como lo exige el contrato.</summary>
-    private static async Task<bool> EsTokenDeServicioAsync(HttpRequestMessage request)
+    public static async Task<bool> EsTokenDeServicioAsync(HttpRequestMessage request)
     {
         var validacion = await TokenHospital.ValidarAsync(request.Headers.Authorization?.Parameter);
         return validacion.IsValid

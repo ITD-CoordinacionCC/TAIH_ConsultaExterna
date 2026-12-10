@@ -48,6 +48,7 @@ public static class DependencyContainer
         services.AddSingleton<IRelojHospital, RelojHospital>();
 
         services.AgregarModuloExterno<ITrabajoSocialCliente, TrabajoSocialCliente>(OpcionesModuloExterno.TrabajoSocial);
+        services.AgregarModuloExterno<IFarmaciaCliente, FarmaciaCliente>(OpcionesModuloExterno.Farmacia);
 
         return services;
     }

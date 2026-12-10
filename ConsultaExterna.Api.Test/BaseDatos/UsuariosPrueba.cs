@@ -36,6 +36,8 @@ public static class UsuariosPrueba
     public const string RecepcionRollbackReprogramar = "recepcion.rollback.reprogramar";
     public const string RecepcionSocketReprogramar = "recepcion.socket.reprogramar";
     public const string RecepcionLlegada = "recepcion.llegada";
+    public const string MedicoMedicamentos = "medico.medicamentos";
+    public const string RecepcionMedicamentos = "recepcion.medicamentos";
 
     public const string RecepcionWeb = "recepcion.web";
     public const string MedicoWebIncorrecta = "medico.web.incorrecta";
@@ -54,6 +56,8 @@ public static class UsuariosPrueba
     public const string JefeWebReprogramar = "jefe.web.reprogramar";
     public const string RecepcionWebLlegada = "recepcion.web.llegada";
     public const string JefeWebLlegada = "jefe.web.llegada";
+    public const string MedicoWebMedicamentos = "medico.web.medicamentos";
+    public const string RecepcionWebMedicamentos = "recepcion.web.medicamentos";
 
     public const string NombreMedicoToken = "Laura Méndez Ruiz";
     public const string NombreServicioToken = "Farmacia";
@@ -128,6 +132,10 @@ public static class UsuariosPrueba
         (RecepcionLlegada, Roles.Recepcion, "Alma Rosas Vidal"),
         (RecepcionWebLlegada, Roles.Recepcion, "Berta Lozano Gil"),
         (JefeWebLlegada, Roles.JefeServicio, "Ciro Méndez Paz"),
+        (MedicoMedicamentos, Roles.Medico, "Iván Soto Mena"),
+        (RecepcionMedicamentos, Roles.Recepcion, "Fátima Lugo Ríos"),
+        (MedicoWebMedicamentos, Roles.Medico, "Gael Ponce Vidal"),
+        (RecepcionWebMedicamentos, Roles.Recepcion, "Hilda Cano Ruiz"),
     ];
 
     private static readonly List<(string Usuario, string Cedula, string Especialidad)> Medicos =
