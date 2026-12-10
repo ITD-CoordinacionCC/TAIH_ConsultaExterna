@@ -681,3 +681,17 @@ Se registran en `peticiones-modulos-enviadas.md` con su contrato propuesto.
   registro la página muestra la confirmación y deja el formulario vacío para el siguiente.
 - Registrar un diagnóstico no cambia la disponibilidad de ningún espacio, así que no emite por el
   socket.
+- Registrar nota de evolución (CU-11) es `POST api/interna/consultas/{clave}/nota-evolucion`, solo
+  para el médico de la consulta. Responde 201 con la clave de la nota, la de la consulta, la
+  evolución, la respuesta al tratamiento y el ajuste. La respuesta viaja como `MEJORIA`,
+  `SIN_CAMBIOS` o `EMPEORAMIENTO`, igual que en ENV-003.
+- La evolución y el ajuste del tratamiento son obligatorios, de hasta 2000 caracteres cada uno; si
+  no hay ajuste, el médico lo escribe ("Sin ajuste"). La nota se guarda en la tabla
+  `notas_evolucion` (script `012-notas-evolucion.sql`), con `consulta_id` único: una nota por
+  consulta.
+- Las reglas se revisan en este orden: la consulta existe (404), es del médico (400), está abierta
+  (400), es subsecuente (400) y no tiene nota (409). Las tres primeras son las mismas del CU-10.
+- La agenda regresa también `tipoConsulta` (`PRIMERA_VEZ` o `SUBSECUENTE`, nulo si la cita no tiene
+  consulta). Solo las citas en consulta subsecuente tienen el botón "Nota de evolución"; al guardar,
+  la página regresa a la agenda con el mensaje "Nota de evolución registrada".
+- Registrar la nota no cambia la disponibilidad de ningún espacio, así que no emite por el socket.
