@@ -58,8 +58,13 @@ Los puertos se cambian en `.env` para que varios módulos convivan en la misma m
 - Las fechas van en UTC con `Z`, y los valores de catálogo como texto en MAYÚSCULAS.
 - Swagger publica dos documentos: `interna` y `externa-v1`.
 - El socket de disponibilidad (SignalR) está en `/hubs/disponibilidad`. Exige el token de un
-  usuario del módulo en el parámetro `access_token` del query string y solo emite
-  `DisponibilidadAgendaCambiada`.
+  usuario del módulo en el parámetro `access_token` del query string o en el encabezado
+  `Authorization`, y solo emite `DisponibilidadAgendaCambiada`.
+- La Web expone el mismo hub en su propia ruta `/hubs/disponibilidad` con un proxy (YARP), solo
+  para recepción, y agrega el token de la sesión en el encabezado. Así el JavaScript de la página
+  nunca ve el token, la `Content-Security-Policy` sigue en `'self'` y la API no necesita CORS. El
+  cliente de SignalR para el navegador (`@microsoft/signalr` 10.0.11) se sirve desde
+  `wwwroot/lib/microsoft-signalr`.
 - La fecha y las horas de los horarios son del reloj local del hospital, cuya zona se configura
   en `Hospital:ZonaHoraria` (`America/Monterrey`).
 

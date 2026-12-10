@@ -67,9 +67,11 @@ Se envía un solo mensaje por transacción: el CU-01 avisa de todos los espacios
 CU-05, del espacio que se libera y del que se ocupa. El hub está en `/hubs/disponibilidad`, exige
 un token de usuario del módulo y lo recibe en el parámetro `access_token` del query string.
 
-Antes de implementar la escucha en la página, se propone al equipo cómo entregar el token al
-JavaScript, porque la cookie de la Web es `HttpOnly`. Si otro módulo
-pide más notificaciones, entran como petición recibida.
+Como la cookie de la Web es `HttpOnly`, el JavaScript no puede leer el token. Por eso la página
+se conecta al hub en su propio origen: la Web lo reenvía a la API con un proxy (YARP), solo para
+recepción, y agrega el token de la sesión en el encabezado `Authorization`. El token nunca llega
+al navegador, la `Content-Security-Policy` sigue en `'self'` y la API no necesita CORS. Si otro
+módulo pide más notificaciones, entran como petición recibida.
 
 ## 6. Catálogo de casos de uso
 
