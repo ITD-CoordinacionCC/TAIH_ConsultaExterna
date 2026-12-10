@@ -13,6 +13,8 @@ namespace ConsultaExterna.Web.Pages.Consultas;
 /// </summary>
 public sealed class HistorialModel(IConsultasService consultas, RelojHospital reloj) : PageModel
 {
+    public const string Abierta = "ABIERTA";
+    public const string Cerrada = "CERRADA";
     public const int TamanoPagina = 10;
     public const string SinConsultas = "El paciente no tiene consultas en esta página.";
     public const string SinDiagnosticos = "—";
@@ -21,10 +23,10 @@ public sealed class HistorialModel(IConsultasService consultas, RelojHospital re
     /// <summary>Texto de cada estado y tipo de diagnóstico que manda la API.</summary>
     private static readonly Dictionary<string, string> Textos = new()
     {
-        ["ABIERTA"] = "Abierta",
-        ["CERRADA"] = "Cerrada",
-        ["PRINCIPAL"] = "principal",
-        ["SECUNDARIO"] = "secundario",
+        [Abierta] = "Abierta",
+        [Cerrada] = "Cerrada",
+        [EntradaDiagnostico.Principal] = "principal",
+        [EntradaDiagnostico.Secundario] = "secundario",
     };
 
     [BindProperty(SupportsGet = true)]
