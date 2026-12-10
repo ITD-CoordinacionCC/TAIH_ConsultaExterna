@@ -14,6 +14,7 @@ public static class RutasWeb
     public const string ReprogramarCita = "/Citas/Reprogramar";
     public const string RegistrarLlegada = "/Citas/Llegada";
     public const string Agenda = "/Agenda";
+    public const string BuscarMedicamento = "/Medicamentos/Buscar";
     public const string HubDisponibilidad = "/hubs/disponibilidad";
     public const string NegociarHub = HubDisponibilidad + "/negotiate?negotiateVersion=1";
 }

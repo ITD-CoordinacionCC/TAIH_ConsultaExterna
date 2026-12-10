@@ -96,12 +96,13 @@ jobs:
           USUARIOS_INICIALES: ${{ secrets.USUARIOS_INICIALES }}
           COMPOSE_PROFILES: ${{ vars.COMPOSE_PROFILES }}
           TRABAJO_SOCIAL_URL: ${{ vars.TRABAJO_SOCIAL_URL }}
+          FARMACIA_URL: ${{ vars.FARMACIA_URL }}
         run: |
           umask 077
           for variable in API_PUERTO WEB_PUERTO DB_PRINCIPAL_PUERTO DB_REPLICA_PUERTO \
             POSTGRES_DB POSTGRES_USER POSTGRES_PASSWORD DB_APP_USUARIO DB_APP_CONTRASENA \
             REPLICACION_USUARIO REPLICACION_CONTRASENA JWT_LLAVE_FIRMA USUARIOS_INICIALES \
-            COMPOSE_PROFILES TRABAJO_SOCIAL_URL; do
+            COMPOSE_PROFILES TRABAJO_SOCIAL_URL FARMACIA_URL; do
             printf '%s=%s\n' "$variable" "${!variable}"
           done > despliegue/.env
 

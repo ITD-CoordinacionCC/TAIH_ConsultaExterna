@@ -15,6 +15,7 @@ builder.Services.AddRazorPages(opciones =>
     opciones.Conventions.AuthorizeFolder(Paginas.CarpetaHorarios, PoliticasWeb.JefeServicio);
     opciones.Conventions.AuthorizeFolder(Paginas.CarpetaCitas, PoliticasWeb.Recepcion);
     opciones.Conventions.AuthorizeFolder(Paginas.CarpetaAgenda, PoliticasWeb.Medico);
+    opciones.Conventions.AuthorizeFolder(Paginas.CarpetaMedicamentos, PoliticasWeb.Medico);
     opciones.Conventions.AllowAnonymousToPage(Paginas.IniciarSesion);
     opciones.Conventions.AllowAnonymousToPage(Paginas.Error);
 });
@@ -72,6 +73,8 @@ builder.Services.AddHttpClient<IEspaciosService, EspaciosService>(ConfigurarClie
 builder.Services.AddHttpClient<IPacientesService, PacientesService>(ConfigurarClienteApi).AddHttpMessageHandler<TokenApiHandler>();
 builder.Services.AddHttpClient<ICitasService, CitasService>(ConfigurarClienteApi).AddHttpMessageHandler<TokenApiHandler>();
 builder.Services.AddHttpClient<IAgendaService, AgendaService>(ConfigurarClienteApi).AddHttpMessageHandler<TokenApiHandler>();
+builder.Services.AddHttpClient<IMedicamentosService, MedicamentosService>(ConfigurarClienteApi)
+    .AddHttpMessageHandler<TokenApiHandler>();
 builder.Services.AgregarProxySocket();
 builder.Services.AddHealthChecks();
 

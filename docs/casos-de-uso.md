@@ -634,3 +634,12 @@ Se registran en `peticiones-modulos-enviadas.md` con su contrato propuesto.
   estado y `llegadaEn` en UTC (nula si el paciente no ha llegado).
 - La página de la agenda abre con la fecha de hoy del reloj del hospital, se puede cambiar de
   fecha y muestra la llegada en hora local.
+- La búsqueda de medicamentos (CU-16) es `GET api/interna/medicamentos?busqueda=`, solo para
+  médicos. Busca en Farmacia con FAR-1 y, por cada resultado, consulta su existencia con FAR-2 en
+  paralelo. Toma como máximo los primeros 20 resultados.
+- Si Farmacia no responde la búsqueda (FAR-1), el CU-16 responde 503. Si solo falla la existencia
+  de un medicamento (FAR-2), la búsqueda sigue y su `hayExistencia` queda nula ("no disponible"),
+  como pide la sección 7 del contrato del hospital.
+- Mientras Farmacia no comparta el JSON de FAR-1 y FAR-2, el cliente y su simulador siguen el JSON
+  supuesto registrado en ENV-004. La clave del medicamento se llama `claveMedicamento`, igual que
+  el parámetro de FAR-2.

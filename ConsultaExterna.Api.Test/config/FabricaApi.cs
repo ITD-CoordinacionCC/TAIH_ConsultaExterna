@@ -12,7 +12,7 @@ namespace ConsultaExterna.Api.Test.config;
 /// <summary>API de pruebas sobre una base PostgreSQL 18 exclusiva y con el reloj fijo.</summary>
 public class FabricaApi : WebApplicationFactory<Program>, IAsyncLifetime
 {
-    /// <summary>Hace las veces de la llave común del hospital: la comparten la API y Trabajo Social falso.</summary>
+    /// <summary>Hace las veces de la llave común del hospital: la comparten la API y los módulos falsos.</summary>
     public const string LlaveFirma = "llave-comun-del-hospital-exclusiva-de-las-pruebas-de-consulta-externa";
     public const string Emisor = "hospital-seguridad";
     public const string Audiencia = "hospital-api";
@@ -41,6 +41,8 @@ public class FabricaApi : WebApplicationFactory<Program>, IAsyncLifetime
             ["Modulos:TrabajoSocial:Url"] = TrabajoSocialFalso.Url,
             // Corto para que la prueba del módulo que no responde no tarde.
             ["Modulos:TrabajoSocial:TimeoutSegundos"] = "1",
+            ["Modulos:Farmacia:Url"] = FarmaciaFalso.Url,
+            ["Modulos:Farmacia:TimeoutSegundos"] = "1",
         };
         Ajustar(ajustes);
         foreach (var (clave, valor) in ajustes)
@@ -54,6 +56,8 @@ public class FabricaApi : WebApplicationFactory<Program>, IAsyncLifetime
             // Nunca se llama a otro módulo ni a su simulador: responde un handler falso según el contrato.
             servicios.AddHttpClient(nameof(ITrabajoSocialCliente))
                 .ConfigurePrimaryHttpMessageHandler(() => new TrabajoSocialFalso());
+            servicios.AddHttpClient(nameof(IFarmaciaCliente))
+                .ConfigurePrimaryHttpMessageHandler(() => new FarmaciaFalso());
             AjustarServicios(servicios);
         });
     }

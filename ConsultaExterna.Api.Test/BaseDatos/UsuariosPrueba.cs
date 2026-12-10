@@ -38,6 +38,8 @@ public static class UsuariosPrueba
     public const string RecepcionLlegada = "recepcion.llegada";
     public const string MedicoAgendaDia = "medico.agenda.dia";
     public const string RecepcionAgenda = "recepcion.agenda";
+    public const string MedicoMedicamentos = "medico.medicamentos";
+    public const string RecepcionMedicamentos = "recepcion.medicamentos";
 
     public const string RecepcionWeb = "recepcion.web";
     public const string MedicoWebIncorrecta = "medico.web.incorrecta";
@@ -57,6 +59,8 @@ public static class UsuariosPrueba
     public const string RecepcionWebLlegada = "recepcion.web.llegada";
     public const string JefeWebLlegada = "jefe.web.llegada";
     public const string RecepcionWebAgenda = "recepcion.web.agenda";
+    public const string MedicoWebMedicamentos = "medico.web.medicamentos";
+    public const string RecepcionWebMedicamentos = "recepcion.web.medicamentos";
 
     public const string NombreMedicoToken = "Laura Méndez Ruiz";
     public const string NombreServicioToken = "Farmacia";
@@ -135,6 +139,10 @@ public static class UsuariosPrueba
         (MedicoAgendaDia, Roles.Medico, MedicaAgendaDia),
         (RecepcionAgenda, Roles.Recepcion, "Delia Ortega Luna"),
         (RecepcionWebAgenda, Roles.Recepcion, "Emma Salinas Rey"),
+        (MedicoMedicamentos, Roles.Medico, "Iván Soto Mena"),
+        (RecepcionMedicamentos, Roles.Recepcion, "Fátima Lugo Ríos"),
+        (MedicoWebMedicamentos, Roles.Medico, "Gael Ponce Vidal"),
+        (RecepcionWebMedicamentos, Roles.Recepcion, "Hilda Cano Ruiz"),
     ];
 
     private static readonly List<(string Usuario, string Cedula, string Especialidad)> Medicos =

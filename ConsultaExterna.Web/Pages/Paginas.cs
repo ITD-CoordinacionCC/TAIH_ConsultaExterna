@@ -9,6 +9,7 @@ public static class Paginas
     public const string ProgramarHorario = "/Horarios/Programar";
     public const string CarpetaCitas = "/Citas";
     public const string CarpetaAgenda = "/Agenda";
+    public const string CarpetaMedicamentos = "/Medicamentos";
 }
 
 /// <summary>Políticas de autorización de las páginas.</summary>

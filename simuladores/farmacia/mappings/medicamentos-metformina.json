@@ -1,0 +1,25 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/medicamentos",
+    "queryParameters": { "busqueda": { "matches": "(?i).*metf.*" } }
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "data": [
+        {
+          "type": "medicamento",
+          "attributes": {
+            "claveMedicamento": "010.000.1042.00",
+            "nombreGenerico": "Metformina",
+            "presentacion": "Tabletas 850 mg, caja con 30",
+            "viaAdministracion": "ORAL"
+          }
+        }
+      ]
+    }
+  }
+}

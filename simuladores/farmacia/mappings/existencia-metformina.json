@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPath": "/api/existencias",
+    "queryParameters": { "claveMedicamento": { "equalTo": "010.000.1042.00" } }
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "data": {
+        "type": "existencia",
+        "attributes": { "claveMedicamento": "010.000.1042.00", "disponible": false, "cantidadDisponible": 0 }
+      }
+    }
+  }
+}

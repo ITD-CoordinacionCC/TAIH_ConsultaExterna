@@ -4,6 +4,7 @@ public static class MensajesError
 {
     public const string Requerido = "El campo {0} es obligatorio.";
     public const string LongitudMaxima = "El campo {0} admite como máximo {1} caracteres.";
+    public const string LongitudMinima = "El campo {0} debe tener al menos {1} caracteres.";
     public const string CredencialesInvalidas = "Usuario o contraseña incorrectos.";
     public const string TokenRequerido = "Se requiere un token válido.";
     public const string SinPermiso = "No tienes permiso para esta operación.";
@@ -28,4 +29,5 @@ public static class MensajesError
     public const string CitaNoEncontrada = "La cita no existe.";
     public const string CitaNoAgendada = "La cita no está agendada.";
     public const string CitaNoEsDeHoy = "La cita no es de hoy.";
+    public const string FarmaciaNoDisponible = "Farmacia no está disponible. Intenta más tarde.";
 }
