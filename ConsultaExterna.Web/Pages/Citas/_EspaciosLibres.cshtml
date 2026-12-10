@@ -1,0 +1,14 @@
+@model List<ConsultaExterna.Web.Models.EspacioDisponibleModel>
+@using System.Globalization
+
+@* Opciones del espacio para el formulario de Agendar; cada una envía la clave del espacio. *@
+@foreach (var espacio in Model)
+{
+    <div class="form-check">
+        <input class="form-check-input" type="radio" name="Entrada.ClaveEspacio" id="espacio-@espacio.Clave" value="@espacio.Clave" />
+        <label class="form-check-label" for="espacio-@espacio.Clave">
+            @espacio.HoraInicio.ToString("HH:mm", CultureInfo.InvariantCulture) a @espacio.HoraFin.ToString("HH:mm", CultureInfo.InvariantCulture)
+            · @espacio.Medico.Nombre · @espacio.Consultorio.Nombre
+        </label>
+    </div>
+}

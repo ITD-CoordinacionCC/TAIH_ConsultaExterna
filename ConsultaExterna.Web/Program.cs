@@ -63,6 +63,7 @@ builder.Services.AddHttpClient<IEspecialidadesService, EspecialidadesService>(Co
     .AddHttpMessageHandler<TokenApiHandler>();
 builder.Services.AddHttpClient<IEspaciosService, EspaciosService>(ConfigurarClienteApi).AddHttpMessageHandler<TokenApiHandler>();
 builder.Services.AddHttpClient<IPacientesService, PacientesService>(ConfigurarClienteApi).AddHttpMessageHandler<TokenApiHandler>();
+builder.Services.AddHttpClient<ICitasService, CitasService>(ConfigurarClienteApi).AddHttpMessageHandler<TokenApiHandler>();
 builder.Services.AgregarProxySocket();
 builder.Services.AddHealthChecks();
 
