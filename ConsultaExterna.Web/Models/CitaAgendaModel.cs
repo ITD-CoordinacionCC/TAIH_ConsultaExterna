@@ -1,0 +1,20 @@
+namespace ConsultaExterna.Web.Models;
+
+/// <summary>Cita de la agenda del médico; <c>LlegadaEn</c> en UTC, nula si el paciente no ha llegado.</summary>
+public sealed class CitaAgendaModel
+{
+    public Guid Clave { get; init; }
+
+    public TimeOnly HoraInicio { get; init; }
+
+    public TimeOnly HoraFin { get; init; }
+
+    public string NombrePaciente { get; init; } = string.Empty;
+
+    public required ConsultorioModel Consultorio { get; init; }
+
+    /// <summary>Estado como lo manda la API: <c>AGENDADA</c>, <c>EN_ESPERA</c>, <c>EN_CONSULTA</c> o <c>ATENDIDA</c>.</summary>
+    public string Estado { get; init; } = string.Empty;
+
+    public DateTime? LlegadaEn { get; init; }
+}

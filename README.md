@@ -74,7 +74,9 @@ Los puertos se cambian en `.env` para que varios módulos convivan en la misma m
   cliente de SignalR para el navegador (`@microsoft/signalr` 10.0.11) se sirve desde
   `wwwroot/lib/microsoft-signalr`.
 - La fecha y las horas de los horarios son del reloj local del hospital, cuya zona se configura
-  en `Hospital:ZonaHoraria` (`America/Monterrey`).
+  en `Hospital:ZonaHoraria` (`America/Monterrey`). La Web tiene la misma clave en su
+  `appsettings.json`, para abrir la agenda del médico en la fecha de hoy y mostrar las llegadas en
+  hora local, porque la API manda la hora de llegada en UTC.
 
 ## Otros módulos y simuladores
 

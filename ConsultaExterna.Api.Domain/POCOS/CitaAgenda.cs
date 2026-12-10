@@ -1,0 +1,24 @@
+using ConsultaExterna.Api.Domain.Enums;
+
+namespace ConsultaExterna.Api.Domain.POCOS;
+
+/// <summary>Cita de la agenda del médico: su horario, su paciente, su consultorio, su estado y su llegada.</summary>
+public sealed class CitaAgenda
+{
+    public Guid Clave { get; init; }
+
+    public TimeOnly HoraInicio { get; init; }
+
+    public TimeOnly HoraFin { get; init; }
+
+    public string NombrePaciente { get; init; } = string.Empty;
+
+    public Guid ClaveConsultorio { get; init; }
+
+    public string NombreConsultorio { get; init; } = string.Empty;
+
+    public EstadoCita Estado { get; init; }
+
+    /// <summary>Hora de llegada en UTC; nula si el paciente no ha llegado.</summary>
+    public DateTime? LlegadaEn { get; init; }
+}

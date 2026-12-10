@@ -10,6 +10,7 @@ public static class RutasApi
     public const string Espacios = "api/interna/espacios";
     public const string Pacientes = "api/interna/pacientes";
     public const string Citas = "api/interna/citas";
+    public const string Agenda = "api/interna/agenda";
     public const string Medicamentos = "api/interna/medicamentos";
 
     public static string Reprogramacion(Guid claveCita) => $"{Citas}/{claveCita}/reprogramacion";

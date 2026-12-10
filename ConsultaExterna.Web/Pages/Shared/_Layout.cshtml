@@ -25,6 +25,7 @@
             }
             @if (User.IsInRole(RolesApi.Medico))
             {
+                <a class="nav-link" asp-page="/Agenda/Index">Mi agenda</a>
                 <a class="nav-link me-auto" asp-page="/Medicamentos/Buscar">Buscar medicamento</a>
             }
             @if (User.Identity?.IsAuthenticated == true)

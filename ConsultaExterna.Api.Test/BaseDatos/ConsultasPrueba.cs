@@ -8,6 +8,13 @@ public static class ConsultasPrueba
     public static Task<long> ContarHorariosAsync(string cadena, DateOnly fecha) =>
         ContarAsync(cadena, "SELECT count(*) FROM horarios_atencion WHERE fecha = @fecha", ("fecha", fecha));
 
+    public static Task<long> ContarCitasAsync(string cadena, DateOnly fecha) =>
+        ContarAsync(
+            cadena,
+            "SELECT count(*) FROM citas ci JOIN espacios e ON e.id = ci.espacio_id " +
+            "JOIN horarios_atencion h ON h.id = e.horario_id WHERE h.fecha = @fecha",
+            ("fecha", fecha));
+
     public static Task<long> ContarEspaciosAsync(string cadena, DateOnly fecha) =>
         ContarAsync(
             cadena,

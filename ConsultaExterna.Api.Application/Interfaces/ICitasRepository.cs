@@ -13,6 +13,13 @@ public interface ICitasRepository : IRepository<Cita>
         DateOnly? fecha,
         CancellationToken cancellationToken);
 
+    /// <summary>Citas no canceladas del médico que es el usuario indicado en esa fecha, ordenadas por hora.</summary>
+    Task<List<CitaAgenda>> ListarAgendaAsync(
+        DbConnection conexion,
+        Guid claveUsuario,
+        DateOnly fecha,
+        CancellationToken cancellationToken);
+
     /// <summary>Lee la cita con la fecha de su espacio y la bloquea hasta que termine la transacción; si no existe, <c>null</c>.</summary>
     Task<CitaConFecha?> BloquearConFechaAsync(DbTransaction transaccion, Guid clave, CancellationToken cancellationToken);
 

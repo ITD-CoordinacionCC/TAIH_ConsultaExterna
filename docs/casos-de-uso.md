@@ -627,6 +627,13 @@ Se registran en `peticiones-modulos-enviadas.md` con su contrato propuesto.
 - La página del CU-07 solo ofrece las citas agendadas de hoy:
   `GET api/interna/citas?clavePaciente=&soloHoy=true`.
 - La llegada no cambia la disponibilidad de ningún espacio, así que no emite por el socket.
+- La agenda del médico (CU-08) es `GET api/interna/agenda?fecha=`. El médico es el usuario del
+  token, así que la ruta no lleva su clave. Sin fecha responde 400.
+- La agenda muestra las citas del día en orden de hora, sin las canceladas: agendadas, en espera,
+  en consulta y atendidas. Cada cita lleva su clave, horario, nombre del paciente, consultorio,
+  estado y `llegadaEn` en UTC (nula si el paciente no ha llegado).
+- La página de la agenda abre con la fecha de hoy del reloj del hospital, se puede cambiar de
+  fecha y muestra la llegada en hora local.
 - La búsqueda de medicamentos (CU-16) es `GET api/interna/medicamentos?busqueda=`, solo para
   médicos. Busca en Farmacia con FAR-1 y, por cada resultado, consulta su existencia con FAR-2 en
   paralelo. Toma como máximo los primeros 20 resultados.

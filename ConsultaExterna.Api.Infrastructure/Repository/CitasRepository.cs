@@ -30,6 +30,15 @@ public sealed class CitasRepository : Repository<Cita>, ICitasRepository
     private static readonly string ConsultaAgendadasDelDia =
         $"{SeleccionAgendadas}AND h.{H.Fecha.Nombre} = @{H.Fecha.Nombre} {OrdenAgendadas}";
 
+    private static readonly string ConsultaAgenda =
+        $"SELECT ci.{Clave}, e.{E.HoraInicio.Nombre}, e.{E.HoraFin.Nombre}, ci.{C.NombrePaciente.Nombre}, " +
+        $"c.{Clave} AS {nameof(CitaAgenda.ClaveConsultorio)}, " +
+        $"c.{Consultorio.Columnas.Nombre.Nombre} AS {nameof(CitaAgenda.NombreConsultorio)}, " +
+        $"ci.{C.Estado.Nombre}, ci.{C.LlegadaEn.Nombre} " +
+        $"FROM {Cita.Tabla} ci JOIN {UnionesEspacio.Tablas} ON e.{Id} = ci.{C.EspacioId.Nombre} " +
+        $"WHERE u.{Clave} = @{Clave} AND h.{H.Fecha.Nombre} = @{H.Fecha.Nombre} " +
+        $"AND ci.{C.Estado.Nombre} <> @{C.Estado.Nombre} ORDER BY e.{E.HoraInicio.Nombre}";
+
     private static readonly string ConsultaConFecha =
         $"SELECT ci.{Id}, ci.{Clave}, ci.{C.Estado.Nombre}, h.{H.Fecha.Nombre} " +
         $"FROM {Cita.Tabla} ci JOIN {Espacio.Tabla} e ON e.{Id} = ci.{C.EspacioId.Nombre} " +
@@ -55,6 +64,19 @@ public sealed class CitasRepository : Repository<Cita>, ICitasRepository
             Parametros((C.ClavePaciente, clavePaciente), (C.Estado, nameof(EstadoCita.Agendada)), (H.Fecha, fecha)),
             cancellationToken: cancellationToken);
         return (await conexion.QueryAsync<CitaDetalle>(comando)).AsList();
+    }
+
+    public async Task<List<CitaAgenda>> ListarAgendaAsync(
+        DbConnection conexion,
+        Guid claveUsuario,
+        DateOnly fecha,
+        CancellationToken cancellationToken)
+    {
+        var comando = new CommandDefinition(
+            ConsultaAgenda,
+            Parametros((Usuario.Columnas.Clave, claveUsuario), (H.Fecha, fecha), (C.Estado, nameof(EstadoCita.Cancelada))),
+            cancellationToken: cancellationToken);
+        return (await conexion.QueryAsync<CitaAgenda>(comando)).AsList();
     }
 
     public async Task<CitaConFecha?> BloquearConFechaAsync(DbTransaction transaccion, Guid clave, CancellationToken cancellationToken)
