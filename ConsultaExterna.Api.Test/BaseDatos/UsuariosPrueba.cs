@@ -25,6 +25,9 @@ public static class UsuariosPrueba
     public const string ServicioCatalogos = "servicio.catalogos";
     public const string RecepcionDisponibilidad = "recepcion.disponibilidad";
     public const string MedicoDisponibilidad = "medico.disponibilidad";
+    public const string RecepcionPacientes = "recepcion.pacientes";
+    public const string MedicoPacientes = "medico.pacientes";
+    public const string RecepcionSinTokenTrabajoSocial = "recepcion.sin.token.ts";
 
     public const string RecepcionWeb = "recepcion.web";
     public const string MedicoWebIncorrecta = "medico.web.incorrecta";
@@ -35,6 +38,8 @@ public static class UsuariosPrueba
     public const string JefeWebDisponibilidad = "jefe.web.disponibilidad";
     public const string RecepcionWebSocket = "recepcion.web.socket";
     public const string JefeWebSocket = "jefe.web.socket";
+    public const string RecepcionWebPacientes = "recepcion.web.pacientes";
+    public const string JefeWebPacientes = "jefe.web.pacientes";
 
     public const string NombreMedicoToken = "Laura Méndez Ruiz";
     public const string NombreServicioToken = "Farmacia";
@@ -71,10 +76,15 @@ public static class UsuariosPrueba
         (RecepcionWebHorarios, Rol.Recepcion, "Mario Cruz Lima"),
         (RecepcionDisponibilidad, Rol.Recepcion, "Elsa Rangel Paz"),
         (MedicoDisponibilidad, Rol.Medico, "Iván Soto Leal"),
+        (RecepcionPacientes, Rol.Recepcion, "Rosa Medina Paz"),
+        (MedicoPacientes, Rol.Medico, "Óscar Luna Vela"),
+        (RecepcionSinTokenTrabajoSocial, Rol.Recepcion, "Irene Campos Vera"),
         (RecepcionWebDisponibilidad, Rol.Recepcion, "Gloria Peña Ruiz"),
         (JefeWebDisponibilidad, Rol.JefeServicio, "Ramón Ayala Gil"),
         (RecepcionWebSocket, Rol.Recepcion, "Clara Ortiz Mena"),
         (JefeWebSocket, Rol.JefeServicio, "Emilio Ruiz Soto"),
+        (RecepcionWebPacientes, Rol.Recepcion, "Sofía Navarro Gil"),
+        (JefeWebPacientes, Rol.JefeServicio, "Arturo Bravo Lara"),
         ("medico.agenda", Rol.Medico, MedicoAgenda),
         ("medico.ocupado", Rol.Medico, MedicoOcupado),
         ("medico.consultorio.ocupado", Rol.Medico, MedicoConsultorioOcupado),

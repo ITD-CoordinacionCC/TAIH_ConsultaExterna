@@ -1,0 +1,46 @@
+using System.Net;
+using System.Net.Http.Json;
+using ConsultaExterna.Api.Test.BaseDatos;
+using Microsoft.AspNetCore.WebUtilities;
+
+namespace ConsultaExterna.Api.Test.Helpers;
+
+/// <summary>
+/// Sustituye a Trabajo Social en las pruebas y responde según el contrato de ENV-001. Si la
+/// solicitud no lleva el token de la cuenta de servicio, responde 401 como lo haría el módulo real.
+/// </summary>
+public sealed class TrabajoSocialFalso : HttpMessageHandler
+{
+    public const string Url = "http://trabajo-social.pruebas/";
+    public const string Token = "token-de-pruebas-para-trabajo-social";
+
+    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    {
+        if (request.Headers.Authorization?.ToString() != $"Bearer {Token}")
+        {
+            return new HttpResponseMessage(HttpStatusCode.Unauthorized);
+        }
+
+        var curp = QueryHelpers.ParseQuery(request.RequestUri!.Query)["curp"].ToString();
+        switch (curp)
+        {
+            case PacientesPrueba.CurpConError:
+                return new HttpResponseMessage(HttpStatusCode.InternalServerError);
+            case PacientesPrueba.CurpSinConexion:
+                throw new HttpRequestException("No se pudo conectar con Trabajo Social.");
+            case PacientesPrueba.CurpSinRespuesta:
+                // Nunca responde: lo corta el tiempo de espera del cliente.
+                await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
+                break;
+            case PacientesPrueba.CurpRespuestaInvalida:
+                return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{ \"data\": ") };
+        }
+
+        return PacientesPrueba.Registrados.TryGetValue(curp, out var paciente)
+            ? new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = JsonContent.Create(new { data = new { type = "paciente", attributes = paciente } }),
+            }
+            : new HttpResponseMessage(HttpStatusCode.NotFound);
+    }
+}
