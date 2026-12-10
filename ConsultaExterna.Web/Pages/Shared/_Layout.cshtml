@@ -17,7 +17,8 @@
             }
             @if (User.IsInRole(RolesApi.Recepcion))
             {
-                <a class="nav-link me-auto" asp-page="/Citas/Disponibilidad">Disponibilidad de citas</a>
+                <a class="nav-link" asp-page="/Citas/Disponibilidad">Disponibilidad de citas</a>
+                <a class="nav-link me-auto" asp-page="/Citas/BuscarPaciente">Buscar paciente</a>
             }
             @if (User.Identity?.IsAuthenticated == true)
             {
