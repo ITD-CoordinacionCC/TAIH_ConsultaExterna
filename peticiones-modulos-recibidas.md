@@ -47,3 +47,56 @@ Copiar esta plantilla para cada petición nueva:
 ---
 
 <!-- Las peticiones van debajo de esta línea. -->
+
+## REC-001 · Consultar las citas de un paciente
+
+- **Módulo solicitante:** Trabajo Social
+- **Contacto del otro equipo:**
+- **Tipo:** Endpoint de API externa
+- **Qué necesitan y para qué:** consultar las citas de un paciente para el seguimiento social
+  (su CU-35).
+- **Contrato propuesto por ellos:**
+  - `GET /api/pacientes/{uuid}/citas`: lista de citas con fecha, especialidad y si el paciente
+    asistió.
+  - La llave es el UUID del paciente de Expediente Clínico.
+  - Piden la URL base y el formato JSON.
+- **Estado:** En análisis
+- **Fecha de recepción:** 2026-12-10
+- **Decisión del equipo y motivo:** pendiente. Antes de aceptarla hay que resolver:
+  - Qué significa "asistió". Los estados de la cita son Agendada, EnEspera, EnConsulta, Atendida
+    y Cancelada; no hay un estado de "no se presentó".
+  - Si el UUID de Expediente es la misma clave que Trabajo Social entrega a Consulta Externa en
+    ENV-001.
+  - La ruta: la API externa de Consulta Externa vive en `/api/externa/v1/`, y el contrato de
+    integración usa `/api/<recurso>`.
+  - El formato de errores que se expone a otros módulos.
+  - La URL base sería `http://localhost:5103`, el puerto de Consulta Externa en el contrato de
+    integración.
+- **Contrato acordado:**
+  - Endpoint:
+- **Issue:** #
+- **PR:** #
+
+## REC-002 · Solicitudes de material e insumos
+
+- **Módulo solicitante:** Almacén
+- **Contacto del otro equipo:**
+- **Tipo:** Endpoint de API externa
+- **Qué necesitan y para qué:** planear el surtido de Consulta Externa. Preguntan:
+  - Qué materiales se pedirían por consultorio o especialidad: clave, presentación, unidad de
+    medida y cantidad habitual.
+  - Qué código de área se usaría, si hay un UUID oficial asignado por Seguridad Informática y si
+    las solicitudes salen de un área central o de cada consultorio.
+  - Si sirve consultar el faltante por folio cuando el surtido es parcial, y confirmar la entrega
+    con un acuse por folio de salida.
+  - Estimaciones de consumo de insumos o del número de consultas por especialidad y periodo.
+- **Contrato propuesto por ellos:** ninguno todavía; son preguntas para definirlo.
+- **Estado:** Rechazada
+- **Fecha de recepción:** 2026-12-10
+- **Decisión del equipo y motivo:** el requerimiento de Consulta Externa no incluye a Almacén entre
+  sus departamentos relacionados, y ningún caso de uso pide material o insumos ni lleva
+  estimaciones de consumo. Según el contrato de integración (sección 2, reglas 1 y 6), nadie está
+  obligado a agregar casos de uso. El código de Consulta Externa en el hospital es `CE`.
+- **Contrato acordado:**
+- **Issue:** #
+- **PR:** #

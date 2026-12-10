@@ -52,9 +52,11 @@ Copiar esta plantilla para cada petición nueva:
 Aplican a todas las peticiones de abajo, salvo que el otro equipo acuerde algo distinto:
 
 - **Rutas:** bajo `/api/externa/v1/` del módulo destino.
-- **Autenticación:** JWT Bearer de una cuenta de servicio que el módulo destino emite a Consulta
-  Externa en su `POST api/auth/token`. Las credenciales se intercambian en privado. Si el módulo
-  destino valida los tokens de Seguridad Informática, se usa la cuenta de servicio de ENV-011.
+- **Autenticación:** JWT Bearer con la configuración común del contrato de integración del
+  hospital (sección 4): HS256 con la llave común, emisor `hospital-seguridad` y audiencia
+  `hospital-api`. Consulta Externa genera su propio token de servicio, con `sub`
+  `consulta-externa`, `modulo` `CE` y `rol` `SERVICIO`; no pide cuenta a ningún módulo. La llave
+  común se recibe en privado y vive solo en `.env` y en GitHub Secrets.
 - **Respuesta de éxito:** `{ "data": { "type", "attributes" } }`. Las listas van como arreglo en
   `data`.
 - **Errores:** `{ "errors": [ "..." ] }`, con 400 (datos inválidos o regla de negocio), 401 (sin
@@ -224,10 +226,73 @@ Aplican a todas las peticiones de abajo, salvo que el otro equipo acuerde algo d
     }
     ```
   - Errores: 400 si faltan datos; 404 si el paciente no tiene expediente.
-- **Estado:** Borrador
+- **Estado:** Aceptada
 - **Fecha de envío:**
-- **Respuesta del otro equipo:**
+- **Respuesta del otro equipo:** 2026-12-10. Expediente Clínico acepta con los cambios de la
+  sección 11.4 del contrato de integración: su ruta, `folioReferencia` en lugar de `clave`,
+  `pacienteUuid` en el cuerpo, fechas sin zona y el médico como `autorPersonalUuid`. Receta,
+  estudios y referencias solo se guardan como copia informativa; esas solicitudes se mandan
+  directamente a Farmacia e Imagenología.
 - **Contrato acordado:**
+  - `POST http://localhost:5104/api/documentos-clinicos`, con el token de servicio de Consulta
+    Externa (`rol` `SERVICIO`).
+  - Request:
+    ```json
+    {
+      "data": {
+        "type": "documentoClinico",
+        "attributes": {
+          "moduloOrigen": "CE",
+          "folioReferencia": "CE-NOTA-2026-000301",
+          "pacienteUuid": "019b0a41-2b3c-7d4e-8f50-6a7b8c9d0e1f",
+          "tipoDocumento": "NOTA_MEDICA",
+          "tipoNota": "CONSULTA",
+          "autorPersonalUuid": "<uuid del médico>",
+          "fechaHora": "2026-12-10T17:35:00",
+          "contenido": {
+            "fechaInicio": "2026-12-10T17:00:00",
+            "tipoConsulta": "SUBSECUENTE",
+            "especialidad": "Medicina General",
+            "motivoConsulta": "Control de glucosa",
+            "padecimientoActual": "...",
+            "signosVitales": { "tensionArterialSistolica": 130, "tensionArterialDiastolica": 85, "frecuenciaCardiaca": 78, "frecuenciaRespiratoria": 16, "temperatura": 36.6, "saturacionOxigeno": 97, "pesoKg": 82.5, "tallaCm": 170 },
+            "exploracionFisica": "...",
+            "diagnosticos": [ { "codigoCie10": "E11.9", "descripcion": "Diabetes mellitus tipo 2", "tipo": "PRINCIPAL", "certeza": "DEFINITIVO" } ],
+            "notaEvolucion": null,
+            "accionesPreventivas": [],
+            "receta": null,
+            "estudiosSolicitados": [],
+            "referencias": [],
+            "planManejo": "..."
+          }
+        }
+      }
+    }
+    ```
+    - `folioReferencia`: empieza con `CE-`, máximo 30 caracteres, uno por nota.
+    - `pacienteUuid`: 36 caracteres en minúsculas.
+    - `fechaHora` es el cierre de la consulta; las fechas van en hora local, sin zona.
+    - `signosVitales` y `diagnosticos` llevan exactamente esos campos. Los valores de catálogo son
+      los de nuestra propuesta.
+  - Respuesta 201:
+    ```json
+    { "data": { "type": "documentoClinico", "attributes": { "folioDocumento": "EXP-DOC-2026-000301", "estado": "FIRMADO", "fechaRegistro": "2026-12-10T17:35:03" } } }
+    ```
+    Con el mismo `folioReferencia` responde 200 con el mismo `folioDocumento`, sin duplicar. Las
+    correcciones se hacen con un addendum en Expediente.
+  - Errores, como `errors` con `code`, `title`, `detail` y `status`:
+    - 400 si falta `moduloOrigen`, `folioReferencia`, `pacienteUuid`, `tipoDocumento`,
+      `autorPersonalUuid`, `fechaHora` o `contenido`.
+    - 401 o 403 si el token no es válido o no tiene permiso.
+    - 404 si el paciente no existe.
+    - 409 si el paciente está registrado como fallecido.
+  - **Pendientes por resolver:**
+    - Los médicos de Consulta Externa no tienen hoy un `personalUuid` de Trabajo Social.
+    - Ningún caso de uso de Consulta Externa abre expedientes con `POST /api/pacientes`, así que
+      un 404 es un rechazo.
+    - El CU-19 no contempla el 409 por paciente fallecido.
+    - Falta confirmar si el `pacienteUuid` de Expediente es la misma clave que entrega Trabajo
+      Social en ENV-001.
 
 ## ENV-004 · Buscar medicamentos del cuadro básico
 
@@ -258,10 +323,20 @@ Aplican a todas las peticiones de abajo, salvo que el otro equipo acuerde algo d
     }
     ```
   - Errores: 400 si el texto tiene menos de 3 caracteres.
-- **Estado:** Borrador
+- **Estado:** Aceptada
 - **Fecha de envío:**
-- **Respuesta del otro equipo:**
+- **Respuesta del otro equipo:** 2026-12-10. Farmacia pide usar sus endpoints oficiales de la
+  sección 11.9 del contrato de integración (FAR-1 y FAR-2), que también usa Urgencias. Consulta
+  Externa los usa tal cual.
 - **Contrato acordado:**
+  - FAR-1, buscar por nombre o clave: `GET /api/medicamentos?busqueda={texto}`. Acepta cualquier
+    texto; Consulta Externa exige al menos 3 caracteres desde su vista.
+  - FAR-2, existencia: `GET /api/existencias?claveMedicamento={clave}`. Regresa `disponible`
+    (`true` o `false`) y `cantidadDisponible`.
+  - Las claves son las del catálogo de Farmacia; por ejemplo, Paracetamol 500 mg es
+    `010.000.0104.00` y Metformina 850 mg es `010.000.1042.00`.
+  - **Pendiente por resolver:** Farmacia no ha compartido el JSON de respuesta de FAR-1 ni de
+    FAR-2.
 
 ## ENV-005 · Recibir una receta
 
@@ -304,10 +379,55 @@ Aplican a todas las peticiones de abajo, salvo que el otro equipo acuerde algo d
     folio del vale.
   - Errores: 400 con el motivo si la receta se rechaza (folio duplicado, cédula inválida, dosis
     fuera de rango o clave inexistente).
-- **Estado:** Borrador
+- **Estado:** Aceptada
 - **Fecha de envío:**
-- **Respuesta del otro equipo:**
+- **Respuesta del otro equipo:** 2026-12-10. Farmacia confirma la llamada HTTP y pide usar su
+  endpoint oficial FAR-3 de la sección 11.9 del contrato de integración.
 - **Contrato acordado:**
+  - FAR-3: `POST /api/recetas`, con el token de servicio de Consulta Externa.
+  - Request:
+    ```json
+    {
+      "data": {
+        "type": "receta",
+        "attributes": {
+          "moduloOrigen": "CE",
+          "folioReferencia": "CE-REC-2026-000123",
+          "pacienteUuid": "019b0a3c-5d2e-7f10-8a4b-3c2d1e0f9a87",
+          "medicoPersonalUuid": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
+          "cedulaMedico": "12345678",
+          "tipoReceta": "ORDINARIA",
+          "alergiasValidadasExpediente": true,
+          "fechaEmision": "2026-12-10T17:30:00",
+          "partidas": [
+            { "claveMedicamento": "010.000.1042.00", "dosis": "850 mg", "viaAdministracion": "ORAL", "frecuenciaHoras": 12, "duracionDias": 30, "cantidadSolicitada": 2 }
+          ]
+        }
+      }
+    }
+    ```
+  - Respuesta 201 si es nueva, o 200 si llega de nuevo el mismo `folioReferencia`:
+    ```json
+    {
+      "data": {
+        "type": "receta",
+        "attributes": {
+          "folioReceta": "FAR-REC-261210-A1B2C3D4",
+          "estado": "LISTA_PARA_RECOGER",
+          "foliosVales": [],
+          "observacionesClinicas": [],
+          "motivoRechazo": null
+        }
+      }
+    }
+    ```
+    `estado`: `LISTA_PARA_RECOGER` o `PARCIAL_CON_VALE`; en el segundo caso, `foliosVales` trae los
+    folios de los vales (`FAR-VAL-...`).
+  - Errores: 400 o 404 en `errors`, si los datos no son válidos o la clave no existe.
+  - **Pendientes por resolver:**
+    - Los médicos de Consulta Externa no tienen hoy un `medicoPersonalUuid`.
+    - Ningún caso de uso de Consulta Externa valida alergias contra Expediente; falta acordar qué
+      valor se manda en `alergiasValidadasExpediente`.
 
 ## ENV-006 · Recibir una solicitud de estudio de imagen
 
@@ -490,10 +610,30 @@ Aplican a todas las peticiones de abajo, salvo que el otro equipo acuerde algo d
     }
     ```
   - Errores: 400 si faltan datos.
-- **Estado:** Borrador
+- **Estado:** Aceptada
 - **Fecha de envío:**
-- **Respuesta del otro equipo:**
+- **Respuesta del otro equipo:** 2026-12-10. Urgencias acepta recibir referencias (en su
+  mensaje la nombra ENV-008) y propone los nombres del contrato de integración. Agrega un `GET`
+  para consultar el estado. Al llegar, el paciente no queda ingresado: Recepción de Urgencias
+  valida su derechohabiencia y lo registra. Usa el puerto 5111 y acepta el token de servicio de
+  Consulta Externa (`modulo` `CE`, `rol` `SERVICIO`).
 - **Contrato acordado:**
+  - `POST http://localhost:5111/api/externa/v1/referencias`, con el token de servicio de Consulta
+    Externa.
+  - Request: `moduloOrigen` (`CE`), `folioReferencia` (folio de Consulta Externa), `pacienteUuid`,
+    `motivo`, `diagnostico`, `prioridad` (`NORMAL` o `URGENTE`) y `personalUuid` del médico.
+    Las fechas van en hora local, sin zona (por ejemplo, `2026-12-10T17:40:02`).
+  - Respuesta 201 con `folioSolicitud` (`URG-REF-...`), `estado` y `fechaSolicitud`. Con el mismo
+    `folioReferencia` responde 200 con el mismo folio.
+  - `GET /api/externa/v1/referencias/{folioSolicitud}`: estado de la referencia (`SOLICITADA`,
+    `RECIBIDA` o `RECHAZADA`). Ningún caso de uso de Consulta Externa lo necesita por ahora.
+  - **Pendientes por resolver:**
+    - Mandar a Urgencias el cuerpo completo de la petición.
+    - En su código, `diagnostico` es texto, mientras que nuestra propuesta lo manda como objeto
+      con `codigoCie10` y `descripcion`.
+    - En su código, la respuesta sale sin `data`/`attributes` y con `fecha` en lugar de
+      `fechaSolicitud`.
+    - Los médicos de Consulta Externa no tienen hoy un `personalUuid`.
 
 ## ENV-011 · Cuenta de servicio de Consulta Externa en Seguridad Informática
 
@@ -531,7 +671,10 @@ Aplican a todas las peticiones de abajo, salvo que el otro equipo acuerde algo d
   - Errores: 401 si las credenciales no son válidas.
   - Mientras no exista la cuenta, Consulta Externa envía el token que se configure en
     `TRABAJO_SOCIAL_TOKEN`, o ninguno si está vacío.
-- **Estado:** Borrador
+- **Estado:** Rechazada
 - **Fecha de envío:**
-- **Respuesta del otro equipo:**
+- **Respuesta del otro equipo:** 2026-12-10. Ya no se necesita. Según la sección 4 del contrato de
+  integración, mientras Seguridad Informática no tenga su API, cada módulo genera su propio
+  token de servicio con la llave común. Consulta Externa lo genera en cada llamada (issue #34), y
+  `TRABAJO_SOCIAL_TOKEN` desaparece.
 - **Contrato acordado:**
