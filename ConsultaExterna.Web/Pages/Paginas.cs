@@ -11,6 +11,7 @@ public static class Paginas
     public const string CarpetaAgenda = "/Agenda";
     public const string CarpetaMedicamentos = "/Medicamentos";
     public const string CarpetaConsultas = "/Consultas";
+    public const string CarpetaIndicadores = "/Indicadores";
     public const string Agenda = "/Agenda/Index";
 }
 

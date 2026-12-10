@@ -8,6 +8,7 @@ public static class RutasApi
     public const string Consultorios = "api/interna/consultorios";
     public const string Especialidades = "api/interna/especialidades";
     public const string Espacios = "api/interna/espacios";
+    public const string Indicadores = "api/interna/indicadores-oportunidad";
     public const string Pacientes = "api/interna/pacientes";
     public const string Citas = "api/interna/citas";
     public const string Agenda = "api/interna/agenda";

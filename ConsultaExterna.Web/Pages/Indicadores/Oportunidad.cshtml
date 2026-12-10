@@ -1,0 +1,63 @@
+@page
+@model ConsultaExterna.Web.Pages.Indicadores.OportunidadModel
+@{
+    ViewData["Title"] = "Indicadores de oportunidad";
+}
+
+<h1 class="h3 mb-4">Indicadores de oportunidad</h1>
+<form method="get" class="mb-4">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    <div class="row g-3 align-items-end">
+        <div class="col-md-3">
+            <label asp-for="Desde" class="form-label"></label>
+            <input asp-for="Desde" type="date" class="form-control" />
+            <span asp-validation-for="Desde" class="text-danger small"></span>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="Hasta" class="form-label"></label>
+            <input asp-for="Hasta" type="date" class="form-control" />
+            <span asp-validation-for="Hasta" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="ClaveEspecialidad" class="form-label"></label>
+            <select asp-for="ClaveEspecialidad" asp-items="Model.Especialidades" class="form-select">
+                <option value="">Todas las especialidades</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">Consultar</button>
+        </div>
+    </div>
+    <div class="form-text">El rango abarca hasta 31 días, según la fecha de las citas.</div>
+</form>
+
+@if (Model.Indicadores is { Count: 0 })
+{
+    <p class="alert alert-info" role="status">@OportunidadModel.SinCitas</p>
+}
+else if (Model.Indicadores is not null)
+{
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th scope="col">Especialidad</th>
+                <th scope="col">Espera promedio (minutos)</th>
+                <th scope="col">Días promedio para la cita</th>
+                <th scope="col">Citas atendidas</th>
+                <th scope="col">Citas canceladas</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var fila in Model.Indicadores)
+            {
+                <tr>
+                    <td>@fila.Especialidad</td>
+                    <td>@OportunidadModel.Promedio(fila.EsperaPromedioMinutos)</td>
+                    <td>@OportunidadModel.Promedio(fila.DiasPromedioAgenda)</td>
+                    <td>@fila.CitasAtendidas</td>
+                    <td>@fila.CitasCanceladas</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
