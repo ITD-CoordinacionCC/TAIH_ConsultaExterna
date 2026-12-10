@@ -7,7 +7,7 @@ Lo que **otros módulos necesitan** de este módulo: endpoints en la API externa
 
 - Una sección por petición, con ID consecutivo: `REC-001`, `REC-002`, …
 - Solo se implementa lo que está `Aceptada`. Al aceptarla se crea su issue y se asigna según la
-  rotación de `equipo.md`.
+  rotación del equipo.
 - La API externa expone únicamente los endpoints aceptados en este archivo.
 - Las credenciales de las cuentas de servicio que se entregan a otros módulos nunca se escriben
   aquí.

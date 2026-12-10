@@ -3,7 +3,7 @@
 > **Fuente:** `ModulosHospital/Consulta Externa.md` (objetivo, 10 actividades y 8 departamentos relacionados).
 > **Versión:** 1 · 2026-12-09.
 > Cada caso de uso se trabaja como un issue de GitHub; la asignación vive en el issue y sigue la
-> rotación de `equipo.md`.
+> rotación del equipo.
 
 ---
 
@@ -64,7 +64,7 @@ Cuando un caso de uso necesita información de otro módulo, se pide con una pet
 | `DisponibilidadAgendaCambiada` | CU-01, CU-04, CU-05 y CU-06, después de confirmar la transacción | Clave del espacio, clave del médico, clave del consultorio, especialidad, fecha, hora y si está libre | La página del CU-02 |
 
 Antes de implementar la escucha en la página, se propone al equipo cómo entregar el token al
-JavaScript, porque la cookie de la Web es `HttpOnly` (`CLAUDE.md`, sección 8). Si otro módulo
+JavaScript, porque la cookie de la Web es `HttpOnly`. Si otro módulo
 pide más notificaciones, entran como petición recibida.
 
 ## 6. Catálogo de casos de uso
@@ -123,7 +123,7 @@ pide más notificaciones, entran como petición recibida.
 
 ## 7. Detalle de cada caso de uso
 
-Reglas comunes a todos (vienen de `CLAUDE.md`):
+Reglas comunes a todos:
 
 - Sin token responde 401; con un rol no permitido, 403.
 - Todo rechazo responde con el formato de errores y no guarda nada.
@@ -581,7 +581,7 @@ Se registran en `peticiones-modulos-enviadas.md` con su contrato propuesto.
 | Trabajo Social | Recibir una canalización | 18 |
 | Expediente Clínico | Recibir la nota de la consulta | 19 |
 | Farmacia | Buscar medicamentos del cuadro básico | 16 |
-| Farmacia | Recibir una receta por HTTP. Su CDU-04 la espera "por evento", y `CLAUDE.md` prohíbe los eventos entre módulos | 17 |
+| Farmacia | Recibir una receta por HTTP. Su CDU-04 la espera "por evento", y la comunicación entre módulos es solo por API | 17 |
 | Imagenología | Recibir una solicitud de estudio | 14 |
 | Imagenología | Consultar el estado y el resultado de un estudio | 15 |
 | Quirófano | Recibir una referencia quirúrgica | 18 |

@@ -9,7 +9,7 @@ su socket o cuentas de servicio para consumirlos.
 - Las credenciales de cuentas de servicio nunca se escriben aquí: se intercambian en privado y
   se guardan en `.env` y GitHub Secrets.
 - El código que depende de una petición avanza con el contrato propuesto y un simulador
-  (ver `CLAUDE.md`, sección 15); cuando la petición pasa a `Aceptada`, se ajusta al contrato
+  de WireMock; cuando la petición pasa a `Aceptada`, se ajusta al contrato
   acordado.
 
 ### Estados
