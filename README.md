@@ -84,13 +84,15 @@ Consulta Externa consume las API externas de otros módulos según los contratos
 | Módulo | Petición | Variables de `.env` | Simulador |
 |---|---|---|---|
 | Trabajo Social | ENV-001 | `TRABAJO_SOCIAL_URL` | `simuladores/trabajo-social` |
+| Farmacia | ENV-004 | `FARMACIA_URL` | `simuladores/farmacia` |
 
 - El tiempo de espera va en `appsettings.json` (`Modulos:<Modulo>:TimeoutSegundos`); la URL, solo
   en variables de entorno.
 - Cada solicitud lleva un token de servicio que genera la propia API con la llave común del
   hospital: `sub` `consulta-externa`, `modulo` `CE` y `rol` `SERVICIO`.
 - Si el otro módulo no responde, falla, se pasa del tiempo de espera o regresa un cuerpo que no
-  sigue el contrato, la API responde 503.
+  sigue el contrato, la API responde 503. La excepción es la existencia de un medicamento (FAR-2):
+  si Farmacia no la informa, la búsqueda sigue y esa existencia queda como no disponible.
 - Mientras un módulo no esté disponible, su URL apunta a un simulador de WireMock
   (`wiremock/wiremock:3.13.2`) que responde según el contrato. Los simuladores se levantan con
   `COMPOSE_PROFILES=simuladores` en `.env`. Cuando el módulo real esté disponible, solo cambia su
@@ -99,9 +101,13 @@ Consulta Externa consume las API externas de otros módulos según los contratos
   pacientes, que se buscan por su CURP o por su clave: `PEGJ800101HDGRRN09`
   (`019b0a3c-5d2e-7f10-8a4b-3c2d1e0f9a87`), con vigencia, y `LOXA750315MDGPXN04`
   (`019b0a3c-6a11-7c22-9b3d-4e5f60718293`), sin vigencia. Cualquier otro responde 404.
+- El simulador de Farmacia (`http://simulador-farmacia:8080/`) encuentra Paracetamol (al buscar
+  un texto que contenga "parac"), con existencia, y Metformina ("metf"), sin existencia. Cualquier
+  otra búsqueda regresa una lista vacía. Sigue el JSON supuesto de ENV-004, que Farmacia aún no
+  confirma.
 - Las pruebas nunca llaman a otro módulo ni a un simulador: la `WebApplicationFactory` reemplaza
-  el handler del cliente por uno falso (`ConsultaExterna.Api.Test/Helpers/TrabajoSocialFalso.cs`)
-  que responde según el contrato, incluidas las fallas.
+  el handler de cada cliente por uno falso (`TrabajoSocialFalso.cs` y `FarmaciaFalso.cs`, en
+  `ConsultaExterna.Api.Test/Helpers/`) que responde según el contrato, incluidas las fallas.
 
 ## Pruebas
 
@@ -129,8 +135,8 @@ El despliegue se omite mientras no exista la variable `DEPLOY_HOST`. Se configur
 *Settings → Secrets and variables → Actions*:
 
 - **Variables:** `DEPLOY_HOST`, `DEPLOY_PORT`, `DEPLOY_USER`, `DEPLOY_PATH`, `API_PUERTO`,
-  `WEB_PUERTO`, `DB_PRINCIPAL_PUERTO`, `DB_REPLICA_PUERTO`, `COMPOSE_PROFILES` y
-  `TRABAJO_SOCIAL_URL`.
+  `WEB_PUERTO`, `DB_PRINCIPAL_PUERTO`, `DB_REPLICA_PUERTO`, `COMPOSE_PROFILES`,
+  `TRABAJO_SOCIAL_URL` y `FARMACIA_URL`.
 - **Secrets:** `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`, `POSTGRES_DB`, `POSTGRES_USER`,
   `POSTGRES_PASSWORD`, `DB_APP_USUARIO`, `DB_APP_CONTRASENA`, `REPLICACION_USUARIO`,
   `REPLICACION_CONTRASENA`, `JWT_LLAVE_FIRMA` y `USUARIOS_INICIALES`.

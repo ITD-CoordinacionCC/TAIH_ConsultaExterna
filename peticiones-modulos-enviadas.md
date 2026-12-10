@@ -336,7 +336,41 @@ Aplican a todas las peticiones de abajo, salvo que el otro equipo acuerde algo d
   - Las claves son las del catálogo de Farmacia; por ejemplo, Paracetamol 500 mg es
     `010.000.0104.00` y Metformina 850 mg es `010.000.1042.00`.
   - **Pendiente por resolver:** Farmacia no ha compartido el JSON de respuesta de FAR-1 ni de
-    FAR-2.
+    FAR-2. Mientras tanto, Consulta Externa programa su cliente y su simulador con este JSON
+    supuesto, que sigue las reglas del contrato del hospital (sección 6), y le pide a Farmacia que
+    lo confirme o lo corrija:
+    - FAR-1, `GET /api/medicamentos?busqueda=paracetamol`, responde 200 (lista vacía si no hay
+      coincidencias):
+      ```json
+      {
+        "data": [
+          {
+            "type": "medicamento",
+            "attributes": {
+              "claveMedicamento": "010.000.0104.00",
+              "nombreGenerico": "Paracetamol",
+              "presentacion": "Tabletas 500 mg, caja con 10",
+              "viaAdministracion": "ORAL"
+            }
+          }
+        ]
+      }
+      ```
+    - FAR-2, `GET /api/existencias?claveMedicamento=010.000.0104.00`, responde 200:
+      ```json
+      {
+        "data": {
+          "type": "existencia",
+          "attributes": {
+            "claveMedicamento": "010.000.0104.00",
+            "disponible": true,
+            "cantidadDisponible": 120
+          }
+        }
+      }
+      ```
+    - Consulta Externa llama a FAR-2 una vez por cada medicamento encontrado, hasta 20 por
+      búsqueda.
 
 ## ENV-005 · Recibir una receta
 
