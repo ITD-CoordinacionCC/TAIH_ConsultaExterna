@@ -8,6 +8,7 @@ public static class Paginas
     public const string CarpetaHorarios = "/Horarios";
     public const string ProgramarHorario = "/Horarios/Programar";
     public const string CarpetaCitas = "/Citas";
+    public const string CarpetaAgenda = "/Agenda";
 }
 
 /// <summary>Políticas de autorización de las páginas.</summary>
@@ -15,4 +16,5 @@ public static class PoliticasWeb
 {
     public const string JefeServicio = "JefeServicio";
     public const string Recepcion = "Recepcion";
+    public const string Medico = "Medico";
 }
