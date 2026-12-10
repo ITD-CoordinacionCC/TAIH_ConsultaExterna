@@ -42,4 +42,7 @@ public static class Limites
     public const int DuracionDiasMaxima = 365;
     public const int CantidadMinima = 1;
     public const int CantidadMaxima = 99;
+
+    /// <summary>Días que puede abarcar el rango de los indicadores de oportunidad (CU-21), contando el inicio y el fin.</summary>
+    public const int DiasIndicadores = 31;
 }

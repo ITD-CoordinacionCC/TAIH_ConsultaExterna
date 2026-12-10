@@ -73,6 +73,10 @@ public static class HorariosPrueba
         (UsuariosPrueba.MedicoDeCancelaciones, "Consultorio 5", FechaCancelacion, new(8, 0), new(12, 0), 30, new(12, 0)),
         (UsuariosPrueba.MedicoDelCierre, "Consultorio 9", FechaDisponibilidad, new(8, 0), new(14, 0), 30, new(14, 0)),
         (UsuariosPrueba.MedicaDeLaHoja, "Consultorio 10", FechaDisponibilidad, new(8, 0), new(10, 0), 30, new(10, 0)),
+        (UsuariosPrueba.MedicaIndicadoresPediatria, "Consultorio 1", IndicadoresPrueba.Pediatria, new(8, 0), new(10, 0), 30, new(10, 0)),
+        (UsuariosPrueba.MedicaIndicadoresPediatria, "Consultorio 1", IndicadoresPrueba.FueraDelRango, new(8, 0), new(9, 0), 30, new(9, 0)),
+        (UsuariosPrueba.MedicoIndicadoresTraumaNombre, "Consultorio 2", IndicadoresPrueba.Trauma, new(8, 0), new(9, 0), 30, new(9, 0)),
+        (UsuariosPrueba.MedicoIndicadoresTraumaNombre, "Consultorio 2", IndicadoresPrueba.SinAtender, new(8, 0), new(9, 0), 30, new(9, 0)),
         (UsuariosPrueba.MedicoDeLaReceta, "Consultorio 10", FechaDisponibilidad, new(10, 0), new(15, 0), 30, new(15, 0)),
     ];
 

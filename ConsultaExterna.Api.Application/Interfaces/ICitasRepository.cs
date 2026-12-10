@@ -41,4 +41,7 @@ public interface ICitasRepository : IRepository<Cita>
 
     /// <summary>Pasa la cita a <c>EnEspera</c> con su hora de llegada, dentro de la transacción.</summary>
     Task RegistrarLlegadaAsync(DbTransaction transaccion, long citaId, DateTimeOffset llegadaEn, CancellationToken cancellationToken);
+
+    /// <summary>Las citas cuya fecha está en el rango, de cualquier estado, con su especialidad y su consulta, si se inició (CU-21).</summary>
+    Task<List<CitaIndicador>> ListarParaIndicadoresAsync(DbConnection conexion, FiltroIndicadores filtro, CancellationToken cancellationToken);
 }

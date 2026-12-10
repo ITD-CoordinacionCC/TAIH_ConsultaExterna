@@ -66,6 +66,12 @@ public static class UsuariosPrueba
     public const string MedicoHoja = "medico.hoja";
     public const string RecepcionHoja = "recepcion.hoja";
     public const string RecepcionWebHoja = "recepcion.web.hoja";
+    public const string JefeIndicadores = "jefe.indicadores";
+    public const string JefeWebIndicadores = "jefe.web.indicadores";
+    public const string RecepcionIndicadores = "recepcion.indicadores";
+    public const string RecepcionWebIndicadores = "recepcion.web.indicadores";
+    public const string MedicoIndicadoresPediatria = "medico.indicadores.pediatria";
+    public const string MedicoIndicadoresTrauma = "medico.indicadores.trauma";
     public const string MedicoReceta = "medico.receta";
     public const string RecepcionReceta = "recepcion.receta";
     public const string RecepcionWebReceta = "recepcion.web.receta";
@@ -118,6 +124,8 @@ public static class UsuariosPrueba
     public const string MedicoDeCancelaciones = "Sergio Treviño Ugalde";
     public const string MedicoDelCierre = "Gerardo Luna Ibarra";
     public const string MedicaDeLaHoja = "Irene Ocampo Pineda";
+    public const string MedicaIndicadoresPediatria = "Inés Robles Tapia";
+    public const string MedicoIndicadoresTraumaNombre = "Jorge Salas Ugalde";
     public const string MedicoDeLaReceta = "Hugo Prieto Salas";
     public const string CedulaMedicoReceta = "1000022";
 
@@ -207,6 +215,12 @@ public static class UsuariosPrueba
         (MedicoHoja, Roles.Medico, MedicaDeLaHoja),
         (RecepcionHoja, Roles.Recepcion, "Abril Cortés Duarte"),
         (RecepcionWebHoja, Roles.Recepcion, "Bruno Delgado Esquivel"),
+        (JefeIndicadores, Roles.JefeServicio, "Elena Gaxiola Haro"),
+        (JefeWebIndicadores, Roles.JefeServicio, "Fabián Ibarra Jáuregui"),
+        (RecepcionIndicadores, Roles.Recepcion, "Gisela Lerma Montes"),
+        (RecepcionWebIndicadores, Roles.Recepcion, "Hilda Nava Orozco"),
+        (MedicoIndicadoresPediatria, Roles.Medico, MedicaIndicadoresPediatria),
+        (MedicoIndicadoresTrauma, Roles.Medico, MedicoIndicadoresTraumaNombre),
         (MedicoReceta, Roles.Medico, MedicoDeLaReceta),
         (RecepcionReceta, Roles.Recepcion, "Carmen Esparza Fierro"),
         (RecepcionWebReceta, Roles.Recepcion, "Daniel Fuentes Galindo"),
@@ -238,6 +252,8 @@ public static class UsuariosPrueba
         (MedicoCancelaciones, "1000019", "Medicina General"),
         (MedicoCierre, "1000020", "Medicina General"),
         (MedicoHoja, "1000021", "Cardiología"),
+        (MedicoIndicadoresPediatria, "1000023", "Pediatría"),
+        (MedicoIndicadoresTrauma, "1000024", "Traumatología y Ortopedia"),
         (MedicoReceta, CedulaMedicoReceta, "Medicina General"),
     ];
 

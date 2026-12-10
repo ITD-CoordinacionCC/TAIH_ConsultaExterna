@@ -792,3 +792,15 @@ Se registran en `peticiones-modulos-enviadas.md` con su contrato propuesto.
 - Toda cita en consulta tiene el botón "Emitir receta". La página ofrece cinco renglones: los vacíos
   no se envían y uno con algún dato exige todos. La clave se escribe a mano, con un enlace a "Buscar
   medicamento" (CU-16) en otra pestaña. Al emitirla regresa a la agenda con los folios y el estado.
+- Los indicadores de oportunidad (CU-21) son `GET api/interna/indicadores-oportunidad?desde&hasta`
+  con `claveEspecialidad` opcional, solo para el jefe de servicio. El rango se aplica a la fecha de
+  las citas, cuenta el inicio y el fin, y abarca hasta 31 días: 400 si falta una fecha, si `desde`
+  es posterior a `hasta` o si el rango pasa de 31 días. Una especialidad que no existe regresa la
+  lista vacía, como en el CU-02.
+- Regresa una fila por cada especialidad con citas en el rango, en orden alfabético: la espera
+  promedio en minutos, de la llegada al inicio de la consulta, de las citas cuya consulta se inició;
+  los días promedio entre la fecha local en que se agendó cada cita del rango, de cualquier estado, y
+  su fecha; y las citas atendidas y canceladas. Los promedios van con un decimal y son `null` si no
+  hay con qué calcularlos. La consulta lee de la réplica.
+- La página "Indicadores de oportunidad" está en el menú del jefe de servicio, con las fechas y la
+  especialidad como filtros de un formulario GET; un promedio sin datos se muestra con una raya.

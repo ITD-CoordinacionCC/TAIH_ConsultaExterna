@@ -219,6 +219,16 @@ public static class ConsultasPrueba
         return await comando.ExecuteScalarAsync() as string;
     }
 
+    /// <summary>Clave pública de la especialidad con ese nombre.</summary>
+    public static async Task<Guid> ClaveEspecialidadAsync(string cadena, string nombre)
+    {
+        await using var conexion = new NpgsqlConnection(cadena);
+        await conexion.OpenAsync();
+        await using var comando = new NpgsqlCommand("SELECT clave FROM especialidades WHERE nombre = @nombre", conexion);
+        comando.Parameters.AddWithValue("nombre", nombre);
+        return (Guid)(await comando.ExecuteScalarAsync())!;
+    }
+
     /// <summary>Clave pública del médico con ese nombre.</summary>
     public static async Task<Guid> ClaveMedicoAsync(string cadena, string nombre)
     {

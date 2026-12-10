@@ -13,7 +13,8 @@
             <a class="navbar-brand" asp-page="/Index">Consulta Externa</a>
             @if (User.IsInRole(RolesApi.JefeServicio))
             {
-                <a class="nav-link me-auto" asp-page="/Horarios/Programar">Programar horario</a>
+                <a class="nav-link" asp-page="/Horarios/Programar">Programar horario</a>
+                <a class="nav-link me-auto" asp-page="/Indicadores/Oportunidad">Indicadores de oportunidad</a>
             }
             @if (User.IsInRole(RolesApi.Recepcion))
             {

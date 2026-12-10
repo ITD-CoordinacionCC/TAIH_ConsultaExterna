@@ -14,6 +14,7 @@ builder.Services.AddRazorPages(opciones =>
 {
     opciones.Conventions.AuthorizeFolder("/");
     opciones.Conventions.AuthorizeFolder(Paginas.CarpetaHorarios, PoliticasWeb.JefeServicio);
+    opciones.Conventions.AuthorizeFolder(Paginas.CarpetaIndicadores, PoliticasWeb.JefeServicio);
     opciones.Conventions.AuthorizeFolder(Paginas.CarpetaCitas, PoliticasWeb.Recepcion);
     opciones.Conventions.AuthorizeFolder(Paginas.CarpetaAgenda, PoliticasWeb.Medico);
     opciones.Conventions.AuthorizeFolder(Paginas.CarpetaMedicamentos, PoliticasWeb.Medico);
@@ -79,6 +80,8 @@ builder.Services.AddHttpClient<IHorariosService, HorariosService>(ConfigurarClie
 builder.Services.AddHttpClient<IEspecialidadesService, EspecialidadesService>(ConfigurarClienteApi)
     .AddHttpMessageHandler<TokenApiHandler>();
 builder.Services.AddHttpClient<IEspaciosService, EspaciosService>(ConfigurarClienteApi).AddHttpMessageHandler<TokenApiHandler>();
+builder.Services.AddHttpClient<IIndicadoresService, IndicadoresService>(ConfigurarClienteApi)
+    .AddHttpMessageHandler<TokenApiHandler>();
 builder.Services.AddHttpClient<IPacientesService, PacientesService>(ConfigurarClienteApi).AddHttpMessageHandler<TokenApiHandler>();
 builder.Services.AddHttpClient<ICitasService, CitasService>(ConfigurarClienteApi).AddHttpMessageHandler<TokenApiHandler>();
 builder.Services.AddHttpClient<IAgendaService, AgendaService>(ConfigurarClienteApi).AddHttpMessageHandler<TokenApiHandler>();

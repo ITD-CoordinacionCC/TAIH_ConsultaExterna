@@ -37,6 +37,12 @@ public sealed class CitasRepositoryConFallaAlCambiarEstado : ICitasRepository
         CancellationToken cancellationToken) =>
         real.ListarAgendaAsync(conexion, claveUsuario, fecha, cancellationToken);
 
+    public Task<List<CitaIndicador>> ListarParaIndicadoresAsync(
+        DbConnection conexion,
+        FiltroIndicadores filtro,
+        CancellationToken cancellationToken) =>
+        real.ListarParaIndicadoresAsync(conexion, filtro, cancellationToken);
+
     public Task<CitaConFecha?> BloquearConFechaAsync(DbTransaction transaccion, Guid clave, CancellationToken cancellationToken) =>
         real.BloquearConFechaAsync(transaccion, clave, cancellationToken);
 
