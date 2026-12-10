@@ -1,2 +1,91 @@
 # TAIH_ConsultaExterna
-Sistema de gestión y procesos para consulta externa
+
+Módulo **Consulta Externa** del sistema Hospital: coordina las citas, la atención médica, el
+diagnóstico, las recetas, las referencias y el envío de cada consulta al expediente clínico.
+Tiene su propia API, su propia base de datos (principal y réplica) y su propia interfaz web.
+
+- Casos de uso: [`docs/casos-de-uso.md`](docs/casos-de-uso.md)
+- Peticiones a otros módulos: [`peticiones-modulos-enviadas.md`](peticiones-modulos-enviadas.md)
+- Peticiones de otros módulos: [`peticiones-modulos-recibidas.md`](peticiones-modulos-recibidas.md)
+
+## Requisitos
+
+- .NET SDK 10.0.401 (fijado en `global.json`).
+- Docker Desktop con WSL2, encendido.
+
+## Estructura
+
+| Carpeta | Contenido |
+|---|---|
+| `ConsultaExterna.Api` | Controllers (`api/interna`, `api/externa/v1` y `api/auth`), configuración y `Dockerfile` |
+| `ConsultaExterna.Api.Application` | Commands y queries con MediatR, interfaces y `Resultado` |
+| `ConsultaExterna.Api.Domain` | Entidades, enums, constantes y DTOs |
+| `ConsultaExterna.Api.Infrastructure` | Conexiones de escritura y lectura, repositorios con Dapper y servicios |
+| `ConsultaExterna.Web` | Interfaz con Razor Pages (MVVM) y `Dockerfile` |
+| `ConsultaExterna.Api.Test`, `ConsultaExterna.Web.Test` | Pruebas con xUnit y `WebApplicationFactory` |
+| `database` | Esquema numerado (`scripts/`), replicación (`replicacion/`) e inicialización de la principal |
+
+## Uso local
+
+1. Copia `.env.example` como `.env` y llena cada valor. Las contraseñas no deben llevar `;` ni
+   `|`. Los usuarios de `USUARIOS_INICIALES` se crean solo la primera vez, con el volumen vacío.
+2. Publica y levanta los contenedores:
+
+   ```bash
+   dotnet publish ConsultaExterna.Api -c Release -o publish/ConsultaExterna.Api
+   dotnet publish ConsultaExterna.Web -c Release -o publish/ConsultaExterna.Web
+   docker compose up -d --build
+   ```
+
+| Servicio | Dirección por defecto |
+|---|---|
+| Web | http://localhost:5081 |
+| API y Swagger | http://localhost:5080/swagger |
+| Base principal | `127.0.0.1:5433` |
+| Base réplica | `127.0.0.1:5434` |
+
+Los puertos se cambian en `.env` para que varios módulos convivan en la misma máquina.
+`docker compose down -v` borra también los volúmenes, y con ellos los datos.
+
+## API
+
+- `POST api/auth/token` emite el JWT de los usuarios del módulo y de las cuentas de servicio de
+  otros módulos.
+- Las respuestas exitosas usan `{ "data": { "type", "attributes" } }`, y los errores,
+  `{ "errors": [ "..." ] }`.
+- Las fechas van en UTC con `Z`, y los valores de catálogo como texto en MAYÚSCULAS.
+- Swagger publica dos documentos: `interna` y `externa-v1`.
+
+## Pruebas
+
+Las pruebas crean desde cero sus propias bases en un PostgreSQL 18 que indica la variable
+`PRUEBAS_DB`; nunca usan la base de desarrollo. Por ejemplo, con un contenedor solo para pruebas:
+
+```bash
+docker run -d --name consultaexterna-pruebas-pg -e POSTGRES_HOST_AUTH_METHOD=trust \
+  -p 127.0.0.1:55432:5432 postgres:18
+export PRUEBAS_DB="Host=127.0.0.1;Port=55432;Username=postgres;Database=postgres"
+dotnet test -c Release /p:CollectCoverage=true /p:CoverletOutputFormat=opencover \
+  /p:Threshold=80 /p:ThresholdType=branch /p:ThresholdStat=total
+```
+
+En Git Bash, antepón `MSYS_NO_PATHCONV=1` al `dotnet test` para que no convierta `/p:` en una ruta.
+
+## CI/CD
+
+| Workflow | Cuándo corre | Qué hace |
+|---|---|---|
+| `.github/workflows/actions.yaml` (CI) | Pull requests y push a `main` | Restaura (falla con paquetes vulnerables), compila, crea la base de pruebas y corre las pruebas con cobertura (mínimo 80 % de branches) |
+| `.github/workflows/actionsvariables.yaml` (CD) | Push a `main` y ejecución manual | Publica la API y la Web y las despliega por SSH con `docker compose up -d --build` |
+
+El despliegue se omite mientras no exista la variable `DEPLOY_HOST`. Se configura en
+*Settings → Secrets and variables → Actions*:
+
+- **Variables:** `DEPLOY_HOST`, `DEPLOY_PORT`, `DEPLOY_USER`, `DEPLOY_PATH`, `API_PUERTO`,
+  `WEB_PUERTO`, `DB_PRINCIPAL_PUERTO` y `DB_REPLICA_PUERTO`.
+- **Secrets:** `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`, `POSTGRES_DB`, `POSTGRES_USER`,
+  `POSTGRES_PASSWORD`, `DB_APP_USUARIO`, `DB_APP_CONTRASENA`, `REPLICACION_USUARIO`,
+  `REPLICACION_CONTRASENA`, `JWT_LLAVE_FIRMA` y `USUARIOS_INICIALES`.
+
+La Web escucha en HTTP dentro de su contenedor. Su cookie de sesión es `Secure`, así que fuera de
+`localhost` necesita HTTPS delante, por ejemplo un proxy del servidor.

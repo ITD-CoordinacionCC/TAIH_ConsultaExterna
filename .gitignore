@@ -55,3 +55,7 @@ CodeCoverage/
 *.VisualState.xml
 TestResult.xml
 nunit-*.xml
+
+# Publicación local y reportes de cobertura
+publish/
+coverage.opencover.xml

@@ -1,0 +1,14 @@
+namespace ConsultaExterna.Api.Domain.Constantes;
+
+/// <summary>Tamaños de las columnas; los usan las entidades, la validación y los parámetros.</summary>
+public static class Longitudes
+{
+    public const int NombreUsuario = 50;
+
+    /// <summary>bcrypt solo considera los primeros 72 bytes de la contraseña.</summary>
+    public const int Contrasena = 72;
+
+    public const int ContrasenaHash = 60;
+    public const int NombreCompleto = 150;
+    public const int Rol = 20;
+}
