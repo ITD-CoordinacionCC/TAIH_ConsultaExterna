@@ -1,5 +1,7 @@
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
+using ConsultaExterna.Api.Test.BaseDatos;
 
 namespace ConsultaExterna.Api.Test.Helpers;
 
@@ -16,6 +18,22 @@ public sealed class ApiCliente(HttpClient http)
         respuesta.EnsureSuccessStatusCode();
         using var json = await LeerJsonAsync(respuesta);
         return Atributos(json).GetProperty("token").GetString()!;
+    }
+
+    /// <summary>Envía en adelante el token del usuario de prueba en cada solicitud.</summary>
+    public async Task AutenticarAsync(string usuario) =>
+        http.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue("Bearer", await GetToken(usuario, UsuariosPrueba.Contrasena));
+
+    /// <summary>Lee un catálogo de la API como un diccionario de nombre a clave.</summary>
+    public async Task<Dictionary<string, Guid>> CatalogoAsync(string ruta)
+    {
+        using var respuesta = await GetAsync(ruta);
+        respuesta.EnsureSuccessStatusCode();
+        using var json = await LeerJsonAsync(respuesta);
+        return json.RootElement.GetProperty("data").EnumerateArray()
+            .Select(recurso => recurso.GetProperty("attributes"))
+            .ToDictionary(atributos => atributos.GetProperty("nombre").GetString()!, atributos => atributos.GetProperty("clave").GetGuid());
     }
 
     public static async Task<JsonDocument> LeerJsonAsync(HttpResponseMessage respuesta) =>

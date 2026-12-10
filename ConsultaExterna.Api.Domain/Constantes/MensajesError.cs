@@ -9,4 +9,12 @@ public static class MensajesError
     public const string SinPermiso = "No tienes permiso para esta operación.";
     public const string LimiteExcedido = "Se superó el límite de solicitudes. Intenta más tarde.";
     public const string ErrorInesperado = "Ocurrió un error inesperado.";
+    public const string Rango = "El campo {0} debe estar entre {1} y {2}.";
+    public const string HorarioPasado = "La fecha y la hora de inicio ya pasaron.";
+    public const string HoraFinNoPosterior = "La hora de fin debe ser posterior a la hora de inicio.";
+    public const string DuracionNoDivide = "La duración de cada espacio debe dividir exacto el horario.";
+    public const string MedicoNoEncontrado = "El médico no existe.";
+    public const string ConsultorioNoEncontrado = "El consultorio no existe.";
+    public const string MedicoConTraslape = "El médico ya tiene un horario que se traslapa con el solicitado.";
+    public const string ConsultorioConTraslape = "El consultorio ya tiene un horario que se traslapa con el solicitado.";
 }

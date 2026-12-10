@@ -12,6 +12,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorPages(opciones =>
 {
     opciones.Conventions.AuthorizeFolder("/");
+    opciones.Conventions.AuthorizeFolder(Paginas.CarpetaHorarios, PoliticasWeb.JefeServicio);
     opciones.Conventions.AllowAnonymousToPage(Paginas.IniciarSesion);
     opciones.Conventions.AllowAnonymousToPage(Paginas.Error);
 });
@@ -19,6 +20,8 @@ builder.Services.AddRazorPages(opciones =>
 // La sesión vence junto con el JWT, medida con el reloj inyectado.
 builder.Services.TryAddSingleton(TimeProvider.System);
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie();
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy(PoliticasWeb.JefeServicio, politica => politica.RequireRole(RolesApi.JefeServicio));
 builder.Services.AddOptions<CookieAuthenticationOptions>(CookieAuthenticationDefaults.AuthenticationScheme)
     .Configure<TimeProvider>((opciones, reloj) =>
     {
@@ -29,6 +32,12 @@ builder.Services.AddOptions<CookieAuthenticationOptions>(CookieAuthenticationDef
         opciones.Cookie.HttpOnly = true;
         opciones.Cookie.SecurePolicy = CookieSecurePolicy.Always;
         opciones.Cookie.SameSite = SameSiteMode.Strict;
+        // Con sesión pero sin el rol, la página responde 403 en lugar de redirigir.
+        opciones.Events.OnRedirectToAccessDenied = contexto =>
+        {
+            contexto.Response.StatusCode = StatusCodes.Status403Forbidden;
+            return Task.CompletedTask;
+        };
     });
 // Secure cuando la petición llega por HTTPS; con Always, el antifalsificación falla en HTTP.
 builder.Services.AddAntiforgery(opciones =>
@@ -41,12 +50,13 @@ builder.Services.AddOptions<OpcionesApi>()
     .BindConfiguration(OpcionesApi.Seccion)
     .ValidateDataAnnotations()
     .ValidateOnStart();
-builder.Services.AddHttpClient<IAuthService, AuthService>((proveedor, cliente) =>
-{
-    var api = proveedor.GetRequiredService<IOptions<OpcionesApi>>().Value;
-    cliente.BaseAddress = new Uri(api.Url);
-    cliente.Timeout = TimeSpan.FromSeconds(api.TimeoutSegundos);
-});
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddTransient<TokenApiHandler>();
+builder.Services.AddHttpClient<IAuthService, AuthService>(ConfigurarClienteApi);
+builder.Services.AddHttpClient<IMedicosService, MedicosService>(ConfigurarClienteApi).AddHttpMessageHandler<TokenApiHandler>();
+builder.Services.AddHttpClient<IConsultoriosService, ConsultoriosService>(ConfigurarClienteApi)
+    .AddHttpMessageHandler<TokenApiHandler>();
+builder.Services.AddHttpClient<IHorariosService, HorariosService>(ConfigurarClienteApi).AddHttpMessageHandler<TokenApiHandler>();
 builder.Services.AddHealthChecks();
 
 var app = builder.Build();
@@ -67,3 +77,11 @@ app.MapRazorPages().WithStaticAssets();
 app.MapHealthChecks("/salud");
 
 app.Run();
+
+// Todos los clientes llaman a la API interna con la URL y el tiempo de espera de la configuración.
+static void ConfigurarClienteApi(IServiceProvider proveedor, HttpClient cliente)
+{
+    var api = proveedor.GetRequiredService<IOptions<OpcionesApi>>().Value;
+    cliente.BaseAddress = new Uri(api.Url);
+    cliente.Timeout = TimeSpan.FromSeconds(api.TimeoutSegundos);
+}

@@ -6,10 +6,8 @@ using ConsultaExterna.Api.Domain.POCOS;
 namespace ConsultaExterna.Api.Domain.Entidades;
 
 /// <summary>Usuario del módulo o cuenta de servicio de otro módulo.</summary>
-public sealed class Usuario
+public sealed class Usuario : IEntidad
 {
-    public const string Tabla = "usuarios";
-
     public static class Columnas
     {
         public static readonly Columna Clave = new("clave", DbType.Guid);
@@ -21,6 +19,11 @@ public sealed class Usuario
 
     /// <summary>Parámetro con la contraseña en claro que se compara contra el hash.</summary>
     public static readonly Columna Contrasena = new("contrasena", DbType.String, Longitudes.Contrasena);
+
+    public static string Tabla => "usuarios";
+
+    /// <summary>Columnas que se leen en la entidad; el nombre de usuario y el hash nunca salen de la base.</summary>
+    public static List<Columna> ColumnasDatos => [Columnas.Nombre, Columnas.Rol];
 
     public Guid Clave { get; init; }
 

@@ -22,7 +22,10 @@ public static class DependencyContainer
         services.AddKeyedSingleton(NombresConexion.Escritura, (proveedor, _) => CrearOrigen(proveedor, NombresConexion.Escritura));
         services.AddKeyedSingleton(NombresConexion.Lectura, (proveedor, _) => CrearOrigen(proveedor, NombresConexion.Lectura));
         services.AddSingleton<IConexionesBaseDatos, ConexionesBaseDatos>();
+        services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
         services.AddScoped<IUsuariosRepository, UsuariosRepository>();
+        services.AddScoped<IMedicosRepository, MedicosRepository>();
+        services.AddScoped<IHorariosRepository, HorariosRepository>();
 
         services.AddOptions<OpcionesJwt>()
             .BindConfiguration(OpcionesJwt.Seccion)
@@ -30,6 +33,15 @@ public static class DependencyContainer
             .ValidateOnStart();
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<IGeneradorToken, GeneradorTokenJwt>();
+
+        services.AddOptions<OpcionesHospital>()
+            .BindConfiguration(OpcionesHospital.Seccion)
+            .ValidateDataAnnotations()
+            .Validate(
+                opciones => TimeZoneInfo.TryFindSystemTimeZoneById(opciones.ZonaHoraria, out _),
+                "Hospital:ZonaHoraria debe ser una zona horaria IANA que exista en el sistema.")
+            .ValidateOnStart();
+        services.AddSingleton<IRelojHospital, RelojHospital>();
 
         return services;
     }

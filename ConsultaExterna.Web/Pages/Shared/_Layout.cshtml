@@ -11,6 +11,10 @@
     <nav class="navbar navbar-expand bg-body-tertiary border-bottom mb-4">
         <div class="container">
             <a class="navbar-brand" asp-page="/Index">Consulta Externa</a>
+            @if (User.IsInRole(RolesApi.JefeServicio))
+            {
+                <a class="nav-link me-auto" asp-page="/Horarios/Programar">Programar horario</a>
+            }
             @if (User.Identity?.IsAuthenticated == true)
             {
                 <div class="d-flex align-items-center gap-3">

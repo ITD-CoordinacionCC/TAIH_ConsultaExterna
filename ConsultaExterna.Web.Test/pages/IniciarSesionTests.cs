@@ -81,6 +81,7 @@ public sealed class IniciarSesionTests(FabricaWeb fabrica) : IClassFixture<Fabri
 
     [Theory]
     [InlineData(RutasWeb.Inicio, "/Acceso/IniciarSesion?ReturnUrl=%2F")]
+    [InlineData(RutasWeb.ProgramarHorario, "/Acceso/IniciarSesion?ReturnUrl=%2FHorarios%2FProgramar")]
     public async Task PaginaProtegida_SinSesion_RedirigeAlInicioDeSesion(string ruta, string destino)
     {
         using var respuesta = await new ClienteWeb(fabrica.CrearCliente()).GetAsync(ruta);

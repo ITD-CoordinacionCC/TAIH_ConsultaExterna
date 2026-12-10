@@ -6,4 +6,14 @@ public static class RutasApi
     public const string Interna = "api/interna";
     public const string ExternaV1 = "api/externa/v1";
     public const string Salud = "/salud";
+
+    public const string Horarios = Interna + "/horarios";
+    public const string Medicos = Interna + "/medicos";
+    public const string Consultorios = Interna + "/consultorios";
+
+    public const string Hubs = "/hubs";
+    public const string HubDisponibilidad = Hubs + "/disponibilidad";
+
+    /// <summary>Parámetro del query string con el token de las conexiones al hub.</summary>
+    public const string TokenHub = "access_token";
 }

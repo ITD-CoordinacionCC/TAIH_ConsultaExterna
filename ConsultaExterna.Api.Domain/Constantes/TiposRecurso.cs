@@ -4,4 +4,7 @@ namespace ConsultaExterna.Api.Domain.Constantes;
 public static class TiposRecurso
 {
     public const string Token = "token";
+    public const string HorarioAtencion = "horarioAtencion";
+    public const string Medico = "medico";
+    public const string Consultorio = "consultorio";
 }
