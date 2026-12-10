@@ -84,6 +84,36 @@ public static class ConsultasPrueba
         return (string?)await comando.ExecuteScalarAsync() ?? "sin consulta";
     }
 
+    /// <summary>La clave de la consulta de la cita de hoy del médico a esa hora.</summary>
+    public static async Task<Guid> ClaveConsultaAsync(string cadena, string medico, TimeOnly hora)
+    {
+        var claveCita = await ClaveCitaAsync(cadena, await ClaveEspacioAsync(cadena, medico, HorariosPrueba.FechaDisponibilidad, hora));
+        await using var conexion = new NpgsqlConnection(cadena);
+        await conexion.OpenAsync();
+        await using var comando = new NpgsqlCommand(
+            "SELECT co.clave FROM consultas co JOIN citas ci ON ci.id = co.cita_id WHERE ci.clave = @clave", conexion);
+        comando.Parameters.AddWithValue("clave", claveCita);
+        return (Guid)(await comando.ExecuteScalarAsync())!;
+    }
+
+    /// <summary>
+    /// "código · tipo · certeza · observaciones" de cada diagnóstico de la consulta, en orden de
+    /// registro y separados por "; ", o "sin diagnósticos", para revisar qué se guardó.
+    /// </summary>
+    public static async Task<string> DiagnosticosAsync(string cadena, Guid claveConsulta)
+    {
+        await using var conexion = new NpgsqlConnection(cadena);
+        await conexion.OpenAsync();
+        await using var comando = new NpgsqlCommand(
+            "SELECT string_agg(concat_ws(' · ', x.codigo, d.tipo, d.certeza, coalesce(d.observaciones, '-')), '; ' ORDER BY d.id) " +
+            "FROM diagnosticos d JOIN consultas co ON co.id = d.consulta_id JOIN cie10 x ON x.id = d.cie10_id " +
+            "WHERE co.clave = @clave",
+            conexion);
+        comando.Parameters.AddWithValue("clave", claveConsulta);
+        var diagnosticos = await comando.ExecuteScalarAsync();
+        return diagnosticos is string texto ? texto : "sin diagnósticos";
+    }
+
     /// <summary>"N citas · ocupado" o "N citas · libre" del espacio, para revisar qué se guardó.</summary>
     public static async Task<string> EstadoEspacioAsync(string cadena, Guid claveEspacio)
     {

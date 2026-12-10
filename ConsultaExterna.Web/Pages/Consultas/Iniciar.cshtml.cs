@@ -3,6 +3,7 @@ using ConsultaExterna.Web.Models;
 using ConsultaExterna.Web.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace ConsultaExterna.Web.Pages.Consultas;
 
@@ -20,6 +21,8 @@ public sealed class IniciarModel(IConsultasService consultas, IAgendaService age
 
     [BindProperty]
     public EntradaConsulta Entrada { get; set; } = new();
+
+    public List<SelectListItem> Tipos { get; } = OpcionesLista.Desde(EntradaConsulta.Tipos);
 
     /// <summary>La cita en la agenda de hoy del médico; nula si no está en ella.</summary>
     public CitaAgendaModel? Cita { get; private set; }

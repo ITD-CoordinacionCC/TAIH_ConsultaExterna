@@ -1,6 +1,7 @@
 using ConsultaExterna.Api.Application.Commands.AgendarCita;
 using ConsultaExterna.Api.Application.Commands.IniciarConsulta;
 using ConsultaExterna.Api.Application.Commands.ProgramarHorario;
+using ConsultaExterna.Api.Application.Commands.RegistrarDiagnostico;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace ConsultaExterna.Api.Application;
@@ -12,5 +13,6 @@ public static class DependencyContainer
             .AddMediatR(configuracion => configuracion.RegisterServicesFromAssembly(typeof(DependencyContainer).Assembly))
             .AddScoped<RepositoriosHorario>()
             .AddScoped<DatosCita>()
-            .AddScoped<DatosConsulta>();
+            .AddScoped<DatosConsulta>()
+            .AddScoped<DatosDiagnostico>();
 }

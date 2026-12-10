@@ -126,6 +126,25 @@ public sealed partial class ClienteWeb(HttpClient http)
         return (pagina, await http.GetAsync(destino));
     }
 
+    /// <summary>
+    /// CU-10: abre la página de la consulta y envía su formulario, con la consulta y el token que
+    /// renderiza, más los campos indicados. Regresa la página abierta y la respuesta del envío.
+    /// </summary>
+    public async Task<(string Pagina, HttpResponseMessage Respuesta)> RegistrarDiagnosticoAsync(
+        Guid claveConsulta,
+        Dictionary<string, string> campos)
+    {
+        using var pagina = await http.GetAsync(
+            QueryHelpers.AddQueryString(RutasWeb.RegistrarDiagnostico, "ClaveConsulta", claveConsulta.ToString()));
+        var html = await pagina.Content.ReadAsStringAsync();
+        var formulario = new Dictionary<string, string>(campos)
+        {
+            ["ClaveConsulta"] = claveConsulta.ToString(),
+            [CampoAntifalsificacion] = TokenAntifalsificacion().Match(html).Groups[1].Value,
+        };
+        return (html, await PostFormularioAsync(RutasWeb.RegistrarDiagnostico, formulario));
+    }
+
     /// <summary>Texto de cada celda de cada fila de la tabla, separadas por " · ", y las filas por "; ".</summary>
     public static string Filas(string html) => string.Join("; ", Fila().Matches(html)
         .Select(fila => string.Join(" · ", Celda().Matches(fila.Groups[1].Value)

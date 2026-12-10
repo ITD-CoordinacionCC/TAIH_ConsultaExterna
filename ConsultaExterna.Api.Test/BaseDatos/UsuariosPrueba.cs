@@ -42,6 +42,9 @@ public static class UsuariosPrueba
     public const string MedicoConsultas = "medico.consultas";
     public const string RecepcionConsultas = "recepcion.consultas";
     public const string RecepcionWebConsultas = "recepcion.web.consultas";
+    public const string MedicoDiagnosticos = "medico.diagnosticos";
+    public const string RecepcionDiagnosticos = "recepcion.diagnosticos";
+    public const string RecepcionWebDiagnosticos = "recepcion.web.diagnosticos";
     public const string RecepcionMedicamentos = "recepcion.medicamentos";
 
     public const string RecepcionWeb = "recepcion.web";
@@ -84,6 +87,7 @@ public static class UsuariosPrueba
     public const string MedicoLlegada = "Ramiro Lugo Paz";
     public const string MedicaAgendaDia = "Sara Núñez Ortiz";
     public const string MedicoConsulta = "Mario Robles Vega";
+    public const string MedicoDiagnostico = "Ulises Zamora Gil";
 
     private static readonly List<(string Usuario, string Rol, string Nombre)> Usuarios =
     [
@@ -147,6 +151,9 @@ public static class UsuariosPrueba
         (MedicoConsultas, Roles.Medico, MedicoConsulta),
         (RecepcionConsultas, Roles.Recepcion, "Irma Duarte Paz"),
         (RecepcionWebConsultas, Roles.Recepcion, "Jorge Nava Luna"),
+        (MedicoDiagnosticos, Roles.Medico, MedicoDiagnostico),
+        (RecepcionDiagnosticos, Roles.Recepcion, "Karla Ochoa Ríos"),
+        (RecepcionWebDiagnosticos, Roles.Recepcion, "Luis Peña Soto"),
         (RecepcionMedicamentos, Roles.Recepcion, "Fátima Lugo Ríos"),
         (MedicoWebMedicamentos, Roles.Medico, "Gael Ponce Vidal"),
         (RecepcionWebMedicamentos, Roles.Recepcion, "Hilda Cano Ruiz"),
@@ -168,6 +175,7 @@ public static class UsuariosPrueba
         ("medico.agenda.llegada", "1000012", "Medicina General"),
         (MedicoAgendaDia, "1000013", "Medicina General"),
         (MedicoConsultas, "1000014", "Medicina General"),
+        (MedicoDiagnosticos, "1000015", "Medicina General"),
     ];
 
     public static async Task InsertarAsync(NpgsqlConnection conexion)

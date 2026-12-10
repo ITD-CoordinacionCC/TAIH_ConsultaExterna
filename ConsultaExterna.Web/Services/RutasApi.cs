@@ -13,10 +13,13 @@ public static class RutasApi
     public const string Agenda = "api/interna/agenda";
     public const string Medicamentos = "api/interna/medicamentos";
     public const string Consultas = "api/interna/consultas";
+    public const string Cie10 = "api/interna/cie10";
 
     public static string Reprogramacion(Guid claveCita) => $"{Citas}/{claveCita}/reprogramacion";
 
     public static string Llegada(Guid claveCita) => $"{Citas}/{claveCita}/llegada";
+
+    public static string Diagnosticos(Guid claveConsulta) => $"{Consultas}/{claveConsulta}/diagnosticos";
 
     /// <summary>Hub de la API; la Web lo expone en la misma ruta por su proxy.</summary>
     public const string HubDisponibilidad = "/hubs/disponibilidad";

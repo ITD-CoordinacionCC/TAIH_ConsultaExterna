@@ -13,4 +13,6 @@ public static class TiposRecurso
     public const string Cita = "cita";
     public const string Medicamento = "medicamento";
     public const string Consulta = "consulta";
+    public const string Cie10 = "cie10";
+    public const string Diagnostico = "diagnostico";
 }

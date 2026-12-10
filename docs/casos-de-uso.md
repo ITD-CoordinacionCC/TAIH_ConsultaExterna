@@ -663,3 +663,21 @@ Se registran en `peticiones-modulos-enviadas.md` con su contrato propuesto.
   Al guardar, la página regresa a la agenda con el mensaje "Consulta iniciada".
 - Iniciar la consulta no cambia la disponibilidad de ningún espacio, así que no emite por el
   socket.
+- Registrar diagnóstico (CU-10) es `POST api/interna/consultas/{clave}/diagnosticos`, solo para el
+  médico de la consulta; si es de otro médico responde 400, como en el CU-09. Responde 201 con la
+  clave del diagnóstico, la de la consulta, el código, su descripción, el tipo y la certeza.
+- El tipo viaja como `PRINCIPAL` o `SECUNDARIO` y la certeza como `PRESUNTIVO` o `DEFINITIVO`,
+  igual que en ENV-003. Las observaciones son opcionales, de hasta 500 caracteres; en blanco se
+  guardan nulas.
+- El catálogo CIE-10 reducido tiene 43 códigos frecuentes del primer nivel de atención y se carga
+  con el script `011-diagnosticos.sql`. `GET api/interna/cie10`, solo para médicos, lo regresa en
+  orden de código; el código es su identificador.
+- Las reglas se revisan en este orden: la consulta existe (404), es del médico (400), está abierta
+  (400), el código existe (404), no está registrado en la consulta (409) y, si es principal, la
+  consulta no tiene otro principal (400). Los índices de la tabla `diagnosticos` garantizan las dos
+  últimas.
+- La agenda regresa también `claveConsulta` (nula si la cita no tiene consulta). Cada cita en
+  consulta tiene el botón "Registrar diagnóstico", que abre la página del CU-10; después de cada
+  registro la página muestra la confirmación y deja el formulario vacío para el siguiente.
+- Registrar un diagnóstico no cambia la disponibilidad de ningún espacio, así que no emite por el
+  socket.

@@ -34,8 +34,9 @@ public sealed class CitasRepository : Repository<Cita>, ICitasRepository
         $"SELECT ci.{Clave}, e.{E.HoraInicio.Nombre}, e.{E.HoraFin.Nombre}, ci.{C.NombrePaciente.Nombre}, " +
         $"c.{Clave} AS {nameof(CitaAgenda.ClaveConsultorio)}, " +
         $"c.{Consultorio.Columnas.Nombre.Nombre} AS {nameof(CitaAgenda.NombreConsultorio)}, " +
-        $"ci.{C.Estado.Nombre}, ci.{C.LlegadaEn.Nombre} " +
+        $"ci.{C.Estado.Nombre}, ci.{C.LlegadaEn.Nombre}, co.{Clave} AS {nameof(CitaAgenda.ClaveConsulta)} " +
         $"FROM {Cita.Tabla} ci JOIN {UnionesEspacio.Tablas} ON e.{Id} = ci.{C.EspacioId.Nombre} " +
+        $"LEFT JOIN {Consulta.Tabla} co ON co.{Consulta.Columnas.CitaId.Nombre} = ci.{Id} " +
         $"WHERE u.{Clave} = @{Clave} AND h.{H.Fecha.Nombre} = @{H.Fecha.Nombre} " +
         $"AND ci.{C.Estado.Nombre} <> @{C.Estado.Nombre} ORDER BY e.{E.HoraInicio.Nombre}";
 

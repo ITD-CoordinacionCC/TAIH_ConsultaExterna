@@ -34,6 +34,9 @@ public static class PacientesPrueba
     /// <summary>Paciente de las consultas (CU-09).</summary>
     public const string ClaveConsultas = "019b0a3c-c299-74aa-8dbf-c6d7e8f9a0b1";
 
+    /// <summary>Paciente de los diagnósticos (CU-10).</summary>
+    public const string ClaveDiagnosticos = "019b0a3c-c3aa-75bb-8ec0-d7e8f9a0b1c2";
+
     /// <summary>Paciente con una cita agendada hoy y otra otro día, que solo se listan.</summary>
     public const string ClaveListadoHoy = "019b0a3c-c077-7288-9b9d-a4b5c6d7e8f9";
 

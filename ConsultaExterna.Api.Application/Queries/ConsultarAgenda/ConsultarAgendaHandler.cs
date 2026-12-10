@@ -21,6 +21,7 @@ public sealed class ConsultarAgendaHandler(IConexionesBaseDatos conexiones, ICit
             Consultorio = new ConsultorioResponse(cita.ClaveConsultorio, cita.NombreConsultorio),
             Estado = cita.Estado,
             LlegadaEn = cita.LlegadaEn,
+            ClaveConsulta = cita.ClaveConsulta,
         }));
     }
 }

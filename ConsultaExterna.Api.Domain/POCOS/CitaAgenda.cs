@@ -21,4 +21,7 @@ public sealed class CitaAgenda
 
     /// <summary>Hora de llegada en UTC; nula si el paciente no ha llegado.</summary>
     public DateTime? LlegadaEn { get; init; }
+
+    /// <summary>Clave de la consulta de la cita; nula si no se ha iniciado.</summary>
+    public Guid? ClaveConsulta { get; init; }
 }
