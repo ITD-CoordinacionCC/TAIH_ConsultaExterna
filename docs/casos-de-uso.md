@@ -1,0 +1,606 @@
+# Casos de uso · Consulta Externa
+
+> **Fuente:** `ModulosHospital/Consulta Externa.md` (objetivo, 10 actividades y 8 departamentos relacionados).
+> **Versión:** 1 · 2026-12-09.
+> Cada caso de uso se trabaja como un issue de GitHub; la asignación vive en el issue y sigue la
+> rotación del equipo.
+
+---
+
+## 1. Glosario
+
+| Término | Significado |
+|---|---|
+| **Paciente** | Persona atendida. Sus datos viven en Trabajo Social, que guarda a todas las personas del hospital (pacientes y personal). Aquí guardamos su `clavePaciente`. |
+| **Derechohabiente** | Paciente con vigencia de derechos activa, según Trabajo Social. |
+| **Expediente** | Registro clínico del paciente en Expediente Clínico. Recibe la nota de cada consulta. |
+| **Horario de atención** | Bloque en que un médico atiende en un consultorio en una fecha, dividido en espacios. |
+| **Espacio** | Intervalo de un horario de atención (por ejemplo, 20 min) que puede ocuparse con una cita. |
+| **Cita** | Reserva de un espacio para un paciente. Es lo programado. |
+| **Consulta** | La atención médica que ocurre a partir de una cita. Es lo realizado. |
+| **Consulta de primera vez / subsecuente** | La primera atención de un padecimiento y las de seguimiento. |
+| **Diagnóstico** | Condición identificada, con código CIE-10. |
+| **Nota de evolución** | Registro del seguimiento en una consulta subsecuente. |
+| **Acción preventiva** | Orientación, vacunación o detección realizada en la consulta. |
+| **Receta** | Tratamiento farmacológico enviado a Farmacia, con folio. |
+| **Solicitud de estudio** | Petición de un estudio de imagen a Imagenología. |
+| **Referencia** | Canalización del paciente a otro servicio del hospital. |
+| **Plan de manejo** | Indicaciones y recomendaciones no farmacológicas con que se cierra la consulta. |
+| **Hoja de indicaciones** | Resumen para el paciente y su familia: plan, receta y próxima cita. |
+
+## 2. Roles
+
+| Rol | Qué hace |
+|---|---|
+| **Recepción** | Agenda, reprograma y cancela citas; registra la llegada; busca pacientes. |
+| **Médico** | Atiende consultas, diagnostica, prescribe, solicita estudios, refiere y cierra consultas. |
+| **Jefe de servicio** | Programa horarios de atención y consulta los indicadores de oportunidad. |
+
+## 3. Catálogos propios
+
+El módulo define y carga sus catálogos con los scripts SQL de `database/scripts/`, sin caso de uso
+de administración:
+
+- Especialidades (incluye Medicina General).
+- Consultorios.
+- Médicos: usuarios del módulo con rol Médico, cédula profesional y especialidad. Farmacia pide
+  la cédula al validar la receta.
+- CIE-10 reducido para diagnósticos.
+
+Cuando un caso de uso necesita información de otro módulo, se pide con una petición
+(`peticiones-modulos-enviadas.md`); nunca se copia su base de datos.
+
+## 4. Estados
+
+**Cita:** `Agendada` → `EnEspera` (llegada) → `EnConsulta` (consulta iniciada) → `Atendida`
+(consulta cerrada). También `Agendada` → `Cancelada`.
+
+**Consulta:** `Abierta` → `Cerrada`. Una consulta cerrada ya no acepta cambios.
+
+## 5. Socket de disponibilidad
+
+| Mensaje | Lo emiten | Payload | Lo escucha |
+|---|---|---|---|
+| `DisponibilidadAgendaCambiada` | CU-01, CU-04, CU-05 y CU-06, después de confirmar la transacción | Clave del espacio, clave del médico, clave del consultorio, especialidad, fecha, hora y si está libre | La página del CU-02 |
+
+Antes de implementar la escucha en la página, se propone al equipo cómo entregar el token al
+JavaScript, porque la cookie de la Web es `HttpOnly`. Si otro módulo
+pide más notificaciones, entran como petición recibida.
+
+## 6. Catálogo de casos de uso
+
+| CU | Caso de uso | Actor | Tipo | Actividad | Módulo externo | Issue |
+|---|---|---|---|---|---|---|
+| 01 | Programar horario de atención | Jefe de servicio | Command | 8 | — | #4 |
+| 02 | Consultar disponibilidad de citas | Recepción | Query | 8 | — | #5 |
+| 03 | Buscar paciente derechohabiente | Recepción | Query | 8 | Trabajo Social | #6 |
+| 04 | Agendar cita | Recepción | Command | 8 | Trabajo Social | #7 |
+| 05 | Reprogramar cita | Recepción | Command | 8 | — | #8 |
+| 06 | Cancelar cita | Recepción | Command | 8 | — | #9 |
+| 07 | Registrar llegada del paciente | Recepción | Command | 8, 10 | — | #10 |
+| 08 | Consultar agenda del médico | Médico | Query | 8 | — | #11 |
+| 09 | Iniciar consulta | Médico | Command | 1, 2 | — | #12 |
+| 10 | Registrar diagnóstico | Médico | Command | 2 | — | #13 |
+| 11 | Registrar nota de evolución | Médico | Command | 4 | — | #14 |
+| 12 | Registrar acción preventiva | Médico | Command | 5 | — | #15 |
+| 13 | Consultar historial de consultas del paciente | Médico | Query | 4, 7 | — | #16 |
+| 14 | Solicitar estudio de imagen | Médico | Command | 2, 6 | Imagenología | #17 |
+| 15 | Consultar resultado de estudio | Médico | Query | 4 | Imagenología | #18 |
+| 16 | Buscar medicamento del cuadro básico | Médico | Query | 3 | Farmacia | #19 |
+| 17 | Emitir receta | Médico | Command | 3 | Farmacia | #20 |
+| 18 | Referir paciente a otro servicio | Médico | Command | 6 | Quirófano, Piso Hospitalario, Urgencias, Trabajo Social | #21 |
+| 19 | Cerrar consulta y enviarla al expediente | Médico | Command | 3, 7 | Expediente Clínico | #22 |
+| 20 | Consultar hoja de indicaciones | Médico | Query | 9 | — | #23 |
+| 21 | Consultar indicadores de oportunidad | Jefe de servicio | Query | 10 | — | #24 |
+
+### Cobertura del requerimiento
+
+| Actividad | Casos de uso |
+|---|---|
+| 1. Brindar atención médica | 09 |
+| 2. Realizar diagnósticos | 09, 10, 14 |
+| 3. Establecer tratamientos | 16, 17, 19 (plan de manejo) |
+| 4. Seguimiento clínico | 11, 13, 15 |
+| 5. Promover la prevención | 12 |
+| 6. Canalización de pacientes | 14, 18 |
+| 7. Integración de información clínica | 13, 19 |
+| 8. Coordinar citas médicas | 01 a 08 |
+| 9. Orientar a pacientes y familiares | 20 |
+| 10. Garantizar la calidad del servicio | 07, 21 y transversal: roles, JWT y confidencialidad |
+
+| Departamento relacionado | Casos de uso |
+|---|---|
+| Expediente Clínico | 19 |
+| Imagenología | 14, 15 |
+| Farmacia | 16, 17 |
+| Trabajo Social | 03, 04, 18 |
+| Quirófano | 18 |
+| Urgencias | 18 |
+| Piso Hospitalización | 18 |
+| Banco de Sangre | Ninguno. Su requerimiento no menciona a Consulta Externa y no se conocen sus casos de uso. Si alguno de los dos equipos identifica una necesidad, entra como petición. |
+
+---
+
+## 7. Detalle de cada caso de uso
+
+Reglas comunes a todos:
+
+- Sin token responde 401; con un rol no permitido, 403.
+- Todo rechazo responde con el formato de errores y no guarda nada.
+- Si otro módulo no responde o falla, se responde 503 y no se guarda nada.
+
+### CU-01 · Programar horario de atención
+
+| Actividad | Actor | Tipo | Módulo externo | Socket |
+|---|---|---|---|---|
+| 8 | Jefe de servicio | Command | — | Emite `DisponibilidadAgendaCambiada` |
+
+**Objetivo.** Definir en qué fecha y horario atiende un médico en un consultorio, para ofrecer esos
+espacios como citas.
+
+**Entradas.** Médico, consultorio, fecha, hora de inicio, hora de fin, duración de cada espacio
+(minutos).
+
+**Flujo principal.**
+1. El jefe de servicio elige médico y consultorio, y captura fecha, horario y duración.
+2. El sistema valida los datos y que no haya traslapes.
+3. Guarda el horario y genera sus espacios en una sola transacción.
+4. Notifica por el socket que hay nueva disponibilidad.
+
+**Criterios de aceptación.**
+- [ ] 201 con el horario y la cantidad de espacios generados.
+- [ ] 400 si la fecha ya pasó, si la hora de fin no es posterior a la de inicio o si la duración no
+  divide exacto el bloque.
+- [ ] 404 si el médico o el consultorio no existen.
+- [ ] 409 si el médico o el consultorio ya tienen un horario que se traslapa.
+- [ ] Si falla a mitad del guardado, hay rollback y no queda ni el horario ni sus espacios.
+
+### CU-02 · Consultar disponibilidad de citas
+
+| Actividad | Actor | Tipo | Módulo externo | Socket |
+|---|---|---|---|---|
+| 8 | Recepción | Query | — | Escucha `DisponibilidadAgendaCambiada` |
+
+**Objetivo.** Ver los espacios libres para ofrecer una cita.
+
+**Entradas.** Especialidad y fecha (obligatorias); médico (opcional).
+
+**Flujo principal.**
+1. Recepción elige especialidad y fecha.
+2. El sistema regresa los espacios libres con médico, consultorio y hora.
+3. La página se actualiza sola cuando el socket avisa de un cambio de disponibilidad.
+
+**Criterios de aceptación.**
+- [ ] 200 con la lista de espacios libres, sin los ocupados ni los de horas ya pasadas.
+- [ ] 400 si falta la especialidad o la fecha.
+
+### CU-03 · Buscar paciente derechohabiente
+
+| Actividad | Actor | Tipo | Módulo externo |
+|---|---|---|---|
+| 8 | Recepción | Query | Trabajo Social |
+
+**Objetivo.** Identificar al paciente y saber si tiene derecho al servicio antes de agendar.
+
+**Entradas.** CURP.
+
+**Flujo principal.**
+1. Recepción captura la CURP.
+2. El sistema pide a Trabajo Social los datos del paciente (clave, nombre, fecha de nacimiento y
+   sexo) y su vigencia de derechos.
+3. Regresa los datos del paciente y si su vigencia está activa.
+
+**Criterios de aceptación.**
+- [ ] 200 con la clave, el nombre y la vigencia del paciente.
+- [ ] 400 si la CURP no tiene un formato válido.
+- [ ] 404 si Trabajo Social no conoce a la persona.
+- [ ] 503 si Trabajo Social no responde.
+
+### CU-04 · Agendar cita
+
+| Actividad | Actor | Tipo | Módulo externo | Socket |
+|---|---|---|---|---|
+| 8 | Recepción | Command | Trabajo Social | Emite `DisponibilidadAgendaCambiada` |
+
+**Objetivo.** Reservar un espacio para un paciente derechohabiente.
+
+**Entradas.** Clave del paciente, clave del espacio, motivo breve.
+
+**Flujo principal.**
+1. Recepción elige un espacio libre para el paciente.
+2. El sistema confirma con Trabajo Social que la vigencia sigue activa. No confía en lo que mostró
+   la pantalla.
+3. Guarda la cita como `Agendada`, con la clave y el nombre del paciente, y marca el espacio como
+   ocupado, en una sola transacción.
+4. Notifica por el socket que el espacio se ocupó.
+
+**Criterios de aceptación.**
+- [ ] 201 con la clave de la cita, fecha, hora, médico y consultorio.
+- [ ] 400 si el paciente no tiene vigencia activa o si el espacio ya pasó.
+- [ ] 404 si el espacio no existe.
+- [ ] 409 si el espacio ya está ocupado.
+- [ ] 503 si Trabajo Social no responde.
+- [ ] Si falla a mitad del guardado, hay rollback y el espacio sigue libre.
+
+### CU-05 · Reprogramar cita
+
+| Actividad | Actor | Tipo | Módulo externo | Socket |
+|---|---|---|---|---|
+| 8 | Recepción | Command | — | Emite `DisponibilidadAgendaCambiada` |
+
+**Objetivo.** Mover una cita a otro espacio libre.
+
+**Entradas.** Clave de la cita, clave del nuevo espacio.
+
+**Flujo principal.**
+1. Recepción elige la cita y el nuevo espacio.
+2. El sistema libera el espacio anterior, ocupa el nuevo y actualiza la cita, en una sola
+   transacción.
+3. Notifica por el socket ambos cambios.
+
+**Criterios de aceptación.**
+- [ ] 200 con la cita en su nuevo horario.
+- [ ] 400 si la cita no está `Agendada` o si el nuevo espacio ya pasó.
+- [ ] 404 si la cita o el espacio no existen.
+- [ ] 409 si el nuevo espacio está ocupado.
+- [ ] Si falla a mitad, hay rollback y la cita queda en su espacio original.
+
+### CU-06 · Cancelar cita
+
+| Actividad | Actor | Tipo | Módulo externo | Socket |
+|---|---|---|---|---|
+| 8 | Recepción | Command | — | Emite `DisponibilidadAgendaCambiada` |
+
+**Objetivo.** Cancelar una cita y liberar su espacio.
+
+**Entradas.** Clave de la cita, motivo de cancelación.
+
+**Flujo principal.**
+1. Recepción elige la cita y captura el motivo.
+2. El sistema marca la cita como `Cancelada` y libera el espacio, en una sola transacción.
+3. Notifica por el socket que el espacio quedó libre.
+
+**Criterios de aceptación.**
+- [ ] 200 con la cita cancelada.
+- [ ] 400 si falta el motivo o si la cita no está `Agendada`.
+- [ ] 404 si la cita no existe.
+- [ ] Si falla a mitad, hay rollback y la cita sigue `Agendada`.
+
+### CU-07 · Registrar llegada del paciente
+
+| Actividad | Actor | Tipo | Módulo externo |
+|---|---|---|---|
+| 8, 10 | Recepción | Command | — |
+
+**Objetivo.** Controlar la asistencia y medir el tiempo de espera.
+
+**Entradas.** Clave de la cita.
+
+**Flujo principal.**
+1. El paciente llega y recepción busca su cita.
+2. El sistema guarda la hora de llegada (del reloj inyectado) y pasa la cita a `EnEspera`.
+
+**Criterios de aceptación.**
+- [ ] 200 con la cita en `EnEspera` y su hora de llegada.
+- [ ] 400 si la cita no es de hoy o no está `Agendada`.
+- [ ] 404 si la cita no existe.
+
+### CU-08 · Consultar agenda del médico
+
+| Actividad | Actor | Tipo | Módulo externo |
+|---|---|---|---|
+| 8 | Médico | Query | — |
+
+**Objetivo.** Que el médico vea sus citas del día y quién está en espera.
+
+**Entradas.** Fecha. El médico es el usuario del token.
+
+**Flujo principal.**
+1. El médico abre su agenda.
+2. El sistema regresa sus citas de esa fecha con el nombre del paciente (guardado al agendar),
+   hora y estado.
+
+**Criterios de aceptación.**
+- [ ] 200 solo con las citas del médico autenticado.
+- [ ] 400 si falta la fecha.
+
+### CU-09 · Iniciar consulta
+
+| Actividad | Actor | Tipo | Módulo externo |
+|---|---|---|---|
+| 1, 2 | Médico | Command | — |
+
+**Objetivo.** Registrar la valoración clínica con que empieza la atención.
+
+**Entradas.**
+- Clave de la cita.
+- Tipo de consulta: primera vez o subsecuente.
+- Motivo de consulta y padecimiento actual.
+- Signos vitales: tensión arterial, frecuencia cardiaca, frecuencia respiratoria, temperatura,
+  saturación de oxígeno, peso y talla.
+- Exploración física.
+
+**Flujo principal.**
+1. El médico elige un paciente en espera de su agenda.
+2. Captura la valoración.
+3. El sistema crea la consulta `Abierta` con su hora de inicio y pasa la cita a `EnConsulta`, en
+   una sola transacción.
+
+**Criterios de aceptación.**
+- [ ] 201 con la clave de la consulta.
+- [ ] 400 si un signo vital está fuera de rango, si la cita no está `EnEspera` o si es de otro
+  médico.
+- [ ] 404 si la cita no existe.
+- [ ] 409 si la cita ya tiene una consulta.
+- [ ] Si falla a mitad, hay rollback y la cita sigue `EnEspera`.
+
+### CU-10 · Registrar diagnóstico
+
+| Actividad | Actor | Tipo | Módulo externo |
+|---|---|---|---|
+| 2 | Médico | Command | — |
+
+**Objetivo.** Registrar las condiciones identificadas en la consulta.
+
+**Entradas.** Clave de la consulta, código CIE-10, tipo (principal o secundario), certeza
+(presuntivo o definitivo), observaciones.
+
+**Criterios de aceptación.**
+- [ ] 201 con el diagnóstico registrado.
+- [ ] 400 si la consulta está cerrada, o si ya tiene diagnóstico principal y se manda otro
+  principal.
+- [ ] 404 si la consulta o el código CIE-10 no existen.
+- [ ] 409 si ese código ya está registrado en la consulta.
+
+### CU-11 · Registrar nota de evolución
+
+| Actividad | Actor | Tipo | Módulo externo |
+|---|---|---|---|
+| 4 | Médico | Command | — |
+
+**Objetivo.** Documentar la evolución del paciente y el ajuste de su tratamiento.
+
+**Entradas.** Clave de la consulta, evolución, respuesta al tratamiento (mejoría, sin cambios o
+empeoramiento), ajuste del tratamiento.
+
+**Criterios de aceptación.**
+- [ ] 201 con la nota registrada.
+- [ ] 400 si la consulta no es subsecuente o está cerrada.
+- [ ] 404 si la consulta no existe.
+- [ ] 409 si la consulta ya tiene nota de evolución.
+
+### CU-12 · Registrar acción preventiva
+
+| Actividad | Actor | Tipo | Módulo externo |
+|---|---|---|---|
+| 5 | Médico | Command | — |
+
+**Objetivo.** Registrar la orientación, vacunación o detección hecha en la consulta.
+
+**Entradas.** Clave de la consulta, tipo (orientación, vacunación o detección), descripción,
+resultado (solo en detección).
+
+**Criterios de aceptación.**
+- [ ] 201 con la acción registrada.
+- [ ] 400 si la consulta está cerrada, si falta la descripción o si es una detección sin
+  resultado.
+- [ ] 404 si la consulta no existe.
+
+### CU-13 · Consultar historial de consultas del paciente
+
+| Actividad | Actor | Tipo | Módulo externo |
+|---|---|---|---|
+| 4, 7 | Médico | Query | — |
+
+**Objetivo.** Ver las consultas previas del paciente en este módulo para dar seguimiento.
+
+**Entradas.** Clave del paciente y número de página (las páginas tienen un tamaño fijo).
+
+**Criterios de aceptación.**
+- [ ] 200 con las consultas ordenadas de la más reciente a la más antigua, con fecha, médico,
+  diagnósticos, receta y estado.
+- [ ] 200 con una lista vacía si el paciente no tiene consultas.
+- [ ] 400 si la página no es válida.
+
+### CU-14 · Solicitar estudio de imagen
+
+| Actividad | Actor | Tipo | Módulo externo |
+|---|---|---|---|
+| 2, 6 | Médico | Command | Imagenología |
+
+**Objetivo.** Pedir un estudio complementario para apoyar el diagnóstico.
+
+**Entradas.** Clave de la consulta, tipo de estudio (radiografía, ultrasonido, tomografía o
+resonancia), región anatómica, justificación clínica, prioridad.
+
+**Flujo principal.**
+1. El médico captura la solicitud.
+2. El sistema la envía a Imagenología con la clave de la solicitud, para que un reintento no la
+   duplique.
+3. Guarda la solicitud con el folio que regresa Imagenología.
+
+**Criterios de aceptación.**
+- [ ] 201 con la clave de la solicitud y el folio de Imagenología.
+- [ ] 400 si la consulta está cerrada o faltan datos.
+- [ ] 404 si la consulta no existe.
+- [ ] 503 si Imagenología no responde.
+
+### CU-15 · Consultar resultado de estudio
+
+| Actividad | Actor | Tipo | Módulo externo |
+|---|---|---|---|
+| 4 | Médico | Query | Imagenología |
+
+**Objetivo.** Revisar el resultado de un estudio para evaluar la evolución y ajustar el
+tratamiento.
+
+**Entradas.** Clave de la solicitud de estudio.
+
+**Criterios de aceptación.**
+- [ ] 200 con el estado del estudio y, si ya existe, el informe de Imagenología.
+- [ ] 404 si la solicitud no existe.
+- [ ] 503 si Imagenología no responde.
+
+### CU-16 · Buscar medicamento del cuadro básico
+
+| Actividad | Actor | Tipo | Módulo externo |
+|---|---|---|---|
+| 3 | Médico | Query | Farmacia |
+
+**Objetivo.** Encontrar el medicamento correcto para prescribirlo.
+
+**Entradas.** Texto de búsqueda (nombre genérico), mínimo 3 caracteres.
+
+**Criterios de aceptación.**
+- [ ] 200 con la clave del cuadro básico, el nombre, la presentación, la vía y si hay existencia.
+- [ ] 400 si el texto tiene menos de 3 caracteres.
+- [ ] 503 si Farmacia no responde.
+
+### CU-17 · Emitir receta
+
+| Actividad | Actor | Tipo | Módulo externo |
+|---|---|---|---|
+| 3 | Médico | Command | Farmacia |
+
+**Objetivo.** Indicar el tratamiento farmacológico y enviarlo a Farmacia.
+
+**Entradas.** Clave de la consulta y partidas. Cada partida lleva clave del medicamento, dosis, vía,
+frecuencia, duración en días y cantidad.
+
+**Flujo principal.**
+1. El médico arma la receta con medicamentos del cuadro básico.
+2. El sistema genera el folio de la receta.
+3. La envía a Farmacia con el folio, el paciente, la cédula profesional del médico y las partidas.
+4. Farmacia responde el estado de la receta.
+5. El sistema guarda la receta y sus partidas en una sola transacción.
+
+**Criterios de aceptación.**
+- [ ] 201 con el folio de la receta y el estado que regresó Farmacia.
+- [ ] 400 si no hay partidas, si una cantidad o duración no es válida, o si Farmacia rechaza la
+  receta (se muestra su motivo).
+- [ ] 404 si la consulta no existe.
+- [ ] 409 si la consulta ya tiene receta.
+- [ ] 503 si Farmacia no responde.
+- [ ] Si falla a mitad, hay rollback y no queda ni la receta ni sus partidas.
+
+### CU-18 · Referir paciente a otro servicio
+
+| Actividad | Actor | Tipo | Módulos externos |
+|---|---|---|---|
+| 6 | Médico | Command | Quirófano, Piso Hospitalario, Urgencias, Trabajo Social |
+
+**Objetivo.** Canalizar al paciente cuando requiere cirugía, hospitalización, atención urgente o
+apoyo social.
+
+**Entradas.** Clave de la consulta, servicio destino (Quirófano, Piso Hospitalario, Urgencias o
+Trabajo Social), motivo, diagnóstico que la justifica, prioridad.
+
+**Flujo principal.**
+1. El médico elige el servicio destino y captura el motivo.
+2. El sistema envía la referencia al módulo destino con la clave de la referencia.
+3. Guarda la referencia con el folio que regresa el módulo destino.
+
+**Criterios de aceptación.**
+- [ ] 201 con la clave de la referencia y el folio del servicio destino.
+- [ ] 400 si la consulta está cerrada, si falta el motivo o si el diagnóstico no pertenece a la
+  consulta.
+- [ ] 404 si la consulta no existe.
+- [ ] 503 si el módulo destino no responde. Se prueba con cada destino.
+
+### CU-19 · Cerrar consulta y enviarla al expediente
+
+| Actividad | Actor | Tipo | Módulo externo |
+|---|---|---|---|
+| 3, 7 | Médico | Command | Expediente Clínico |
+
+**Objetivo.** Terminar la atención con el plan de manejo e integrar la consulta al expediente
+clínico.
+
+**Entradas.** Clave de la consulta, plan de manejo (indicaciones y recomendaciones no
+farmacológicas), fecha sugerida para la cita de seguimiento (opcional).
+
+**Flujo principal.**
+1. El médico captura el plan de manejo.
+2. El sistema arma la nota de la consulta: valoración, diagnósticos, nota de evolución, acciones
+   preventivas, receta, estudios, referencias y plan.
+3. La envía a Expediente Clínico con la clave de la consulta, para que un reintento no la
+   duplique. Primero se envía y después se guarda: si Expediente falla, no se guarda nada.
+4. Pasa la consulta a `Cerrada` y la cita a `Atendida`, en una sola transacción.
+
+**Criterios de aceptación.**
+- [ ] 200 con la consulta cerrada y el folio que regresó Expediente Clínico.
+- [ ] 400 si la consulta ya está cerrada, si no tiene diagnóstico principal o si falta el plan de
+  manejo.
+- [ ] 404 si la consulta no existe.
+- [ ] 503 si Expediente Clínico no responde, y la consulta sigue `Abierta`.
+- [ ] Si falla a mitad del guardado, hay rollback.
+
+### CU-20 · Consultar hoja de indicaciones
+
+| Actividad | Actor | Tipo | Módulo externo |
+|---|---|---|---|
+| 9 | Médico | Query | — |
+
+**Objetivo.** Entregar al paciente y su familia la información para continuar su atención.
+
+**Entradas.** Clave de la consulta.
+
+**Criterios de aceptación.**
+- [ ] 200 con los diagnósticos, el plan de manejo, la receta (folio y estado en Farmacia), los
+  estudios solicitados, las referencias y la fecha sugerida de seguimiento.
+- [ ] 400 si la consulta todavía está abierta.
+- [ ] 404 si la consulta no existe.
+- [ ] La página permite imprimirla.
+
+### CU-21 · Consultar indicadores de oportunidad
+
+| Actividad | Actor | Tipo | Módulo externo |
+|---|---|---|---|
+| 10 | Jefe de servicio | Query | — |
+
+**Objetivo.** Vigilar que la atención sea oportuna.
+
+**Entradas.** Rango de fechas (obligatorio, máximo 31 días); especialidad (opcional).
+
+**Criterios de aceptación.**
+- [ ] 200 con, por especialidad:
+  - Tiempo promedio de espera, de la llegada al inicio de la consulta.
+  - Días promedio entre que se agenda la cita y la fecha de la cita.
+  - Número de citas atendidas y canceladas.
+- [ ] 400 si falta el rango, si el inicio es posterior al fin o si el rango pasa de 31 días.
+
+---
+
+## 8. Peticiones que se derivan
+
+Se registran en `peticiones-modulos-enviadas.md` con su contrato propuesto.
+
+| Módulo destino | Qué necesitamos | CU |
+|---|---|---|
+| Trabajo Social | Buscar un paciente por CURP, con su vigencia de derechos | 03, 04 |
+| Trabajo Social | Recibir una canalización | 18 |
+| Expediente Clínico | Recibir la nota de la consulta | 19 |
+| Farmacia | Buscar medicamentos del cuadro básico | 16 |
+| Farmacia | Recibir una receta por HTTP. Su CDU-04 la espera "por evento", y la comunicación entre módulos es solo por API | 17 |
+| Imagenología | Recibir una solicitud de estudio | 14 |
+| Imagenología | Consultar el estado y el resultado de un estudio | 15 |
+| Quirófano | Recibir una referencia quirúrgica | 18 |
+| Piso Hospitalario | Recibir una solicitud de hospitalización | 18 |
+| Urgencias | Recibir una referencia a urgencias | 18 |
+
+## 9. Decisiones
+
+**Tomadas por el equipo (2026-12-09):**
+- Trabajo Social es la fuente de los datos de las personas (pacientes y personal), y Expediente
+  Clínico guarda el expediente del paciente.
+- El módulo define sus propios catálogos; lo que haga falta de otro módulo se pide con una
+  petición.
+- El socket se implementa donde sea posible y útil (sección 5).
+- Banco de Sangre no tiene caso de uso.
+- Las referencias son un solo caso de uso (CU-18) con servicio destino.
+- La actividad 10 se cubre con el CU-07, el CU-21 y los controles transversales.
+- Los médicos son un catálogo propio: son los usuarios que inician sesión en el módulo.
+- Al agendar (CU-04) se guarda el nombre del paciente que regresa Trabajo Social, para mostrar la
+  agenda (CU-08) sin consultarlo por cada cita.
+- El historial (CU-13) se pagina por número de página.
+- Al cerrar la consulta (CU-19) primero se envía al Expediente y después se guarda.
