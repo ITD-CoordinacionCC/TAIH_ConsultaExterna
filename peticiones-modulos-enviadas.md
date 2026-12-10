@@ -1,0 +1,485 @@
+# Peticiones enviadas a otros módulos
+
+Lo que **este módulo necesita** de otros módulos: endpoints de su API externa, notificaciones de
+su socket o cuentas de servicio para consumirlos.
+
+## Reglas
+
+- Una sección por petición, con ID consecutivo: `ENV-001`, `ENV-002`, …
+- Las credenciales de cuentas de servicio nunca se escriben aquí: se intercambian en privado y
+  se guardan en `.env` y GitHub Secrets.
+- El código que depende de una petición avanza con el contrato propuesto y un simulador
+  (ver `CLAUDE.md`, sección 15); cuando la petición pasa a `Aceptada`, se ajusta al contrato
+  acordado.
+
+### Estados
+
+| Estado | Significado |
+|---|---|
+| `Borrador` | Redactada, aún no enviada al otro equipo |
+| `Enviada` | El otro equipo ya la recibió |
+| `Aceptada` | El otro equipo aceptó; el contrato acordado está escrito abajo |
+| `Rechazada` | El otro equipo no la hará; se anota el motivo |
+| `Disponible` | El otro módulo ya la implementó y se puede consumir |
+
+## Formato
+
+Copiar esta plantilla para cada petición nueva:
+
+```markdown
+## ENV-000 · <título corto>
+
+- **Módulo destino:**
+- **Contacto del otro equipo:**
+- **Issue que la origina:** #
+- **Tipo:** Endpoint de API externa | Notificación del socket | Cuenta de servicio
+- **Qué necesitamos y para qué:**
+- **Contrato propuesto:**
+  - Endpoint: método, ruta, request, response y códigos de error
+  - Socket: nombre del mensaje y payload
+- **Estado:** Borrador
+- **Fecha de envío:**
+- **Respuesta del otro equipo:**
+- **Contrato acordado:**
+```
+
+---
+
+<!-- Las peticiones van debajo de esta línea. -->
+
+## Convenciones de los contratos que proponemos
+
+Aplican a todas las peticiones de abajo, salvo que el otro equipo acuerde algo distinto:
+
+- **Rutas:** bajo `/api/externa/v1/` del módulo destino.
+- **Autenticación:** JWT Bearer de una cuenta de servicio que el módulo destino emite a Consulta
+  Externa en su `POST api/auth/token`. Las credenciales se intercambian en privado.
+- **Respuesta de éxito:** `{ "data": { "type", "attributes" } }`. Las listas van como arreglo en
+  `data`.
+- **Errores:** `{ "errors": [ "..." ] }`, con 400 (datos inválidos o regla de negocio), 401 (sin
+  token o token inválido), 404 (no existe) y 409 (duplicado).
+- **Identificadores:** claves UUID y folios; nunca IDs de base de datos.
+- **Fechas:** ISO 8601 en UTC con `Z` (por ejemplo, `2026-12-10T17:40:00Z`); las fechas sin hora,
+  como `2026-12-10`.
+- **Valores de catálogo** (estados, tipos, prioridades): en mayúsculas con guion bajo, como
+  `SOLICITADA`.
+- **Reintentos:** cada `POST` lleva la `clave` (UUID) que genera Consulta Externa. Si llega dos
+  veces la misma clave, el módulo destino responde 200 con el recurso que ya existe, sin
+  duplicarlo.
+
+## ENV-001 · Consultar un paciente y su vigencia de derechos
+
+- **Módulo destino:** Trabajo Social
+- **Contacto del otro equipo:**
+- **Issue que la origina:** #6 (CU-03), #7 (CU-04)
+- **Tipo:** Endpoint de API externa y cuenta de servicio para Consulta Externa
+- **Qué necesitamos y para qué:** Trabajo Social guarda los datos de las personas. Recepción
+  identifica al paciente por su CURP antes de agendar (CU-03), y al agendar se confirma que su
+  vigencia de derechos sigue activa (CU-04).
+- **Contrato propuesto:**
+  - `GET /api/externa/v1/pacientes?curp={curp}`: lista con cero o un paciente.
+  - `GET /api/externa/v1/pacientes/{clavePaciente}`: un paciente. 404 si no existe.
+  - Respuesta de cada paciente:
+    ```json
+    {
+      "data": {
+        "type": "paciente",
+        "attributes": {
+          "clave": "019b0a3c-5d2e-7f10-8a4b-3c2d1e0f9a87",
+          "curp": "PEGJ800101HDGRRN09",
+          "nombre": "Juan",
+          "primerApellido": "Pérez",
+          "segundoApellido": "García",
+          "fechaNacimiento": "1980-01-01",
+          "sexo": "HOMBRE",
+          "vigenciaDerechos": { "vigente": true, "vigenteHasta": "2027-06-30" }
+        }
+      }
+    }
+    ```
+  - Errores: 400 si la CURP no tiene 18 caracteres válidos; 404 si la clave no existe.
+- **Estado:** Borrador
+- **Fecha de envío:**
+- **Respuesta del otro equipo:**
+- **Contrato acordado:**
+
+## ENV-002 · Recibir la canalización de un paciente
+
+- **Módulo destino:** Trabajo Social
+- **Contacto del otro equipo:**
+- **Issue que la origina:** #21 (CU-18)
+- **Tipo:** Endpoint de API externa
+- **Qué necesitamos y para qué:** el médico canaliza a Trabajo Social a un paciente que requiere
+  orientación o apoyo social.
+- **Contrato propuesto:**
+  - `POST /api/externa/v1/canalizaciones`
+  - Request:
+    ```json
+    {
+      "clave": "019b0a40-1a2b-7c3d-9e4f-5a6b7c8d9e0f",
+      "clavePaciente": "019b0a3c-5d2e-7f10-8a4b-3c2d1e0f9a87",
+      "servicioOrigen": "CONSULTA_EXTERNA",
+      "motivo": "Paciente sin red de apoyo para continuar su tratamiento",
+      "diagnostico": { "codigoCie10": "E11.9", "descripcion": "Diabetes mellitus tipo 2" },
+      "prioridad": "ORDINARIA",
+      "medico": { "nombre": "Ana López Ruiz", "cedulaProfesional": "12345678" },
+      "fechaReferencia": "2026-12-10T17:40:00Z"
+    }
+    ```
+    `prioridad`: `ORDINARIA`, `PREFERENTE` o `URGENTE`.
+  - Respuesta 201:
+    ```json
+    {
+      "data": {
+        "type": "canalizacion",
+        "attributes": {
+          "folioSolicitud": "TS-CAN-2026-000012",
+          "estado": "SOLICITADA",
+          "fechaSolicitud": "2026-12-10T17:40:02Z"
+        }
+      }
+    }
+    ```
+  - Errores: 400 si faltan datos; 404 si el paciente no existe.
+- **Estado:** Borrador
+- **Fecha de envío:**
+- **Respuesta del otro equipo:**
+- **Contrato acordado:**
+
+## ENV-003 · Recibir la nota de una consulta externa
+
+- **Módulo destino:** Expediente Clínico
+- **Contacto del otro equipo:**
+- **Issue que la origina:** #22 (CU-19)
+- **Tipo:** Endpoint de API externa y cuenta de servicio para Consulta Externa
+- **Qué necesitamos y para qué:** al cerrar cada consulta, integrar al expediente del paciente la
+  valoración, los diagnósticos, el tratamiento y la evolución (actividad 7 de nuestro
+  requerimiento).
+- **Contrato propuesto:**
+  - `POST /api/externa/v1/pacientes/{clavePaciente}/notas-consulta-externa`
+  - Request:
+    ```json
+    {
+      "clave": "019b0a41-2b3c-7d4e-8f50-6a7b8c9d0e1f",
+      "fechaInicio": "2026-12-10T17:00:00Z",
+      "fechaCierre": "2026-12-10T17:35:00Z",
+      "tipoConsulta": "SUBSECUENTE",
+      "especialidad": "Medicina General",
+      "medico": { "nombre": "Ana López Ruiz", "cedulaProfesional": "12345678" },
+      "motivoConsulta": "Control de glucosa",
+      "padecimientoActual": "Refiere sed y cansancio desde hace dos semanas",
+      "signosVitales": {
+        "tensionArterialSistolica": 130, "tensionArterialDiastolica": 85,
+        "frecuenciaCardiaca": 78, "frecuenciaRespiratoria": 16, "temperatura": 36.6,
+        "saturacionOxigeno": 97, "pesoKg": 82.5, "tallaCm": 170
+      },
+      "exploracionFisica": "Sin datos de alarma",
+      "diagnosticos": [
+        { "codigoCie10": "E11.9", "descripcion": "Diabetes mellitus tipo 2", "tipo": "PRINCIPAL", "certeza": "DEFINITIVO" }
+      ],
+      "notaEvolucion": {
+        "evolucion": "Glucosa en ayuno mayor a la meta",
+        "respuestaTratamiento": "SIN_CAMBIOS",
+        "ajusteTratamiento": "Se aumenta la dosis de metformina"
+      },
+      "accionesPreventivas": [
+        { "tipo": "ORIENTACION", "descripcion": "Plan de alimentación y actividad física", "resultado": null }
+      ],
+      "receta": {
+        "folio": "CE-REC-2026-000123",
+        "partidas": [
+          { "claveCuadroBasico": "010.000.5165.00", "dosis": "850 mg", "viaAdministracion": "ORAL", "frecuencia": "Cada 12 horas", "duracionDias": 30, "cantidad": 2 }
+        ]
+      },
+      "estudiosSolicitados": [],
+      "referencias": [],
+      "planManejo": "Dieta, ejercicio y control en 30 días"
+    }
+    ```
+    - `notaEvolucion` y `receta` pueden ser `null`.
+    - Valores de `tipo`: `PRINCIPAL` o `SECUNDARIO`.
+    - Valores de `certeza`: `PRESUNTIVO` o `DEFINITIVO`.
+    - Valores de `respuestaTratamiento`: `MEJORIA`, `SIN_CAMBIOS` o `EMPEORAMIENTO`.
+    - Valores del `tipo` de acción preventiva: `ORIENTACION`, `VACUNACION` o `DETECCION`.
+    - Cada estudio lleva `folioSolicitud`, `tipoEstudio` y `regionAnatomica`.
+    - Cada referencia lleva `servicioDestino`, `folioSolicitud` y `motivo`.
+  - Respuesta 201:
+    ```json
+    {
+      "data": {
+        "type": "notaConsultaExterna",
+        "attributes": { "folio": "EC-NOTA-2026-000301", "fechaRegistro": "2026-12-10T17:35:03Z" }
+      }
+    }
+    ```
+  - Errores: 400 si faltan datos; 404 si el paciente no tiene expediente.
+- **Estado:** Borrador
+- **Fecha de envío:**
+- **Respuesta del otro equipo:**
+- **Contrato acordado:**
+
+## ENV-004 · Buscar medicamentos del cuadro básico
+
+- **Módulo destino:** Farmacia
+- **Contacto del otro equipo:**
+- **Issue que la origina:** #19 (CU-16)
+- **Tipo:** Endpoint de API externa y cuenta de servicio para Consulta Externa
+- **Qué necesitamos y para qué:** que el médico encuentre la clave correcta del medicamento antes
+  de prescribirlo. Se relaciona con su catálogo y consulta de existencias.
+- **Contrato propuesto:**
+  - `GET /api/externa/v1/medicamentos?busqueda={texto}` (mínimo 3 caracteres, por nombre
+    genérico).
+  - Respuesta 200:
+    ```json
+    {
+      "data": [
+        {
+          "type": "medicamento",
+          "attributes": {
+            "claveCuadroBasico": "010.000.0104.00",
+            "nombreGenerico": "Paracetamol",
+            "presentacion": "Tabletas 500 mg, caja con 10",
+            "viaAdministracion": "ORAL",
+            "hayExistencia": true
+          }
+        }
+      ]
+    }
+    ```
+  - Errores: 400 si el texto tiene menos de 3 caracteres.
+- **Estado:** Borrador
+- **Fecha de envío:**
+- **Respuesta del otro equipo:**
+- **Contrato acordado:**
+
+## ENV-005 · Recibir una receta
+
+- **Módulo destino:** Farmacia
+- **Contacto del otro equipo:**
+- **Issue que la origina:** #20 (CU-17)
+- **Tipo:** Endpoint de API externa
+- **Qué necesitamos y para qué:** enviar a Farmacia cada receta emitida en la consulta para su
+  dispensación. Su CDU-04 espera la receta "por evento"; proponemos una llamada HTTP porque la
+  comunicación entre módulos es solo por API.
+- **Contrato propuesto:**
+  - `POST /api/externa/v1/recetas`
+  - Request:
+    ```json
+    {
+      "clave": "019b0a42-3c4d-7e5f-9061-7b8c9d0e1f2a",
+      "folio": "CE-REC-2026-000123",
+      "clavePaciente": "019b0a3c-5d2e-7f10-8a4b-3c2d1e0f9a87",
+      "fechaPrescripcion": "2026-12-10T17:30:00Z",
+      "medico": { "nombre": "Ana López Ruiz", "cedulaProfesional": "12345678" },
+      "partidas": [
+        { "claveCuadroBasico": "010.000.5165.00", "dosis": "850 mg", "viaAdministracion": "ORAL", "frecuencia": "Cada 12 horas", "duracionDias": 30, "cantidad": 2 }
+      ]
+    }
+    ```
+  - Respuesta 201:
+    ```json
+    {
+      "data": {
+        "type": "receta",
+        "attributes": {
+          "folio": "CE-REC-2026-000123",
+          "estado": "LISTA_PARA_RECOGER",
+          "folioVale": null
+        }
+      }
+    }
+    ```
+    `estado`: `LISTA_PARA_RECOGER` o `PARCIAL_CON_VALE`; en el segundo caso, `folioVale` trae el
+    folio del vale.
+  - Errores: 400 con el motivo si la receta se rechaza (folio duplicado, cédula inválida, dosis
+    fuera de rango o clave inexistente).
+- **Estado:** Borrador
+- **Fecha de envío:**
+- **Respuesta del otro equipo:**
+- **Contrato acordado:**
+
+## ENV-006 · Recibir una solicitud de estudio de imagen
+
+- **Módulo destino:** Imagenología
+- **Contacto del otro equipo:**
+- **Issue que la origina:** #17 (CU-14)
+- **Tipo:** Endpoint de API externa y cuenta de servicio para Consulta Externa
+- **Qué necesitamos y para qué:** solicitar estudios complementarios para apoyar el diagnóstico.
+- **Contrato propuesto:**
+  - `POST /api/externa/v1/solicitudes-estudio`
+  - Request:
+    ```json
+    {
+      "clave": "019b0a43-4d5e-7f60-8172-8c9d0e1f2a3b",
+      "clavePaciente": "019b0a3c-5d2e-7f10-8a4b-3c2d1e0f9a87",
+      "servicioOrigen": "CONSULTA_EXTERNA",
+      "tipoEstudio": "RADIOGRAFIA",
+      "regionAnatomica": "Tórax",
+      "justificacionClinica": "Tos persistente de tres semanas",
+      "prioridad": "ORDINARIA",
+      "medico": { "nombre": "Ana López Ruiz", "cedulaProfesional": "12345678" },
+      "fechaSolicitud": "2026-12-10T17:20:00Z"
+    }
+    ```
+    - Valores de `tipoEstudio`: `RADIOGRAFIA`, `ULTRASONIDO`, `TOMOGRAFIA` o `RESONANCIA`.
+    - Valores de `prioridad`: `ORDINARIA` o `PREFERENTE`.
+  - Respuesta 201:
+    ```json
+    {
+      "data": {
+        "type": "solicitudEstudio",
+        "attributes": {
+          "folioSolicitud": "IMG-SOL-2026-000078",
+          "estado": "SOLICITADA",
+          "fechaSolicitud": "2026-12-10T17:20:01Z"
+        }
+      }
+    }
+    ```
+  - Errores: 400 si faltan datos o el tipo de estudio no existe.
+- **Estado:** Borrador
+- **Fecha de envío:**
+- **Respuesta del otro equipo:**
+- **Contrato acordado:**
+
+## ENV-007 · Consultar el estado y el resultado de un estudio
+
+- **Módulo destino:** Imagenología
+- **Contacto del otro equipo:**
+- **Issue que la origina:** #18 (CU-15)
+- **Tipo:** Endpoint de API externa
+- **Qué necesitamos y para qué:** que el médico revise el resultado del estudio para evaluar la
+  evolución y ajustar el tratamiento.
+- **Contrato propuesto:**
+  - `GET /api/externa/v1/solicitudes-estudio/{folioSolicitud}`
+  - Respuesta 200:
+    ```json
+    {
+      "data": {
+        "type": "solicitudEstudio",
+        "attributes": {
+          "folioSolicitud": "IMG-SOL-2026-000078",
+          "estado": "INTERPRETADA",
+          "fechaProgramada": "2026-12-12T15:00:00Z",
+          "fechaRealizacion": "2026-12-12T15:20:00Z",
+          "informe": {
+            "hallazgos": "Sin consolidaciones ni derrame pleural",
+            "conclusion": "Radiografía de tórax normal",
+            "radiologo": { "nombre": "Luis Herrera Soto", "cedulaProfesional": "87654321" },
+            "fechaInterpretacion": "2026-12-12T18:00:00Z"
+          }
+        }
+      }
+    }
+    ```
+    - Valores de `estado`: `SOLICITADA`, `PROGRAMADA`, `REALIZADA`, `INTERPRETADA` o `CANCELADA`.
+    - Mientras no esté interpretado, `informe` es `null`.
+  - Errores: 404 si el folio no existe.
+- **Estado:** Borrador
+- **Fecha de envío:**
+- **Respuesta del otro equipo:**
+- **Contrato acordado:**
+
+## ENV-008 · Recibir una solicitud de cirugía
+
+- **Módulo destino:** Quirófano
+- **Contacto del otro equipo:**
+- **Issue que la origina:** #21 (CU-18)
+- **Tipo:** Endpoint de API externa y cuenta de servicio para Consulta Externa
+- **Qué necesitamos y para qué:** referir a Quirófano a un paciente que requiere un procedimiento
+  quirúrgico.
+- **Contrato propuesto:**
+  - `POST /api/externa/v1/solicitudes-cirugia`
+  - Request:
+    ```json
+    {
+      "clave": "019b0a44-5e6f-7071-8283-9d0e1f2a3b4c",
+      "clavePaciente": "019b0a3c-5d2e-7f10-8a4b-3c2d1e0f9a87",
+      "servicioOrigen": "CONSULTA_EXTERNA",
+      "motivo": "Colecistitis crónica litiásica, candidato a colecistectomía",
+      "diagnostico": { "codigoCie10": "K80.1", "descripcion": "Cálculo de la vesícula biliar con colecistitis" },
+      "prioridad": "PREFERENTE",
+      "medico": { "nombre": "Ana López Ruiz", "cedulaProfesional": "12345678" },
+      "fechaReferencia": "2026-12-10T17:40:00Z"
+    }
+    ```
+  - Respuesta 201 (con el formato del ejemplo que compartió el equipo):
+    ```json
+    {
+      "data": {
+        "type": "solicitudCirugia",
+        "attributes": {
+          "folioSolicitud": "QX-SOL-2026-000045",
+          "estado": "SOLICITADA",
+          "fechaSolicitud": "2026-12-10T17:40:00Z"
+        }
+      }
+    }
+    ```
+  - Errores: 400 si faltan datos.
+- **Estado:** Borrador
+- **Fecha de envío:**
+- **Respuesta del otro equipo:**
+- **Contrato acordado:**
+
+## ENV-009 · Recibir una solicitud de hospitalización
+
+- **Módulo destino:** Piso Hospitalario
+- **Contacto del otro equipo:**
+- **Issue que la origina:** #21 (CU-18)
+- **Tipo:** Endpoint de API externa y cuenta de servicio para Consulta Externa
+- **Qué necesitamos y para qué:** referir a hospitalización a un paciente que requiere quedarse
+  internado.
+- **Contrato propuesto:**
+  - `POST /api/externa/v1/solicitudes-hospitalizacion`
+  - Request: el mismo cuerpo de ENV-008 (`clave`, `clavePaciente`, `servicioOrigen`, `motivo`,
+    `diagnostico`, `prioridad`, `medico`, `fechaReferencia`).
+  - Respuesta 201:
+    ```json
+    {
+      "data": {
+        "type": "solicitudHospitalizacion",
+        "attributes": {
+          "folioSolicitud": "PH-SOL-2026-000031",
+          "estado": "SOLICITADA",
+          "fechaSolicitud": "2026-12-10T17:40:02Z"
+        }
+      }
+    }
+    ```
+  - Errores: 400 si faltan datos.
+- **Estado:** Borrador
+- **Fecha de envío:**
+- **Respuesta del otro equipo:**
+- **Contrato acordado:**
+
+## ENV-010 · Recibir la referencia de un paciente
+
+- **Módulo destino:** Urgencias
+- **Contacto del otro equipo:**
+- **Issue que la origina:** #21 (CU-18)
+- **Tipo:** Endpoint de API externa y cuenta de servicio para Consulta Externa
+- **Qué necesitamos y para qué:** enviar a Urgencias a un paciente que durante la consulta
+  presenta una condición que requiere atención inmediata.
+- **Contrato propuesto:**
+  - `POST /api/externa/v1/referencias`
+  - Request: el mismo cuerpo de ENV-008 (`clave`, `clavePaciente`, `servicioOrigen`, `motivo`,
+    `diagnostico`, `prioridad`, `medico`, `fechaReferencia`).
+  - Respuesta 201:
+    ```json
+    {
+      "data": {
+        "type": "referencia",
+        "attributes": {
+          "folioSolicitud": "URG-REF-2026-000207",
+          "estado": "SOLICITADA",
+          "fechaSolicitud": "2026-12-10T17:40:02Z"
+        }
+      }
+    }
+    ```
+  - Errores: 400 si faltan datos.
+- **Estado:** Borrador
+- **Fecha de envío:**
+- **Respuesta del otro equipo:**
+- **Contrato acordado:**
