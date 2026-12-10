@@ -21,8 +21,7 @@
     <div class="row g-3">
         <div class="col-md-4">
             <label asp-for="Entrada.TipoConsulta" class="form-label"></label>
-            <select asp-for="Entrada.TipoConsulta" class="form-select"
-                    asp-items="@(new SelectList(EntradaConsulta.Tipos, "Key", "Value"))">
+            <select asp-for="Entrada.TipoConsulta" asp-items="Model.Tipos" class="form-select">
                 <option value="">Elige…</option>
             </select>
             <span asp-validation-for="Entrada.TipoConsulta" class="text-danger small"></span>
