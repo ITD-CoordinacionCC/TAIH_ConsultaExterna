@@ -36,6 +36,8 @@ public static class UsuariosPrueba
     public const string RecepcionRollbackReprogramar = "recepcion.rollback.reprogramar";
     public const string RecepcionSocketReprogramar = "recepcion.socket.reprogramar";
     public const string RecepcionLlegada = "recepcion.llegada";
+    public const string MedicoAgendaDia = "medico.agenda.dia";
+    public const string RecepcionAgenda = "recepcion.agenda";
 
     public const string RecepcionWeb = "recepcion.web";
     public const string MedicoWebIncorrecta = "medico.web.incorrecta";
@@ -54,6 +56,7 @@ public static class UsuariosPrueba
     public const string JefeWebReprogramar = "jefe.web.reprogramar";
     public const string RecepcionWebLlegada = "recepcion.web.llegada";
     public const string JefeWebLlegada = "jefe.web.llegada";
+    public const string RecepcionWebAgenda = "recepcion.web.agenda";
 
     public const string NombreMedicoToken = "Laura Méndez Ruiz";
     public const string NombreServicioToken = "Farmacia";
@@ -72,6 +75,7 @@ public static class UsuariosPrueba
     public const string MedicoCitas = "Diego Salas Rey";
     public const string MedicoReprogramacion = "Elena Vargas Ruiz";
     public const string MedicoLlegada = "Ramiro Lugo Paz";
+    public const string MedicaAgendaDia = "Sara Núñez Ortiz";
 
     private static readonly List<(string Usuario, string Rol, string Nombre)> Usuarios =
     [
@@ -128,6 +132,9 @@ public static class UsuariosPrueba
         (RecepcionLlegada, Roles.Recepcion, "Alma Rosas Vidal"),
         (RecepcionWebLlegada, Roles.Recepcion, "Berta Lozano Gil"),
         (JefeWebLlegada, Roles.JefeServicio, "Ciro Méndez Paz"),
+        (MedicoAgendaDia, Roles.Medico, MedicaAgendaDia),
+        (RecepcionAgenda, Roles.Recepcion, "Delia Ortega Luna"),
+        (RecepcionWebAgenda, Roles.Recepcion, "Emma Salinas Rey"),
     ];
 
     private static readonly List<(string Usuario, string Cedula, string Especialidad)> Medicos =
@@ -144,6 +151,7 @@ public static class UsuariosPrueba
         ("medico.agenda.citas", "1000010", "Medicina Interna"),
         ("medico.agenda.reprogramar", "1000011", "Medicina Interna"),
         ("medico.agenda.llegada", "1000012", "Medicina General"),
+        (MedicoAgendaDia, "1000013", "Medicina General"),
     ];
 
     public static async Task InsertarAsync(NpgsqlConnection conexion)

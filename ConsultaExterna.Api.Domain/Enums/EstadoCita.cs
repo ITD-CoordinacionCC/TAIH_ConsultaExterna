@@ -4,5 +4,8 @@ namespace ConsultaExterna.Api.Domain.Enums;
 public enum EstadoCita
 {
     Agendada,
-    EnEspera
+    EnEspera,
+    EnConsulta,
+    Atendida,
+    Cancelada
 }

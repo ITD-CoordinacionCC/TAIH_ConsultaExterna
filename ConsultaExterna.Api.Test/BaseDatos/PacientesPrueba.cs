@@ -28,6 +28,9 @@ public static class PacientesPrueba
     /// <summary>Paciente con citas sembradas que Trabajo Social no necesita conocer: solo se listan.</summary>
     public const string ClaveListado = "019b0a3c-ae55-7066-9f7b-8293a4b5c6d7";
 
+    /// <summary>Pacientes de la agenda del médico (CU-08): sus citas solo se leen.</summary>
+    public const string ClaveAgenda = "019b0a3c-c188-7399-8cae-b5c6d7e8f9a0";
+
     /// <summary>Paciente con una cita agendada hoy y otra otro día, que solo se listan.</summary>
     public const string ClaveListadoHoy = "019b0a3c-c077-7288-9b9d-a4b5c6d7e8f9";
 

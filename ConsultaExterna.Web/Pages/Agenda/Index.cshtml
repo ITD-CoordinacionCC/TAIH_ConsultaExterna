@@ -1,0 +1,51 @@
+@page
+@model ConsultaExterna.Web.Pages.Agenda.AgendaModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "Mi agenda";
+}
+
+<h1 class="h3 mb-4">Mi agenda</h1>
+<form method="get" class="mb-4">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    <div class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label asp-for="Fecha" class="form-label"></label>
+            <input asp-for="Fecha" type="date" class="form-control" />
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">Ver agenda</button>
+        </div>
+    </div>
+</form>
+
+@if (Model.Citas.Count == 0)
+{
+    <p class="alert alert-info" role="status">@AgendaModel.SinCitas</p>
+}
+else
+{
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th scope="col">Hora</th>
+                <th scope="col">Paciente</th>
+                <th scope="col">Consultorio</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Llegada</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var cita in Model.Citas)
+            {
+                <tr>
+                    <td>@cita.HoraInicio.ToString("HH:mm", CultureInfo.InvariantCulture) a @cita.HoraFin.ToString("HH:mm", CultureInfo.InvariantCulture)</td>
+                    <td>@cita.NombrePaciente</td>
+                    <td>@cita.Consultorio.Nombre</td>
+                    <td>@AgendaModel.Estado(cita)</td>
+                    <td>@Model.Llegada(cita)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
