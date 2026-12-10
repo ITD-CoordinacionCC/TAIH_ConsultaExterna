@@ -15,15 +15,16 @@ public sealed class ConsultarAgendaTests(FabricaWeb fabrica) : IClassFixture<Fab
     /// CU-08 desde la página. Hoy es 2026-12-10 a las 09:00 en Durango (15:00 UTC). La médica de la
     /// agenda tiene hoy una cita atendida, una en consulta, una en espera, una agendada y una
     /// cancelada, y otra agendada el 2026-12-18. Sin fecha la página abre con la de hoy; las llegadas
-    /// se muestran en hora local y las canceladas no aparecen. Es una consulta: nunca guarda.
+    /// se muestran en hora local y las canceladas no aparecen. Solo la cita en espera ofrece iniciar su
+    /// consulta (CU-09). Es una consulta: nunca guarda.
     /// </summary>
     [Theory]
     [InlineData(Sara, null,
-        "08:00 a 08:30 · Ana Ruiz Soto · Consultorio 4 · Atendida · 07:55; " +
-        "08:30 a 09:00 · Beto Lara Gil · Consultorio 4 · En consulta · 08:25; " +
-        "09:00 a 09:30 · Carla Mena Paz · Consultorio 4 · En espera · 08:50; " +
-        "09:30 a 10:00 · Darío Vega Ruiz · Consultorio 4 · Agendada · " + AgendaModel.SinLlegada, "")]
-    [InlineData(Sara, "2026-12-18", "08:00 a 08:30 · Fabio Cruz Leal · Consultorio 4 · Agendada · " + AgendaModel.SinLlegada, "")]
+        "08:00 a 08:30 · Ana Ruiz Soto · Consultorio 4 · Atendida · 07:55 · ; " +
+        "08:30 a 09:00 · Beto Lara Gil · Consultorio 4 · En consulta · 08:25 · ; " +
+        "09:00 a 09:30 · Carla Mena Paz · Consultorio 4 · En espera · 08:50 · Iniciar consulta; " +
+        "09:30 a 10:00 · Darío Vega Ruiz · Consultorio 4 · Agendada · " + AgendaModel.SinLlegada + " · ", "")]
+    [InlineData(Sara, "2026-12-18", "08:00 a 08:30 · Fabio Cruz Leal · Consultorio 4 · Agendada · " + AgendaModel.SinLlegada + " · ", "")]
     [InlineData(Sara, "2026-12-11", "", AgendaModel.SinCitas)]
     public async Task ConsultarAgenda(string usuario, string? fecha, string filas, string mensajes)
     {

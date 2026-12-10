@@ -1,0 +1,98 @@
+@page
+@model ConsultaExterna.Web.Pages.Consultas.IniciarModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "Iniciar consulta";
+}
+
+<h1 class="h3 mb-4">Iniciar consulta</h1>
+@if (Model.Cita is { } cita)
+{
+    <dl class="row">
+        <dt class="col-sm-3">Paciente</dt>
+        <dd class="col-sm-9">@cita.NombrePaciente</dd>
+        <dt class="col-sm-3">Cita</dt>
+        <dd class="col-sm-9">@cita.HoraInicio.ToString("HH:mm", CultureInfo.InvariantCulture) a @cita.HoraFin.ToString("HH:mm", CultureInfo.InvariantCulture) · @cita.Consultorio.Nombre</dd>
+    </dl>
+}
+<form method="post">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="ClaveCita" />
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label asp-for="Entrada.TipoConsulta" class="form-label"></label>
+            <select asp-for="Entrada.TipoConsulta" class="form-select"
+                    asp-items="@(new SelectList(EntradaConsulta.Tipos, "Key", "Value"))">
+                <option value="">Elige…</option>
+            </select>
+            <span asp-validation-for="Entrada.TipoConsulta" class="text-danger small"></span>
+        </div>
+        <div class="col-md-8">
+            <label asp-for="Entrada.MotivoConsulta" class="form-label"></label>
+            <input asp-for="Entrada.MotivoConsulta" class="form-control" maxlength="500" autocomplete="off" />
+            <span asp-validation-for="Entrada.MotivoConsulta" class="text-danger small"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Entrada.PadecimientoActual" class="form-label"></label>
+            <textarea asp-for="Entrada.PadecimientoActual" class="form-control" rows="3" maxlength="2000"></textarea>
+            <span asp-validation-for="Entrada.PadecimientoActual" class="text-danger small"></span>
+        </div>
+    </div>
+
+    <fieldset class="mt-4">
+        <legend class="fs-5">Signos vitales</legend>
+        <div class="row g-3">
+            <div class="col-md-3">
+                <label asp-for="Entrada.TensionArterialSistolica" class="form-label"></label>
+                <input asp-for="Entrada.TensionArterialSistolica" class="form-control" />
+                <span asp-validation-for="Entrada.TensionArterialSistolica" class="text-danger small"></span>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="Entrada.TensionArterialDiastolica" class="form-label"></label>
+                <input asp-for="Entrada.TensionArterialDiastolica" class="form-control" />
+                <span asp-validation-for="Entrada.TensionArterialDiastolica" class="text-danger small"></span>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="Entrada.FrecuenciaCardiaca" class="form-label"></label>
+                <input asp-for="Entrada.FrecuenciaCardiaca" class="form-control" />
+                <span asp-validation-for="Entrada.FrecuenciaCardiaca" class="text-danger small"></span>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="Entrada.FrecuenciaRespiratoria" class="form-label"></label>
+                <input asp-for="Entrada.FrecuenciaRespiratoria" class="form-control" />
+                <span asp-validation-for="Entrada.FrecuenciaRespiratoria" class="text-danger small"></span>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="Entrada.Temperatura" class="form-label"></label>
+                <input asp-for="Entrada.Temperatura" class="form-control" step="0.1" />
+                <span asp-validation-for="Entrada.Temperatura" class="text-danger small"></span>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="Entrada.SaturacionOxigeno" class="form-label"></label>
+                <input asp-for="Entrada.SaturacionOxigeno" class="form-control" />
+                <span asp-validation-for="Entrada.SaturacionOxigeno" class="text-danger small"></span>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="Entrada.PesoKg" class="form-label"></label>
+                <input asp-for="Entrada.PesoKg" class="form-control" step="0.01" />
+                <span asp-validation-for="Entrada.PesoKg" class="text-danger small"></span>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="Entrada.TallaCm" class="form-label"></label>
+                <input asp-for="Entrada.TallaCm" class="form-control" />
+                <span asp-validation-for="Entrada.TallaCm" class="text-danger small"></span>
+            </div>
+        </div>
+    </fieldset>
+
+    <div class="mt-4">
+        <label asp-for="Entrada.ExploracionFisica" class="form-label"></label>
+        <textarea asp-for="Entrada.ExploracionFisica" class="form-control" rows="4" maxlength="2000"></textarea>
+        <span asp-validation-for="Entrada.ExploracionFisica" class="text-danger small"></span>
+    </div>
+
+    <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Iniciar consulta</button>
+        <a class="btn btn-outline-secondary" asp-page="/Agenda/Index">Volver a mi agenda</a>
+    </div>
+</form>

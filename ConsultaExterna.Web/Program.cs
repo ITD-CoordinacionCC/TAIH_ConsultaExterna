@@ -1,6 +1,7 @@
 using ConsultaExterna.Web.Pages;
 using ConsultaExterna.Web.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 
@@ -16,6 +17,7 @@ builder.Services.AddRazorPages(opciones =>
     opciones.Conventions.AuthorizeFolder(Paginas.CarpetaCitas, PoliticasWeb.Recepcion);
     opciones.Conventions.AuthorizeFolder(Paginas.CarpetaAgenda, PoliticasWeb.Medico);
     opciones.Conventions.AuthorizeFolder(Paginas.CarpetaMedicamentos, PoliticasWeb.Medico);
+    opciones.Conventions.AuthorizeFolder(Paginas.CarpetaConsultas, PoliticasWeb.Medico);
     opciones.Conventions.AllowAnonymousToPage(Paginas.IniciarSesion);
     opciones.Conventions.AllowAnonymousToPage(Paginas.Error);
 });
@@ -44,6 +46,13 @@ builder.Services.AddOptions<CookieAuthenticationOptions>(CookieAuthenticationDef
             return Task.CompletedTask;
         };
     });
+// El mensaje que una página deja a la siguiente (TempData) viaja en una cookie con las mismas reglas
+// que la del antifalsificación.
+builder.Services.Configure<CookieTempDataProviderOptions>(opciones =>
+{
+    opciones.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+    opciones.Cookie.SameSite = SameSiteMode.Strict;
+});
 // Secure cuando la petición llega por HTTPS; con Always, el antifalsificación falla en HTTP.
 builder.Services.AddAntiforgery(opciones =>
 {
@@ -75,6 +84,7 @@ builder.Services.AddHttpClient<ICitasService, CitasService>(ConfigurarClienteApi
 builder.Services.AddHttpClient<IAgendaService, AgendaService>(ConfigurarClienteApi).AddHttpMessageHandler<TokenApiHandler>();
 builder.Services.AddHttpClient<IMedicamentosService, MedicamentosService>(ConfigurarClienteApi)
     .AddHttpMessageHandler<TokenApiHandler>();
+builder.Services.AddHttpClient<IConsultasService, ConsultasService>(ConfigurarClienteApi).AddHttpMessageHandler<TokenApiHandler>();
 builder.Services.AgregarProxySocket();
 builder.Services.AddHealthChecks();
 

@@ -100,10 +100,36 @@ public sealed partial class ClienteWeb(HttpClient http)
         });
     }
 
-    /// <summary>Celdas de cada fila de la tabla separadas por " · ", y las filas por "; ".</summary>
+    /// <summary>
+    /// CU-09: abre la página de la cita y envía su formulario, con la cita y el token que renderiza,
+    /// más los campos indicados. Si la API la acepta, sigue la redirección a la agenda.
+    /// </summary>
+    public async Task<(HttpResponseMessage Pagina, HttpResponseMessage Respuesta)> IniciarConsultaAsync(
+        Guid claveCita,
+        Dictionary<string, string> campos)
+    {
+        var pagina = await http.GetAsync(QueryHelpers.AddQueryString(RutasWeb.IniciarConsulta, "ClaveCita", claveCita.ToString()));
+        var html = await pagina.Content.ReadAsStringAsync();
+        var formulario = new Dictionary<string, string>(campos)
+        {
+            ["ClaveCita"] = claveCita.ToString(),
+            [CampoAntifalsificacion] = TokenAntifalsificacion().Match(html).Groups[1].Value,
+        };
+        var respuesta = await PostFormularioAsync(RutasWeb.IniciarConsulta, formulario);
+        if (respuesta.StatusCode != HttpStatusCode.Redirect)
+        {
+            return (pagina, respuesta);
+        }
+
+        var destino = respuesta.Headers.Location!;
+        respuesta.Dispose();
+        return (pagina, await http.GetAsync(destino));
+    }
+
+    /// <summary>Texto de cada celda de cada fila de la tabla, separadas por " · ", y las filas por "; ".</summary>
     public static string Filas(string html) => string.Join("; ", Fila().Matches(html)
         .Select(fila => string.Join(" · ", Celda().Matches(fila.Groups[1].Value)
-            .Select(celda => WebUtility.HtmlDecode(celda.Groups[1].Value.Trim())))));
+            .Select(celda => WebUtility.HtmlDecode(Etiqueta().Replace(celda.Groups[1].Value, string.Empty).Trim())))));
 
     /// <summary>Datos de la ficha de la página: el texto de cada <c>dd</c>, separados por " · ".</summary>
     public static string Datos(string html) => string.Join(" · ", Dato().Matches(html)
