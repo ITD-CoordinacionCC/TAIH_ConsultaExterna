@@ -3,7 +3,7 @@ using Npgsql;
 namespace ConsultaExterna.Api.Test.BaseDatos;
 
 /// <summary>
-/// Citas sembradas. Cada prueba de los CU-05 y CU-07 a CU-11 usa sus propias citas, para que el orden
+/// Citas sembradas. Cada prueba de los CU-05 y CU-07 a CU-12 usa sus propias citas, para que el orden
 /// de ejecución no importe. Una cita que no está cancelada ocupa su espacio.
 /// </summary>
 public static class CitasPrueba
@@ -71,12 +71,19 @@ public static class CitasPrueba
         new(UsuariosPrueba.MedicaNotas, Hoy, new(8, 30), PacientesPrueba.ClaveNotas, "EnConsulta", "Berta Haro Luna", new(2026, 12, 10, 14, 20, 0, TimeSpan.Zero)),
         new(UsuariosPrueba.MedicaNotas, Hoy, new(9, 0), PacientesPrueba.ClaveNotas, "Atendida", "César Islas Mora", new(2026, 12, 10, 14, 25, 0, TimeSpan.Zero)),
         new(UsuariosPrueba.MedicaNotas, Hoy, new(9, 30), PacientesPrueba.ClaveNotas, "EnConsulta", "Diana Juárez Nieto", new(2026, 12, 10, 14, 45, 0, TimeSpan.Zero)),
+
+        // CU-12: la médica de las acciones preventivas, hoy. Cada cita tiene su consulta sembrada.
+        new(UsuariosPrueba.MedicaPreventivas, Hoy, new(8, 0), PacientesPrueba.ClavePreventivas, "EnConsulta", "Elsa Fierro Vega", new(2026, 12, 10, 13, 50, 0, TimeSpan.Zero)),
+        new(UsuariosPrueba.MedicaPreventivas, Hoy, new(8, 30), PacientesPrueba.ClavePreventivas, "EnConsulta", "Fausto Gil Ochoa", new(2026, 12, 10, 14, 20, 0, TimeSpan.Zero)),
+        new(UsuariosPrueba.MedicaPreventivas, Hoy, new(9, 0), PacientesPrueba.ClavePreventivas, "Atendida", "Gloria Haro Pinto", new(2026, 12, 10, 14, 25, 0, TimeSpan.Zero)),
+        new(UsuariosPrueba.MedicaPreventivas, Hoy, new(9, 30), PacientesPrueba.ClavePreventivas, "EnConsulta", "Héctor Ibarra Sosa", new(2026, 12, 10, 14, 45, 0, TimeSpan.Zero)),
     ];
 
     /// <summary>
     /// Consultas sembradas: la de las 09:30 del médico de las consultas, para el 409 del CU-09; la
     /// cerrada de la cita atendida y la abierta de la cita en consulta de la médica de la agenda; y
-    /// una por cita del médico de los diagnósticos (CU-10) y de la médica de las notas (CU-11),
+    /// una por cita del médico de los diagnósticos (CU-10), de la médica de las notas (CU-11) y de la
+    /// médica de las acciones preventivas (CU-12),
     /// cerrada la de su cita atendida. Todas son subsecuentes, salvo la de las 08:30 de la médica de
     /// las notas.
     /// </summary>
@@ -93,6 +100,10 @@ public static class CitasPrueba
         (UsuariosPrueba.MedicaNotas, new(8, 30), "Abierta", "PrimeraVez"),
         (UsuariosPrueba.MedicaNotas, new(9, 0), "Cerrada", Subsecuente),
         (UsuariosPrueba.MedicaNotas, new(9, 30), "Abierta", Subsecuente),
+        (UsuariosPrueba.MedicaPreventivas, new(8, 0), "Abierta", Subsecuente),
+        (UsuariosPrueba.MedicaPreventivas, new(8, 30), "Abierta", Subsecuente),
+        (UsuariosPrueba.MedicaPreventivas, new(9, 0), "Cerrada", Subsecuente),
+        (UsuariosPrueba.MedicaPreventivas, new(9, 30), "Abierta", Subsecuente),
     ];
 
     private const string Subsecuente = "Subsecuente";

@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using ConsultaExterna.Api.Application.Commands.IniciarConsulta;
+using ConsultaExterna.Api.Application.Commands.RegistrarAccionPreventiva;
 using ConsultaExterna.Api.Application.Commands.RegistrarDiagnostico;
 using ConsultaExterna.Api.Application.Commands.RegistrarNotaEvolucion;
 using ConsultaExterna.Api.Configuracion;
@@ -72,6 +73,23 @@ public sealed class ConsultasController(ISender sender) : ControllerBase
         var comando = new RegistrarNotaEvolucionCommand(clave, ClaveUsuario(), request.ANota());
         var resultado = await sender.Send(comando, cancellationToken);
         return resultado.ARespuesta(TiposRecurso.NotaEvolucion, StatusCodes.Status201Created);
+    }
+
+    /// <summary>CU-12: el médico registra una orientación, vacunación o detección en su consulta abierta.</summary>
+    [HttpPost("{clave:guid}/acciones-preventivas")]
+    [ProducesResponseType<Respuesta<AccionPreventivaResponse>>(StatusCodes.Status201Created)]
+    [ProducesResponseType<RespuestaErrores>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<RespuestaErrores>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<RespuestaErrores>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<RespuestaErrores>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> RegistrarAccionPreventiva(
+        Guid clave,
+        RegistrarAccionPreventivaRequest request,
+        CancellationToken cancellationToken)
+    {
+        var comando = new RegistrarAccionPreventivaCommand(clave, ClaveUsuario(), request.AAccion());
+        var resultado = await sender.Send(comando, cancellationToken);
+        return resultado.ARespuesta(TiposRecurso.AccionPreventiva, StatusCodes.Status201Created);
     }
 
     /// <summary>El médico es el usuario del token: el claim sub lleva la clave del usuario.</summary>

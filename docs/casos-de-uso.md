@@ -695,3 +695,18 @@ Se registran en `peticiones-modulos-enviadas.md` con su contrato propuesto.
   consulta). Solo las citas en consulta subsecuente tienen el botón "Nota de evolución"; al guardar,
   la página regresa a la agenda con el mensaje "Nota de evolución registrada".
 - Registrar la nota no cambia la disponibilidad de ningún espacio, así que no emite por el socket.
+- Registrar acción preventiva (CU-12) es `POST api/interna/consultas/{clave}/acciones-preventivas`,
+  solo para el médico de la consulta. Responde 201 con la clave de la acción, la de la consulta, el
+  tipo, la descripción y el resultado. El tipo viaja como `ORIENTACION`, `VACUNACION` o `DETECCION`,
+  igual que en ENV-003. Una consulta admite varias acciones, así que no hay 409.
+- La descripción es obligatoria, de hasta 500 caracteres; el resultado, de hasta 200, es
+  obligatorio en la detección (400 sin él). En la orientación y la vacunación el resultado no se
+  guarda: queda nulo. La tabla `acciones_preventivas` (script `013-acciones-preventivas.sql`) lo
+  garantiza con un `CHECK`.
+- Las reglas de la consulta son las mismas del CU-10: existe (404), es del médico (400) y está
+  abierta (400).
+- Cada cita en consulta tiene el botón "Acción preventiva", que abre la página del CU-12; después de
+  cada registro la página muestra la confirmación y deja el formulario vacío para la siguiente. El
+  campo del resultado siempre se ve, con la indicación "solo en detección".
+- Registrar una acción preventiva no cambia la disponibilidad de ningún espacio, así que no emite por
+  el socket.

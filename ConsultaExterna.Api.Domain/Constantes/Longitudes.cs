@@ -25,4 +25,7 @@ public static class Longitudes
     public const int CertezaDiagnostico = 20;
     public const int ObservacionesDiagnostico = 500;
     public const int RespuestaTratamiento = 20;
+    public const int TipoAccionPreventiva = 20;
+    public const int DescripcionAccionPreventiva = 500;
+    public const int ResultadoAccionPreventiva = 200;
 }

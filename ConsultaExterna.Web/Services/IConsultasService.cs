@@ -15,4 +15,9 @@ public interface IConsultasService
         Guid claveConsulta,
         RegistrarNotaEvolucionModel nota,
         CancellationToken cancellationToken);
+
+    Task<ResultadoApi<AccionPreventivaRegistradaModel>> RegistrarAccionPreventivaAsync(
+        Guid claveConsulta,
+        RegistrarAccionPreventivaModel accion,
+        CancellationToken cancellationToken);
 }

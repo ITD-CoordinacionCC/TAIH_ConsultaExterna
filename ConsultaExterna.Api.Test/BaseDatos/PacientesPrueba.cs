@@ -40,6 +40,9 @@ public static class PacientesPrueba
     /// <summary>Paciente de las notas de evolución (CU-11).</summary>
     public const string ClaveNotas = "019b0a3c-c4bb-76cc-8fd1-e8f9a0b1c2d3";
 
+    /// <summary>Paciente de las acciones preventivas (CU-12).</summary>
+    public const string ClavePreventivas = "019b0a3c-c5cc-77dd-8ae2-f9a0b1c2d3e4";
+
     /// <summary>Paciente con una cita agendada hoy y otra otro día, que solo se listan.</summary>
     public const string ClaveListadoHoy = "019b0a3c-c077-7288-9b9d-a4b5c6d7e8f9";
 

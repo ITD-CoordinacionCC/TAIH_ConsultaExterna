@@ -127,6 +127,19 @@ public static class ConsultasPrueba
         return (string?)await comando.ExecuteScalarAsync() ?? "sin nota";
     }
 
+    /// <summary>"tipo · descripción · resultado" de cada acción preventiva de la consulta, separadas por "; ", o "sin acciones".</summary>
+    public static async Task<string> AccionesPreventivasAsync(string cadena, Guid claveConsulta)
+    {
+        await using var conexion = new NpgsqlConnection(cadena);
+        await conexion.OpenAsync();
+        await using var comando = new NpgsqlCommand(
+            "SELECT string_agg(concat_ws(' · ', a.tipo, a.descripcion, coalesce(a.resultado, '-')), '; ' ORDER BY a.id) " +
+            "FROM acciones_preventivas a JOIN consultas co ON co.id = a.consulta_id WHERE co.clave = @clave",
+            conexion);
+        comando.Parameters.AddWithValue("clave", claveConsulta);
+        return await comando.ExecuteScalarAsync() as string ?? "sin acciones";
+    }
+
     /// <summary>"N citas · ocupado" o "N citas · libre" del espacio, para revisar qué se guardó.</summary>
     public static async Task<string> EstadoEspacioAsync(string cadena, Guid claveEspacio)
     {
