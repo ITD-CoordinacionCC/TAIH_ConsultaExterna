@@ -20,4 +20,9 @@ public static class MensajesError
     public const string CurpInvalida = "La CURP no tiene un formato válido.";
     public const string PacienteNoEncontrado = "Trabajo Social no tiene registrada a una persona con esa CURP.";
     public const string TrabajoSocialNoDisponible = "Trabajo Social no está disponible. Intenta más tarde.";
+    public const string PacienteNoRegistrado = "Trabajo Social no tiene registrado al paciente.";
+    public const string PacienteSinVigencia = "El paciente no tiene vigencia de derechos.";
+    public const string EspacioNoEncontrado = "El espacio no existe.";
+    public const string EspacioPasado = "La fecha y la hora del espacio ya pasaron.";
+    public const string EspacioOcupado = "El espacio ya está ocupado.";
 }

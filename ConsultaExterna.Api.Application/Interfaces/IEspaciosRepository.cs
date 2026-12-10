@@ -11,4 +11,10 @@ public interface IEspaciosRepository : IRepository<Espacio>
         DbConnection conexion,
         FiltroDisponibilidad filtro,
         CancellationToken cancellationToken);
+
+    /// <summary>Lee el espacio con su fecha, médico y consultorio y lo bloquea hasta que termine la transacción.</summary>
+    Task<EspacioDetalle?> BloquearDetalleAsync(DbTransaction transaccion, Guid clave, CancellationToken cancellationToken);
+
+    /// <summary>Marca el espacio como ocupado o libre dentro de la transacción.</summary>
+    Task MarcarOcupadoAsync(DbTransaction transaccion, long espacioId, bool ocupado, CancellationToken cancellationToken);
 }

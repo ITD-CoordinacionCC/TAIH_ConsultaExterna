@@ -11,4 +11,10 @@ public interface ITrabajoSocialCliente
     /// Social no lo conoce y con <c>ServicioExterno</c> si no responde o falla.
     /// </summary>
     Task<Resultado<Paciente>> BuscarPorCurpAsync(string curp, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// El paciente con esa clave y su vigencia de derechos. Falla con <c>NoEncontrado</c> si Trabajo
+    /// Social no lo conoce y con <c>ServicioExterno</c> si no responde o falla.
+    /// </summary>
+    Task<Resultado<Paciente>> ObtenerPorClaveAsync(Guid clave, CancellationToken cancellationToken);
 }

@@ -17,6 +17,35 @@ public static class ConsultasPrueba
     public static Task<long> ContarEspaciosAsync(string cadena, List<Guid> claves) =>
         ContarAsync(cadena, "SELECT count(*) FROM espacios WHERE clave = ANY(@claves)", ("claves", claves.ToArray()));
 
+    /// <summary>La clave del espacio del médico en esa fecha y hora, o <see cref="Guid.Empty"/> si no existe.</summary>
+    public static async Task<Guid> ClaveEspacioAsync(string cadena, string medico, DateOnly fecha, TimeOnly hora)
+    {
+        await using var conexion = new NpgsqlConnection(cadena);
+        await conexion.OpenAsync();
+        await using var comando = new NpgsqlCommand(
+            "SELECT e.clave FROM espacios e JOIN horarios_atencion h ON h.id = e.horario_id " +
+            "JOIN medicos m ON m.id = h.medico_id JOIN usuarios u ON u.id = m.usuario_id " +
+            "WHERE u.nombre = @medico AND h.fecha = @fecha AND e.hora_inicio = @hora",
+            conexion);
+        comando.Parameters.AddWithValue("medico", medico);
+        comando.Parameters.AddWithValue("fecha", fecha);
+        comando.Parameters.AddWithValue("hora", hora);
+        return (Guid?)await comando.ExecuteScalarAsync() ?? Guid.Empty;
+    }
+
+    /// <summary>"N citas · ocupado" o "N citas · libre" del espacio, para revisar qué se guardó.</summary>
+    public static async Task<string> EstadoEspacioAsync(string cadena, Guid claveEspacio)
+    {
+        await using var conexion = new NpgsqlConnection(cadena);
+        await conexion.OpenAsync();
+        await using var comando = new NpgsqlCommand(
+            "SELECT (SELECT count(*) FROM citas c JOIN espacios x ON x.id = c.espacio_id WHERE x.clave = @clave) || ' citas · ' || " +
+            "coalesce((SELECT CASE WHEN ocupado THEN 'ocupado' ELSE 'libre' END FROM espacios WHERE clave = @clave), 'sin espacio')",
+            conexion);
+        comando.Parameters.AddWithValue("clave", claveEspacio);
+        return (string)(await comando.ExecuteScalarAsync())!;
+    }
+
     private static async Task<long> ContarAsync(string cadena, string sql, (string Nombre, object Valor) parametro)
     {
         await using var conexion = new NpgsqlConnection(cadena);

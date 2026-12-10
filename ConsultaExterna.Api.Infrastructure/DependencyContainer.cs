@@ -1,9 +1,9 @@
+using System.Net.Http.Headers;
 using ConsultaExterna.Api.Application.Interfaces;
 using ConsultaExterna.Api.Domain.POCOS;
 using ConsultaExterna.Api.Infrastructure.Context;
 using ConsultaExterna.Api.Infrastructure.Repository;
 using ConsultaExterna.Api.Infrastructure.services;
-using System.Net.Http.Headers;
 using Dapper;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;

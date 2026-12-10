@@ -14,7 +14,7 @@ public sealed class PacientesControllerTests(FabricaApi fabrica) : IClassFixture
     /// <summary>
     /// CU-03 · Buscar paciente derechohabiente. Trabajo Social lo sustituye un handler falso que
     /// responde según ENV-001: conoce a dos personas y simula un error, una conexión caída, un tiempo
-    /// de espera agotado y un cuerpo que no sigue el contrato. Una CURP vacía no se envía.
+    /// de espera agotado, un cuerpo que no sigue el contrato y un cuerpo nulo. Una CURP vacía no se envía.
     /// </summary>
     [Theory]
     [InlineData(Recepcion, PacientesPrueba.CurpVigente, HttpStatusCode.OK,
@@ -29,6 +29,7 @@ public sealed class PacientesControllerTests(FabricaApi fabrica) : IClassFixture
     [InlineData(Recepcion, PacientesPrueba.CurpSinConexion, HttpStatusCode.ServiceUnavailable, MensajesError.TrabajoSocialNoDisponible)]
     [InlineData(Recepcion, PacientesPrueba.CurpSinRespuesta, HttpStatusCode.ServiceUnavailable, MensajesError.TrabajoSocialNoDisponible)]
     [InlineData(Recepcion, PacientesPrueba.CurpRespuestaInvalida, HttpStatusCode.ServiceUnavailable, MensajesError.TrabajoSocialNoDisponible)]
+    [InlineData(Recepcion, PacientesPrueba.CurpCuerpoNulo, HttpStatusCode.ServiceUnavailable, MensajesError.TrabajoSocialNoDisponible)]
     [InlineData(UsuariosPrueba.MedicoPacientes, PacientesPrueba.CurpVigente, HttpStatusCode.Forbidden, MensajesError.SinPermiso)]
     public async Task BuscarPaciente(string usuario, string curp, HttpStatusCode codigo, string resultado)
     {

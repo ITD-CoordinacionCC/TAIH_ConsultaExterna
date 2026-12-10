@@ -16,10 +16,19 @@ public static class HorariosPrueba
 
     public static readonly TimeOnly HoraOcupada = new(9, 30);
 
-    private static readonly List<(string Medico, string Consultorio, TimeOnly Inicio, TimeOnly Fin, int Duracion)> ConEspacios =
+    /// <summary>
+    /// El 2026-12-11 el médico de las citas atiende de 08:00 a 12:00 en el Consultorio 10, con
+    /// espacios de 30 minutos; el de 08:30 ya está ocupado. Cada prueba del CU-04 usa su propio espacio.
+    /// </summary>
+    public static readonly DateOnly FechaCitas = new(2026, 12, 11);
+
+    public static readonly TimeOnly HoraCitaOcupada = new(8, 30);
+
+    private static readonly List<(string Medico, string Consultorio, DateOnly Fecha, TimeOnly Inicio, TimeOnly Fin, int Duracion, TimeOnly Ocupada)> ConEspacios =
     [
-        (UsuariosPrueba.MedicoTraumaManana, "Consultorio 6", new(8, 0), new(11, 0), 30),
-        (UsuariosPrueba.MedicoTraumaTarde, "Consultorio 7", new(11, 0), new(12, 0), 60),
+        (UsuariosPrueba.MedicoTraumaManana, "Consultorio 6", FechaDisponibilidad, new(8, 0), new(11, 0), 30, HoraOcupada),
+        (UsuariosPrueba.MedicoTraumaTarde, "Consultorio 7", FechaDisponibilidad, new(11, 0), new(12, 0), 60, HoraOcupada),
+        (UsuariosPrueba.MedicoCitas, "Consultorio 10", FechaCitas, new(8, 0), new(12, 0), 30, HoraCitaOcupada),
     ];
 
     public static async Task InsertarAsync(NpgsqlConnection conexion)
@@ -37,7 +46,7 @@ public static class HorariosPrueba
             await comando.ExecuteNonQueryAsync();
         }
 
-        foreach (var (medico, consultorio, inicio, fin, duracion) in ConEspacios)
+        foreach (var (medico, consultorio, fecha, inicio, fin, duracion, ocupada) in ConEspacios)
         {
             await using var comando = new NpgsqlCommand(
                 "WITH horario AS (" +
@@ -50,13 +59,13 @@ public static class HorariosPrueba
                 "FROM horario, generate_series(DATE '2000-01-01' + @inicio, " +
                 "DATE '2000-01-01' + @fin - make_interval(mins => @duracion), make_interval(mins => @duracion)) AS inicio",
                 conexion);
-            comando.Parameters.AddWithValue("fecha", FechaDisponibilidad);
+            comando.Parameters.AddWithValue("fecha", fecha);
             comando.Parameters.AddWithValue("inicio", inicio);
             comando.Parameters.AddWithValue("fin", fin);
             comando.Parameters.AddWithValue("duracion", duracion);
             comando.Parameters.AddWithValue("medico", medico);
             comando.Parameters.AddWithValue("consultorio", consultorio);
-            comando.Parameters.AddWithValue("ocupada", HoraOcupada);
+            comando.Parameters.AddWithValue("ocupada", ocupada);
             await comando.ExecuteNonQueryAsync();
         }
     }
