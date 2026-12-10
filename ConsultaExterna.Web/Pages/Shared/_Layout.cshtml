@@ -15,6 +15,10 @@
             {
                 <a class="nav-link me-auto" asp-page="/Horarios/Programar">Programar horario</a>
             }
+            @if (User.IsInRole(RolesApi.Recepcion))
+            {
+                <a class="nav-link me-auto" asp-page="/Citas/Disponibilidad">Disponibilidad de citas</a>
+            }
             @if (User.Identity?.IsAuthenticated == true)
             {
                 <div class="d-flex align-items-center gap-3">
@@ -29,5 +33,6 @@
     <main class="container">
         @RenderBody()
     </main>
+    @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

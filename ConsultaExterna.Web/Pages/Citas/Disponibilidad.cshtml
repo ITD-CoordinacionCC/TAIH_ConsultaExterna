@@ -1,0 +1,72 @@
+@page
+@model ConsultaExterna.Web.Pages.Citas.DisponibilidadModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "Disponibilidad de citas";
+}
+
+<h1 class="h3 mb-4">Disponibilidad de citas</h1>
+<form method="get" class="mb-4">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    <div class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label asp-for="ClaveEspecialidad" class="form-label"></label>
+            <select asp-for="ClaveEspecialidad" asp-items="Model.Especialidades" class="form-select">
+                <option value="">Elige una especialidad</option>
+            </select>
+            <span asp-validation-for="ClaveEspecialidad" class="text-danger small"></span>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="Fecha" class="form-label"></label>
+            <input asp-for="Fecha" type="date" class="form-control" />
+            <span asp-validation-for="Fecha" class="text-danger small"></span>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="ClaveMedico" class="form-label"></label>
+            <select asp-for="ClaveMedico" asp-items="Model.Medicos" class="form-select">
+                <option value="">Todos los médicos</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">Consultar</button>
+        </div>
+    </div>
+</form>
+
+@if (Model.Espacios is not null)
+{
+    <section id="disponibilidad" data-hub="@RutasApi.HubDisponibilidad" data-mensaje="@MensajesSocket.DisponibilidadAgendaCambiada"
+             data-especialidad="@Model.EspecialidadConsultada" data-fecha="@Model.FechaConsultada">
+        @if (Model.Espacios.Count == 0)
+        {
+            <p class="alert alert-info" role="status">No hay espacios libres para esa especialidad y fecha.</p>
+        }
+        else
+        {
+            <table class="table table-striped align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">Hora</th>
+                        <th scope="col">Médico</th>
+                        <th scope="col">Consultorio</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var espacio in Model.Espacios)
+                    {
+                        <tr>
+                            <td>@espacio.HoraInicio.ToString("HH:mm", CultureInfo.InvariantCulture) a @espacio.HoraFin.ToString("HH:mm", CultureInfo.InvariantCulture)</td>
+                            <td>@espacio.Medico.Nombre</td>
+                            <td>@espacio.Consultorio.Nombre</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </section>
+}
+
+@section Scripts {
+    <script src="~/lib/microsoft-signalr/dist/browser/signalr.min.js" asp-append-version="true"></script>
+    <script src="~/js/disponibilidad.js" asp-append-version="true"></script>
+}

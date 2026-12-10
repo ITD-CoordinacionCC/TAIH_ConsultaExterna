@@ -6,4 +6,9 @@ public static class RutasApi
     public const string Horarios = "api/interna/horarios";
     public const string Medicos = "api/interna/medicos";
     public const string Consultorios = "api/interna/consultorios";
+    public const string Especialidades = "api/interna/especialidades";
+    public const string Espacios = "api/interna/espacios";
+
+    /// <summary>Hub de la API; la Web lo expone en la misma ruta por su proxy.</summary>
+    public const string HubDisponibilidad = "/hubs/disponibilidad";
 }

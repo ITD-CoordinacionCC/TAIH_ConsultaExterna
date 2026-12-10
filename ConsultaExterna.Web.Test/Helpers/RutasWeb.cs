@@ -8,4 +8,7 @@ public static class RutasWeb
     public const string Salud = "/salud";
     public const string Bootstrap = "/lib/bootstrap/dist/css/bootstrap.min.css";
     public const string ProgramarHorario = "/Horarios/Programar";
+    public const string ConsultarDisponibilidad = "/Citas/Disponibilidad";
+    public const string HubDisponibilidad = "/hubs/disponibilidad";
+    public const string NegociarHub = HubDisponibilidad + "/negotiate?negotiateVersion=1";
 }

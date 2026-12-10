@@ -4,4 +4,5 @@ namespace ConsultaExterna.Web.Services;
 public static class RolesApi
 {
     public const string JefeServicio = "JEFE_SERVICIO";
+    public const string Recepcion = "RECEPCION";
 }

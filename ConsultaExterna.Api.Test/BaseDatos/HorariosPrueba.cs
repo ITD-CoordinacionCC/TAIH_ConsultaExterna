@@ -2,23 +2,62 @@ using Npgsql;
 
 namespace ConsultaExterna.Api.Test.BaseDatos;
 
-/// <summary>Horario ya programado, contra el que se prueban los traslapes.</summary>
+/// <summary>Horarios ya programados: contra ellos se prueban los traslapes y la disponibilidad.</summary>
 public static class HorariosPrueba
 {
     public const string ConsultorioOcupado = "Consultorio 9";
     public static readonly DateOnly FechaOcupada = new(2026, 12, 15);
 
+    /// <summary>
+    /// El 2026-12-10, cuando el reloj de las pruebas marca las 09:00, Traumatología tiene espacios
+    /// vencidos (08:00 a 09:00), uno ocupado (09:30) y tres libres (10:00, 10:30 y 11:00).
+    /// </summary>
+    public static readonly DateOnly FechaDisponibilidad = new(2026, 12, 10);
+
+    public static readonly TimeOnly HoraOcupada = new(9, 30);
+
+    private static readonly List<(string Medico, string Consultorio, TimeOnly Inicio, TimeOnly Fin, int Duracion)> ConEspacios =
+    [
+        (UsuariosPrueba.MedicoTraumaManana, "Consultorio 6", new(8, 0), new(11, 0), 30),
+        (UsuariosPrueba.MedicoTraumaTarde, "Consultorio 7", new(11, 0), new(12, 0), 60),
+    ];
+
     public static async Task InsertarAsync(NpgsqlConnection conexion)
     {
-        await using var comando = new NpgsqlCommand(
+        await using (var comando = new NpgsqlCommand(
             "INSERT INTO horarios_atencion (medico_id, consultorio_id, fecha, hora_inicio, hora_fin, duracion_minutos) " +
             "SELECT m.id, c.id, @fecha, TIME '08:00', TIME '12:00', 30 " +
             "FROM medicos m JOIN usuarios u ON u.id = m.usuario_id, consultorios c " +
             "WHERE u.nombre = @medico AND c.nombre = @consultorio",
-            conexion);
-        comando.Parameters.AddWithValue("fecha", FechaOcupada);
-        comando.Parameters.AddWithValue("medico", UsuariosPrueba.MedicoOcupado);
-        comando.Parameters.AddWithValue("consultorio", ConsultorioOcupado);
-        await comando.ExecuteNonQueryAsync();
+            conexion))
+        {
+            comando.Parameters.AddWithValue("fecha", FechaOcupada);
+            comando.Parameters.AddWithValue("medico", UsuariosPrueba.MedicoOcupado);
+            comando.Parameters.AddWithValue("consultorio", ConsultorioOcupado);
+            await comando.ExecuteNonQueryAsync();
+        }
+
+        foreach (var (medico, consultorio, inicio, fin, duracion) in ConEspacios)
+        {
+            await using var comando = new NpgsqlCommand(
+                "WITH horario AS (" +
+                "INSERT INTO horarios_atencion (medico_id, consultorio_id, fecha, hora_inicio, hora_fin, duracion_minutos) " +
+                "SELECT m.id, c.id, @fecha, @inicio, @fin, @duracion " +
+                "FROM medicos m JOIN usuarios u ON u.id = m.usuario_id, consultorios c " +
+                "WHERE u.nombre = @medico AND c.nombre = @consultorio RETURNING id) " +
+                "INSERT INTO espacios (horario_id, hora_inicio, hora_fin, ocupado) " +
+                "SELECT horario.id, inicio::time, (inicio + make_interval(mins => @duracion))::time, inicio::time = @ocupada " +
+                "FROM horario, generate_series(DATE '2000-01-01' + @inicio, " +
+                "DATE '2000-01-01' + @fin - make_interval(mins => @duracion), make_interval(mins => @duracion)) AS inicio",
+                conexion);
+            comando.Parameters.AddWithValue("fecha", FechaDisponibilidad);
+            comando.Parameters.AddWithValue("inicio", inicio);
+            comando.Parameters.AddWithValue("fin", fin);
+            comando.Parameters.AddWithValue("duracion", duracion);
+            comando.Parameters.AddWithValue("medico", medico);
+            comando.Parameters.AddWithValue("consultorio", consultorio);
+            comando.Parameters.AddWithValue("ocupada", HoraOcupada);
+            await comando.ExecuteNonQueryAsync();
+        }
     }
 }

@@ -13,6 +13,7 @@ builder.Services.AddRazorPages(opciones =>
 {
     opciones.Conventions.AuthorizeFolder("/");
     opciones.Conventions.AuthorizeFolder(Paginas.CarpetaHorarios, PoliticasWeb.JefeServicio);
+    opciones.Conventions.AuthorizeFolder(Paginas.CarpetaCitas, PoliticasWeb.Recepcion);
     opciones.Conventions.AllowAnonymousToPage(Paginas.IniciarSesion);
     opciones.Conventions.AllowAnonymousToPage(Paginas.Error);
 });
@@ -21,7 +22,8 @@ builder.Services.AddRazorPages(opciones =>
 builder.Services.TryAddSingleton(TimeProvider.System);
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie();
 builder.Services.AddAuthorizationBuilder()
-    .AddPolicy(PoliticasWeb.JefeServicio, politica => politica.RequireRole(RolesApi.JefeServicio));
+    .AddPolicy(PoliticasWeb.JefeServicio, politica => politica.RequireRole(RolesApi.JefeServicio))
+    .AddPolicy(PoliticasWeb.Recepcion, politica => politica.RequireRole(RolesApi.Recepcion));
 builder.Services.AddOptions<CookieAuthenticationOptions>(CookieAuthenticationDefaults.AuthenticationScheme)
     .Configure<TimeProvider>((opciones, reloj) =>
     {
@@ -57,6 +59,10 @@ builder.Services.AddHttpClient<IMedicosService, MedicosService>(ConfigurarClient
 builder.Services.AddHttpClient<IConsultoriosService, ConsultoriosService>(ConfigurarClienteApi)
     .AddHttpMessageHandler<TokenApiHandler>();
 builder.Services.AddHttpClient<IHorariosService, HorariosService>(ConfigurarClienteApi).AddHttpMessageHandler<TokenApiHandler>();
+builder.Services.AddHttpClient<IEspecialidadesService, EspecialidadesService>(ConfigurarClienteApi)
+    .AddHttpMessageHandler<TokenApiHandler>();
+builder.Services.AddHttpClient<IEspaciosService, EspaciosService>(ConfigurarClienteApi).AddHttpMessageHandler<TokenApiHandler>();
+builder.Services.AgregarProxySocket();
 builder.Services.AddHealthChecks();
 
 var app = builder.Build();
@@ -74,6 +80,7 @@ app.UseAuthorization();
 
 app.MapStaticAssets();
 app.MapRazorPages().WithStaticAssets();
+app.MapReverseProxy();
 app.MapHealthChecks("/salud");
 
 app.Run();
