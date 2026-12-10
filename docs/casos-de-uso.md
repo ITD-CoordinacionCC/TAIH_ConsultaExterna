@@ -710,3 +710,15 @@ Se registran en `peticiones-modulos-enviadas.md` con su contrato propuesto.
   campo del resultado siempre se ve, con la indicación "solo en detección".
 - Registrar una acción preventiva no cambia la disponibilidad de ningún espacio, así que no emite por
   el socket.
+- El historial del paciente (CU-13) es `GET api/interna/pacientes/{clavePaciente}/consultas?pagina=`,
+  para cualquier médico, porque sirve para dar seguimiento aunque al paciente lo haya visto otro
+  médico. Regresa las consultas abiertas y cerradas, de la más reciente a la más antigua, con su
+  clave, `inicioEn` en UTC, el nombre del médico, el estado y sus diagnósticos (código, descripción
+  y tipo, el principal primero).
+- Las páginas son de 10 consultas y empiezan en 1. Si la página falta, es menor que 1 o no es un
+  número, responde 400; una página después de la última responde 200 con la lista vacía. Un valor
+  que no se puede convertir responde con el mensaje común "El campo ... no tiene un valor válido.".
+- La receta de cada consulta la agrega al historial el CU-17 (#20), cuando exista la receta.
+- La agenda regresa también `clavePaciente`. Toda cita tiene el botón "Historial", que abre la
+  página del historial de su paciente; la página muestra la fecha en hora local y ofrece "Anterior"
+  desde la página 2 y "Siguiente" cuando la página vino llena.
