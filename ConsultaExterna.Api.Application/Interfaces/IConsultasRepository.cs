@@ -11,4 +11,14 @@ public interface IConsultasRepository : IRepository<Consulta>
     /// transacción; si no existe, <c>null</c>.
     /// </summary>
     Task<ConsultaParaRegistro?> BloquearParaRegistroAsync(DbTransaction transaccion, Guid clave, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Una página de las consultas del paciente, de la más reciente a la más antigua, con su médico
+    /// y una fila por diagnóstico (el principal primero); las filas de cada consulta van seguidas.
+    /// </summary>
+    Task<List<FilaHistorial>> ListarHistorialAsync(
+        DbConnection conexion,
+        Guid clavePaciente,
+        int pagina,
+        CancellationToken cancellationToken);
 }

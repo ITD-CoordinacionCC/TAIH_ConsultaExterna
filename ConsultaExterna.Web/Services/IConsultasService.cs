@@ -20,4 +20,9 @@ public interface IConsultasService
         Guid claveConsulta,
         RegistrarAccionPreventivaModel accion,
         CancellationToken cancellationToken);
+
+    Task<ResultadoApi<List<ConsultaHistorialModel>>> ConsultarHistorialAsync(
+        Guid clavePaciente,
+        int pagina,
+        CancellationToken cancellationToken);
 }

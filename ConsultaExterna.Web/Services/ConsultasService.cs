@@ -1,9 +1,11 @@
+using System.Globalization;
 using System.Net.Http.Json;
 using ConsultaExterna.Web.Models;
+using Microsoft.AspNetCore.WebUtilities;
 
 namespace ConsultaExterna.Web.Services;
 
-/// <summary>Cliente tipado de <c>api/interna/consultas</c>.</summary>
+/// <summary>Cliente tipado de <c>api/interna/consultas</c> y del historial de consultas del paciente.</summary>
 public sealed class ConsultasService(HttpClient http) : IConsultasService
 {
     public async Task<ResultadoApi<ConsultaIniciadaModel>> IniciarAsync(IniciarConsultaModel consulta, CancellationToken cancellationToken)
@@ -37,5 +39,16 @@ public sealed class ConsultasService(HttpClient http) : IConsultasService
     {
         using var respuesta = await http.PostAsJsonAsync(RutasApi.AccionesPreventivas(claveConsulta), accion, cancellationToken);
         return await LectorRespuestas.LeerAsync<AccionPreventivaRegistradaModel>(respuesta, cancellationToken);
+    }
+
+    public async Task<ResultadoApi<List<ConsultaHistorialModel>>> ConsultarHistorialAsync(
+        Guid clavePaciente,
+        int pagina,
+        CancellationToken cancellationToken)
+    {
+        var ruta = QueryHelpers.AddQueryString(
+            RutasApi.HistorialPaciente(clavePaciente), "pagina", pagina.ToString(CultureInfo.InvariantCulture));
+        using var respuesta = await http.GetAsync(ruta, cancellationToken);
+        return await LectorRespuestas.LeerListaAsync<ConsultaHistorialModel>(respuesta, cancellationToken);
     }
 }

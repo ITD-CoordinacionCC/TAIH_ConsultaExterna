@@ -25,6 +25,8 @@ public static class RutasApi
 
     public static string AccionesPreventivas(Guid claveConsulta) => $"{Consultas}/{claveConsulta}/acciones-preventivas";
 
+    public static string HistorialPaciente(Guid clavePaciente) => $"{Pacientes}/{clavePaciente}/consultas";
+
     /// <summary>Hub de la API; la Web lo expone en la misma ruta por su proxy.</summary>
     public const string HubDisponibilidad = "/hubs/disponibilidad";
 }

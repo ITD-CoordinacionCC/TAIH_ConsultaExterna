@@ -44,4 +44,6 @@ public static class MensajesError
     public const string ConsultaNoSubsecuente = "La nota de evolución solo se registra en una consulta subsecuente.";
     public const string NotaEvolucionDuplicada = "La consulta ya tiene nota de evolución.";
     public const string DeteccionSinResultado = "La detección requiere un resultado.";
+    public const string PaginaInvalida = "El campo {0} debe ser 1 o mayor.";
+    public const string ValorInvalido = "El campo {0} no tiene un valor válido.";
 }

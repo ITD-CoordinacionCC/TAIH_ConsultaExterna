@@ -19,6 +19,7 @@ public static class RutasWeb
     public const string RegistrarDiagnostico = "/Consultas/Diagnostico";
     public const string NotaEvolucion = "/Consultas/NotaEvolucion";
     public const string AccionPreventiva = "/Consultas/AccionPreventiva";
+    public const string Historial = "/Consultas/Historial";
     public const string HubDisponibilidad = "/hubs/disponibilidad";
     public const string NegociarHub = HubDisponibilidad + "/negotiate?negotiateVersion=1";
 }

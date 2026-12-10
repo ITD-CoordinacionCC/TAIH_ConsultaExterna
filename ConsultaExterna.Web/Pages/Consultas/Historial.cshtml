@@ -1,0 +1,50 @@
+@page
+@model ConsultaExterna.Web.Pages.Consultas.HistorialModel
+@{
+    ViewData["Title"] = "Historial del paciente";
+}
+
+<h1 class="h3 mb-4">Historial del paciente</h1>
+<p class="text-muted">Página @Model.Pagina</p>
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+@if (Model.Consultas.Count == 0)
+{
+    <p class="alert alert-info" role="status">@HistorialModel.SinConsultas</p>
+}
+else
+{
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th scope="col">Fecha</th>
+                <th scope="col">Médico</th>
+                <th scope="col">Diagnósticos</th>
+                <th scope="col">Estado</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var consulta in Model.Consultas)
+            {
+                <tr>
+                    <td>@consulta.Fecha</td>
+                    <td>@consulta.Medico</td>
+                    <td>@consulta.Diagnosticos</td>
+                    <td>@consulta.Estado</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<nav class="d-flex gap-2" aria-label="Páginas del historial">
+    @if (Model.HayAnterior)
+    {
+        <a class="btn btn-outline-secondary" asp-page="/Consultas/Historial" asp-route-ClavePaciente="@Model.ClavePaciente" asp-route-Pagina="@Model.PaginaAnterior">Anterior</a>
+    }
+    @if (Model.HaySiguiente)
+    {
+        <a class="btn btn-outline-secondary" asp-page="/Consultas/Historial" asp-route-ClavePaciente="@Model.ClavePaciente" asp-route-Pagina="@Model.PaginaSiguiente">Siguiente</a>
+    }
+    <a class="btn btn-outline-secondary" asp-page="/Agenda/Index">Volver a mi agenda</a>
+</nav>

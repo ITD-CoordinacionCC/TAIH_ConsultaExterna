@@ -11,7 +11,7 @@ namespace ConsultaExterna.Web.Pages.Agenda;
 /// CU-08 · Consultar agenda del médico. Abre con la fecha de hoy del reloj del hospital. Desde cada
 /// cita en espera se inicia su consulta (CU-09), y desde cada cita en consulta se registran sus
 /// diagnósticos (CU-10) y acciones preventivas (CU-12) y, si es subsecuente, su nota de evolución
-/// (CU-11).
+/// (CU-11). Desde cualquier cita se abre el historial de su paciente (CU-13).
 /// </summary>
 public sealed class AgendaModel(IAgendaService agenda, RelojHospital reloj) : PageModel
 {

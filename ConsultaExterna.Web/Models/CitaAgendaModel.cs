@@ -11,6 +11,9 @@ public sealed class CitaAgendaModel
 
     public string NombrePaciente { get; init; } = string.Empty;
 
+    /// <summary>Clave del paciente en Trabajo Social, para abrir su historial (CU-13).</summary>
+    public Guid ClavePaciente { get; init; }
+
     public required ConsultorioModel Consultorio { get; init; }
 
     /// <summary>Estado como lo manda la API: <c>AGENDADA</c>, <c>EN_ESPERA</c>, <c>EN_CONSULTA</c> o <c>ATENDIDA</c>.</summary>

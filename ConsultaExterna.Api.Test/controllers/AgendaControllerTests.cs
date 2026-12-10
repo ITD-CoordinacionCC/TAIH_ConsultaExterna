@@ -15,9 +15,9 @@ public sealed class AgendaControllerTests(FabricaApi fabrica) : IClassFixture<Fa
     /// CU-08 · Consultar agenda del médico. La médica de la agenda tiene hoy, 2026-12-10, una cita
     /// atendida, una en consulta, una en espera, una agendada y una cancelada, y otra agendada el
     /// 2026-12-18. La agenda trae solo las citas del médico del token, sin las canceladas, en orden de
-    /// hora, con la llegada en UTC ("-" si no llegó) y con la clave y el tipo de su consulta si se
-    /// inició; la atendida y la en consulta tienen consulta subsecuente. El médico sin catálogo no tiene citas. Es una
-    /// consulta: nunca guarda.
+    /// hora, con la clave del paciente, con la llegada en UTC ("-" si no llegó) y con la clave y el tipo
+    /// de su consulta si se inició; la atendida y la en consulta tienen consulta subsecuente. El médico
+    /// sin catálogo no tiene citas. Es una consulta: nunca guarda.
     /// </summary>
     [Theory]
     [InlineData(Sara, "2026-12-10", HttpStatusCode.OK,
@@ -64,6 +64,7 @@ public sealed class AgendaControllerTests(FabricaApi fabrica) : IClassFixture<Fa
             ? string.Join(" ", errores.EnumerateArray().Select(error => error.GetString()))
             : string.Join("; ", json.RootElement.GetProperty("data").EnumerateArray()
                 .Select(recurso => recurso.GetProperty("attributes"))
+                .Select(DelPacienteDeLaAgenda)
                 .Select(cita => string.Join(" ",
                     $"{cita.GetProperty("horaInicio").GetString()}-{cita.GetProperty("horaFin").GetString()}",
                     cita.GetProperty("nombrePaciente").GetString(),
@@ -73,4 +74,11 @@ public sealed class AgendaControllerTests(FabricaApi fabrica) : IClassFixture<Fa
                     cita.GetProperty("claveConsulta").ValueKind == JsonValueKind.Null
                         ? "sin consulta"
                         : $"consulta {cita.GetProperty("tipoConsulta").GetString()}")));
+
+    /// <summary>Todas las citas de la médica de la agenda son del mismo paciente; la agenda trae su clave (CU-13).</summary>
+    private static JsonElement DelPacienteDeLaAgenda(JsonElement cita)
+    {
+        Assert.Equal(Guid.Parse(PacientesPrueba.ClaveAgenda), cita.GetProperty("clavePaciente").GetGuid());
+        return cita;
+    }
 }

@@ -32,6 +32,7 @@ public sealed class CitasRepository : Repository<Cita>, ICitasRepository
 
     private static readonly string ConsultaAgenda =
         $"SELECT ci.{Clave}, e.{E.HoraInicio.Nombre}, e.{E.HoraFin.Nombre}, ci.{C.NombrePaciente.Nombre}, " +
+        $"ci.{C.ClavePaciente.Nombre}, " +
         $"c.{Clave} AS {nameof(CitaAgenda.ClaveConsultorio)}, " +
         $"c.{Consultorio.Columnas.Nombre.Nombre} AS {nameof(CitaAgenda.NombreConsultorio)}, " +
         $"ci.{C.Estado.Nombre}, ci.{C.LlegadaEn.Nombre}, co.{Clave} AS {nameof(CitaAgenda.ClaveConsulta)}, " +

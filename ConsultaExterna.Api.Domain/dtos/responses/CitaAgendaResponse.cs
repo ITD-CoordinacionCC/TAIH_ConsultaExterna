@@ -16,6 +16,9 @@ public sealed class CitaAgendaResponse
 
     public string NombrePaciente { get; init; } = string.Empty;
 
+    /// <summary>Clave del paciente en Trabajo Social, para abrir su historial (CU-13).</summary>
+    public Guid ClavePaciente { get; init; }
+
     public required ConsultorioResponse Consultorio { get; init; }
 
     public EstadoCita Estado { get; init; }
