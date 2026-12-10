@@ -22,6 +22,8 @@ public static class Rutas
 
     public static string AccionesPreventivas(Guid claveConsulta) => $"{Consultas}/{claveConsulta}/acciones-preventivas";
 
+    public static string Cierre(Guid claveConsulta) => $"{Consultas}/{claveConsulta}/cierre";
+
     /// <summary>Historial del paciente en la página indicada, tal cual llega; sin página, la ruta no la lleva.</summary>
     public static string Historial(Guid clavePaciente, string? pagina) =>
         $"{Pacientes}/{clavePaciente}/consultas" + (pagina is null ? string.Empty : $"?pagina={Uri.EscapeDataString(pagina)}");

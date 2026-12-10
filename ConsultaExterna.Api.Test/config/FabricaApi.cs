@@ -43,6 +43,8 @@ public class FabricaApi : WebApplicationFactory<Program>, IAsyncLifetime
             ["Modulos:TrabajoSocial:TimeoutSegundos"] = "1",
             ["Modulos:Farmacia:Url"] = FarmaciaFalso.Url,
             ["Modulos:Farmacia:TimeoutSegundos"] = "1",
+            ["Modulos:Expediente:Url"] = ExpedienteFalso.Url,
+            ["Modulos:Expediente:TimeoutSegundos"] = "1",
         };
         Ajustar(ajustes);
         foreach (var (clave, valor) in ajustes)
@@ -58,6 +60,8 @@ public class FabricaApi : WebApplicationFactory<Program>, IAsyncLifetime
                 .ConfigurePrimaryHttpMessageHandler(() => new TrabajoSocialFalso());
             servicios.AddHttpClient(nameof(IFarmaciaCliente))
                 .ConfigurePrimaryHttpMessageHandler(() => new FarmaciaFalso());
+            servicios.AddHttpClient(nameof(IExpedienteCliente))
+                .ConfigurePrimaryHttpMessageHandler(() => new ExpedienteFalso());
             AjustarServicios(servicios);
         });
     }

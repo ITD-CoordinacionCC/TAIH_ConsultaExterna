@@ -1,0 +1,28 @@
+{
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/documentos-clinicos",
+    "headers": { "Authorization": { "matches": "Bearer .+" } },
+    "bodyPatterns": [
+      { "matchesJsonPath": "$.data.attributes[?(@.moduloOrigen == 'CE')]" },
+      { "matchesJsonPath": "$.data.attributes.folioReferencia" },
+      { "matchesJsonPath": "$.data.attributes.pacienteUuid" },
+      { "matchesJsonPath": "$.data.attributes.contenido" }
+    ]
+  },
+  "response": {
+    "status": 201,
+    "headers": { "Content-Type": "application/json" },
+    "transformers": ["response-template"],
+    "jsonBody": {
+      "data": {
+        "type": "documentoClinico",
+        "attributes": {
+          "folioDocumento": "EXP-{{jsonPath request.body '$.data.attributes.folioReferencia'}}",
+          "estado": "FIRMADO",
+          "fechaRegistro": "{{jsonPath request.body '$.data.attributes.fechaHora'}}"
+        }
+      }
+    }
+  }
+}

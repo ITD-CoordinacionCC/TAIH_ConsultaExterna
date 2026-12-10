@@ -28,9 +28,9 @@ public static class HistorialPrueba
     private const string Consultas =
         "INSERT INTO consultas (cita_id, tipo, motivo_consulta, padecimiento_actual, tension_arterial_sistolica, " +
         "tension_arterial_diastolica, frecuencia_cardiaca, frecuencia_respiratoria, temperatura, saturacion_oxigeno, " +
-        "peso_kg, talla_cm, exploracion_fisica, estado, inicio_en) " +
+        "peso_kg, talla_cm, exploracion_fisica, estado, inicio_en, " + ConsultasPrueba.ColumnasSembradas + ") " +
         "SELECT ci.id, 'Subsecuente', 'Control', 'Sin cambios', 118, 76, 70, 15, 36.4, 98, 70.00, 165, 'Normal', @estado, " +
-        "COALESCE(@inicio, (h.fecha + e.hora_inicio + INTERVAL '6 hours') AT TIME ZONE 'UTC') " +
+        "COALESCE(@inicio, (h.fecha + e.hora_inicio + INTERVAL '6 hours') AT TIME ZONE 'UTC'), " + ConsultasPrueba.ValoresSembrados + " " +
         "FROM citas ci JOIN espacios e ON e.id = ci.espacio_id JOIN horarios_atencion h ON h.id = e.horario_id " +
         "JOIN medicos m ON m.id = h.medico_id JOIN usuarios u ON u.id = m.usuario_id " +
         "WHERE u.nombre = @medico AND h.fecha = @fecha AND ci.clave_paciente = @paciente";

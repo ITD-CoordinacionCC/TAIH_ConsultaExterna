@@ -734,3 +734,25 @@ Se registran en `peticiones-modulos-enviadas.md` con su contrato propuesto.
 - La página "Cancelar cita" del menú de recepción busca al paciente por su CURP y ofrece todas sus
   citas agendadas, con el campo del motivo. Después de cancelar muestra la confirmación y vuelve a
   cargar la lista, ya sin la cita cancelada.
+- El cierre (CU-19) es `POST api/interna/consultas/{clave}/cierre` con `{ planManejo, fechaSeguimiento }`,
+  solo para el médico de la consulta. El plan de manejo es obligatorio, de hasta 2000 caracteres, y
+  se guarda sin espacios a los lados; la fecha de seguimiento es opcional y debe ser posterior a hoy
+  (400). Responde 200 con la clave, el estado (`CERRADA`), el folio del documento que dio Expediente
+  Clínico y `cerradaEn` en UTC.
+- Cada consulta recibe al iniciarse (CU-09) el folio de su nota, como `CE-NOTA-2026-000001`
+  (`consultas.folio_nota`, script `015-folio-nota.sql`), y el cierre lo manda siempre como
+  `folioReferencia`. Así, si el guardado falla después del envío, el reintento no duplica la nota en
+  Expediente.
+- El cierre bloquea la consulta, revisa sus reglas (existe, es del médico, está abierta, tiene
+  diagnóstico principal y la fecha es válida), envía la nota y, solo si Expediente la acepta, guarda
+  el plan, la fecha, el folio de Expediente y `cerrada_en` (script `016-cierre-consulta.sql`), y pasa
+  la cita a `Atendida`, en una sola transacción.
+- La nota sigue el contrato acordado de ENV-003. Mientras Trabajo Social no dé el `personalUuid` de
+  los médicos, `autorPersonalUuid` lleva la clave pública del médico. La receta, los estudios y las
+  referencias viajan vacíos hasta que existan los CU-17, CU-14 y CU-18. La fecha de seguimiento no
+  viaja en la nota, porque el contrato no la incluye; se guarda para la hoja de indicaciones (CU-20).
+- Si Expediente responde 404 (el paciente no tiene expediente) o 409 (está registrado como
+  fallecido), el cierre responde 400 con ese motivo; si no responde, se pasa del tiempo de espera o
+  falla de otra forma, 503. En todos esos casos la consulta sigue abierta.
+- Toda cita en consulta tiene el botón "Cerrar consulta", que abre la página del CU-19; al cerrar,
+  regresa a la agenda con el folio de Expediente.

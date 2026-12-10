@@ -171,6 +171,59 @@ public static class ConsultasPrueba
         return (string)(await comando.ExecuteScalarAsync())!;
     }
 
+    /// <summary>
+    /// "Estado · plan · fecha de seguimiento · folio de Expediente · cerrada en UTC · estado de la cita"
+    /// ("-" en lo que no tenga) de una consulta cerrada, "Abierta · estado de la cita" de una abierta,
+    /// o "sin consulta", para revisar qué se guardó (CU-19).
+    /// </summary>
+    public static async Task<string> CierreAsync(string cadena, Guid claveConsulta)
+    {
+        await using var conexion = new NpgsqlConnection(cadena);
+        await conexion.OpenAsync();
+        await using var comando = new NpgsqlCommand(
+            "SELECT CASE WHEN co.estado = 'Abierta' THEN 'Abierta · ' || ci.estado ELSE concat_ws(' · ', co.estado, co.plan_manejo, " +
+            "coalesce(to_char(co.fecha_seguimiento, 'YYYY-MM-DD'), '-'), co.folio_expediente, " +
+            "to_char(co.cerrada_en AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"'), ci.estado) END " +
+            "FROM consultas co JOIN citas ci ON ci.id = co.cita_id WHERE co.clave = @clave",
+            conexion);
+        comando.Parameters.AddWithValue("clave", claveConsulta);
+        return await comando.ExecuteScalarAsync() as string ?? "sin consulta";
+    }
+
+    /// <summary>Folio de la nota de la consulta, o nulo si no existe.</summary>
+    public static async Task<string?> FolioNotaAsync(string cadena, Guid claveConsulta)
+    {
+        await using var conexion = new NpgsqlConnection(cadena);
+        await conexion.OpenAsync();
+        await using var comando = new NpgsqlCommand("SELECT folio_nota FROM consultas WHERE clave = @clave", conexion);
+        comando.Parameters.AddWithValue("clave", claveConsulta);
+        return await comando.ExecuteScalarAsync() as string;
+    }
+
+    /// <summary>Clave pública del médico con ese nombre.</summary>
+    public static async Task<Guid> ClaveMedicoAsync(string cadena, string nombre)
+    {
+        await using var conexion = new NpgsqlConnection(cadena);
+        await conexion.OpenAsync();
+        await using var comando = new NpgsqlCommand(
+            "SELECT m.clave FROM medicos m JOIN usuarios u ON u.id = m.usuario_id WHERE u.nombre = @nombre", conexion);
+        comando.Parameters.AddWithValue("nombre", nombre);
+        return (Guid)(await comando.ExecuteScalarAsync())!;
+    }
+
+    /// <summary>Columnas del folio y del cierre (scripts 015 y 016) en las consultas sembradas.</summary>
+    public const string ColumnasSembradas = "folio_nota, plan_manejo, folio_expediente, cerrada_en";
+
+    /// <summary>
+    /// Valores de <see cref="ColumnasSembradas"/> para una consulta sembrada con estado <c>@estado</c>:
+    /// su folio de la secuencia y, si está cerrada, un cierre de 15 minutos después de su inicio.
+    /// </summary>
+    public const string ValoresSembrados =
+        "'CE-NOTA-2026-' || lpad(nextval('consultas_folio_nota')::text, 6, '0'), " +
+        "CASE WHEN @estado = 'Cerrada' THEN 'Plan sembrado' END, " +
+        "CASE WHEN @estado = 'Cerrada' THEN 'EXP-SEMBRADO' END, " +
+        "CASE WHEN @estado = 'Cerrada' THEN TIMESTAMPTZ '2026-12-10 15:10Z' END";
+
     private static async Task<long> ContarAsync(string cadena, string sql, (string Nombre, object Valor) parametro)
     {
         await using var conexion = new NpgsqlConnection(cadena);

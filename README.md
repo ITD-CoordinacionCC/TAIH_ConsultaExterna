@@ -87,6 +87,7 @@ Consulta Externa consume las API externas de otros módulos según los contratos
 |---|---|---|---|
 | Trabajo Social | ENV-001 | `TRABAJO_SOCIAL_URL` | `simuladores/trabajo-social` |
 | Farmacia | ENV-004 | `FARMACIA_URL` | `simuladores/farmacia` |
+| Expediente Clínico | ENV-003 | `EXPEDIENTE_URL` | `simuladores/expediente` |
 
 - El tiempo de espera va en `appsettings.json` (`Modulos:<Modulo>:TimeoutSegundos`); la URL, solo
   en variables de entorno.
@@ -94,7 +95,9 @@ Consulta Externa consume las API externas de otros módulos según los contratos
   hospital: `sub` `consulta-externa`, `modulo` `CE` y `rol` `SERVICIO`.
 - Si el otro módulo no responde, falla, se pasa del tiempo de espera o regresa un cuerpo que no
   sigue el contrato, la API responde 503. La excepción es la existencia de un medicamento (FAR-2):
-  si Farmacia no la informa, la búsqueda sigue y esa existencia queda como no disponible.
+  si Farmacia no la informa, la búsqueda sigue y esa existencia queda como no disponible. Y si
+  Expediente Clínico rechaza la nota porque el paciente no tiene expediente (404) o está registrado
+  como fallecido (409), el cierre de la consulta responde 400 con ese motivo.
 - Mientras un módulo no esté disponible, su URL apunta a un simulador de WireMock
   (`wiremock/wiremock:3.13.2`) que responde según el contrato. Los simuladores se levantan con
   `COMPOSE_PROFILES=simuladores` en `.env`. Cuando el módulo real esté disponible, solo cambia su
@@ -107,8 +110,12 @@ Consulta Externa consume las API externas de otros módulos según los contratos
   un texto que contenga "parac"), con existencia, y Metformina ("metf"), sin existencia. Cualquier
   otra búsqueda regresa una lista vacía. Sigue el JSON supuesto de ENV-004, que Farmacia aún no
   confirma.
+- El simulador de Expediente Clínico (`http://simulador-expediente:8080/`) acepta toda nota de
+  Consulta Externa con el contrato acordado de ENV-003 y responde 201 con el folio
+  `EXP-<folioReferencia>`.
 - Las pruebas nunca llaman a otro módulo ni a un simulador: la `WebApplicationFactory` reemplaza
-  el handler de cada cliente por uno falso (`TrabajoSocialFalso.cs` y `FarmaciaFalso.cs`, en
+  el handler de cada cliente por uno falso (`TrabajoSocialFalso.cs`, `FarmaciaFalso.cs` y
+  `ExpedienteFalso.cs`, en
   `ConsultaExterna.Api.Test/Helpers/`) que responde según el contrato, incluidas las fallas.
 
 ## Pruebas
@@ -138,7 +145,7 @@ El despliegue se omite mientras no exista la variable `DEPLOY_HOST`. Se configur
 
 - **Variables:** `DEPLOY_HOST`, `DEPLOY_PORT`, `DEPLOY_USER`, `DEPLOY_PATH`, `API_PUERTO`,
   `WEB_PUERTO`, `DB_PRINCIPAL_PUERTO`, `DB_REPLICA_PUERTO`, `COMPOSE_PROFILES`,
-  `TRABAJO_SOCIAL_URL` y `FARMACIA_URL`.
+  `TRABAJO_SOCIAL_URL`, `FARMACIA_URL` y `EXPEDIENTE_URL`.
 - **Secrets:** `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`, `POSTGRES_DB`, `POSTGRES_USER`,
   `POSTGRES_PASSWORD`, `DB_APP_USUARIO`, `DB_APP_CONTRASENA`, `REPLICACION_USUARIO`,
   `REPLICACION_CONTRASENA`, `JWT_LLAVE_FIRMA` y `USUARIOS_INICIALES`.

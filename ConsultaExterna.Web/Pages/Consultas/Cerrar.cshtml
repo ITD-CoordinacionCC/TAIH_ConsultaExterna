@@ -1,0 +1,41 @@
+@page
+@model ConsultaExterna.Web.Pages.Consultas.CerrarModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "Cerrar consulta";
+}
+
+<h1 class="h3 mb-4">Cerrar consulta</h1>
+@if (Model.Cita is { } cita)
+{
+    <dl class="row">
+        <dt class="col-sm-3">Paciente</dt>
+        <dd class="col-sm-9">@cita.NombrePaciente</dd>
+        <dt class="col-sm-3">Cita</dt>
+        <dd class="col-sm-9">@cita.HoraInicio.ToString("HH:mm", CultureInfo.InvariantCulture) a @cita.HoraFin.ToString("HH:mm", CultureInfo.InvariantCulture) · @cita.Consultorio.Nombre</dd>
+    </dl>
+}
+<p class="text-body-secondary">Al cerrarla, la consulta se integra al expediente clínico del paciente y ya no admite cambios.</p>
+<form method="post">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="ClaveConsulta" />
+    <div class="row g-3">
+        <div class="col-12">
+            <label asp-for="Entrada.PlanManejo" class="form-label"></label>
+            <textarea asp-for="Entrada.PlanManejo" class="form-control" rows="5" maxlength="@EntradaCierre.LongitudPlan"></textarea>
+            <div class="form-text">Indicaciones y recomendaciones no farmacológicas.</div>
+            <span asp-validation-for="Entrada.PlanManejo" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Entrada.FechaSeguimiento" class="form-label"></label>
+            <input asp-for="Entrada.FechaSeguimiento" type="date" class="form-control" />
+            <div class="form-text">Opcional; posterior a hoy.</div>
+            <span asp-validation-for="Entrada.FechaSeguimiento" class="text-danger small"></span>
+        </div>
+    </div>
+
+    <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-success">Cerrar consulta</button>
+        <a class="btn btn-outline-secondary" asp-page="/Agenda/Index">Volver a mi agenda</a>
+    </div>
+</form>

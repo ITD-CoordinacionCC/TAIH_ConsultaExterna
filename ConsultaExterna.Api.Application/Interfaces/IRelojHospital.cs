@@ -6,4 +6,7 @@ public interface IRelojHospital
     DateTime AhoraLocal();
 
     DateTimeOffset AhoraUtc();
+
+    /// <summary>Un instante en el reloj local del hospital.</summary>
+    DateTime ALocal(DateTimeOffset momento);
 }

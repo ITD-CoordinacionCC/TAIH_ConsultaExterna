@@ -29,4 +29,5 @@ public static class Longitudes
     public const int DescripcionAccionPreventiva = 500;
     public const int ResultadoAccionPreventiva = 200;
     public const int MotivoCancelacion = 200;
+    public const int Folio = 30;
 }

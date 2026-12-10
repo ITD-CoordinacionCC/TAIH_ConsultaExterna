@@ -24,4 +24,24 @@ public sealed class ConsultasRollbackTests(FabricaApiConFalla fabrica) : IClassF
         Assert.Equal("EnEspera · 2026-12-10T14:45:00Z", await ConsultasPrueba.EstadoCitaAsync(fabrica.CadenaConexion, claveCita));
         Assert.Equal("sin consulta", await ConsultasPrueba.ConsultaDeCitaAsync(fabrica.CadenaConexion, claveCita));
     }
+
+    /// <summary>
+    /// Expediente recibe la nota y el repositorio falla al pasar la cita a Atendida: la consulta sigue
+    /// abierta y la cita en consulta. El reintento mandará el mismo folio, que Expediente ya tiene.
+    /// </summary>
+    [Theory]
+    [InlineData(UsuariosPrueba.MedicoCierre, CierrePrueba.Rollback)]
+    public async Task CerrarConsulta_SiFallaAMitadDelGuardado_LaConsultaSigueAbierta(string usuario, string hora)
+    {
+        var claveConsulta = await ClavesConsulta.ClaveAsync(fabrica.CadenaConexion, UsuariosPrueba.MedicoDelCierre, hora);
+        var cliente = new ApiCliente(fabrica.CreateClient());
+        await cliente.AutenticarAsync(usuario);
+
+        using var respuesta = await cliente.PostJsonAsync(Rutas.Cierre(claveConsulta), new { planManejo = "Reposo" });
+
+        Assert.Equal(HttpStatusCode.InternalServerError, respuesta.StatusCode);
+        Assert.Equal([MensajesError.ErrorInesperado], await ApiCliente.LeerErroresAsync(respuesta));
+        Assert.Equal("Abierta · EnConsulta", await ConsultasPrueba.CierreAsync(fabrica.CadenaConexion, claveConsulta));
+        Assert.NotNull(ExpedienteFalso.Nota((await ConsultasPrueba.FolioNotaAsync(fabrica.CadenaConexion, claveConsulta))!));
+    }
 }

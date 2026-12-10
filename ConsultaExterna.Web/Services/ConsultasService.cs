@@ -32,6 +32,15 @@ public sealed class ConsultasService(HttpClient http) : IConsultasService
         return await LectorRespuestas.LeerAsync<NotaEvolucionRegistradaModel>(respuesta, cancellationToken);
     }
 
+    public async Task<ResultadoApi<ConsultaCerradaModel>> CerrarAsync(
+        Guid claveConsulta,
+        CerrarConsultaModel cierre,
+        CancellationToken cancellationToken)
+    {
+        using var respuesta = await http.PostAsJsonAsync(RutasApi.Cierre(claveConsulta), cierre, cancellationToken);
+        return await LectorRespuestas.LeerAsync<ConsultaCerradaModel>(respuesta, cancellationToken);
+    }
+
     public async Task<ResultadoApi<AccionPreventivaRegistradaModel>> RegistrarAccionPreventivaAsync(
         Guid claveConsulta,
         RegistrarAccionPreventivaModel accion,
