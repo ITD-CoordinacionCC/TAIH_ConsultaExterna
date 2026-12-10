@@ -2,7 +2,7 @@ namespace ConsultaExterna.Api.Domain.dtos.responses;
 
 /// <summary>
 /// Hoja de indicaciones de una consulta cerrada (CU-20), para el paciente y su familia: quién lo
-/// atendió y cuándo (UTC), sus diagnósticos, el plan de manejo y la fecha sugerida de seguimiento.
+/// atendió y cuándo (UTC), sus diagnósticos, el plan de manejo, la receta y la fecha sugerida de seguimiento.
 /// </summary>
 public sealed record HojaIndicacionesResponse(
     Guid Clave,
@@ -14,8 +14,8 @@ public sealed record HojaIndicacionesResponse(
     string PlanManejo,
     DateOnly? FechaSeguimiento)
 {
-    /// <summary>La receta con su folio y su estado en Farmacia; la agrega el CU-17, mientras tanto es nula.</summary>
-    public object? Receta { get; init; }
+    /// <summary>La receta con sus folios y su estado en Farmacia (CU-17); nula si la consulta no tiene.</summary>
+    public RecetaResumenResponse? Receta { get; init; }
 
     /// <summary>Los estudios solicitados; los agrega el CU-14, mientras tanto la lista está vacía.</summary>
     public List<object> EstudiosSolicitados { get; init; } = [];

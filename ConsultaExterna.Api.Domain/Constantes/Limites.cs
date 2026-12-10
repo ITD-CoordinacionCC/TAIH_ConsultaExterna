@@ -31,6 +31,18 @@ public static class Limites
     public const int TallaMinimaCm = 30;
     public const int TallaMaximaCm = 250;
 
+    /// <summary>Partidas de una receta (CU-17).</summary>
+    public const int PartidasMinimas = 1;
+    public const int PartidasMaximas = 5;
+
+    /// <summary>Cada cuántas horas se toma un medicamento.</summary>
+    public const int FrecuenciaHorasMinima = 1;
+    public const int FrecuenciaHorasMaxima = 24;
+    public const int DuracionDiasMinima = 1;
+    public const int DuracionDiasMaxima = 365;
+    public const int CantidadMinima = 1;
+    public const int CantidadMaxima = 99;
+
     /// <summary>Días que puede abarcar el rango de los indicadores de oportunidad (CU-21), contando el inicio y el fin.</summary>
     public const int DiasIndicadores = 31;
 }

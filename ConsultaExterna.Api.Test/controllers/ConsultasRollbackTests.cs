@@ -44,4 +44,27 @@ public sealed class ConsultasRollbackTests(FabricaApiConFalla fabrica) : IClassF
         Assert.Equal("Abierta · EnConsulta", await ConsultasPrueba.CierreAsync(fabrica.CadenaConexion, claveConsulta));
         Assert.NotNull(ExpedienteFalso.Nota((await ConsultasPrueba.FolioNotaAsync(fabrica.CadenaConexion, claveConsulta))!));
     }
+
+    /// <summary>
+    /// Farmacia recibe la receta y el repositorio falla al guardar la segunda partida: no queda ni la
+    /// receta ni sus partidas. El reintento mandará el mismo folio, que Farmacia ya tiene.
+    /// </summary>
+    [Theory]
+    [InlineData(UsuariosPrueba.MedicoReceta, RecetaPrueba.Rollback)]
+    public async Task EmitirReceta_SiFallaAMitadDelGuardado_NoQuedaLaReceta(string usuario, string hora)
+    {
+        var claveConsulta = await ClavesConsulta.ClaveAsync(fabrica.CadenaConexion, UsuariosPrueba.MedicoDeLaReceta, hora);
+        var cliente = new ApiCliente(fabrica.CreateClient());
+        await cliente.AutenticarAsync(usuario);
+
+        using var respuesta = await cliente.PostJsonAsync(
+            Rutas.Receta(claveConsulta),
+            RecetaControllerTests.Cuerpo(FarmaciaFalso.ClaveMetformina + "|850 mg|ORAL|12|30|2;" + FarmaciaFalso.ClaveParacetamol + "|500 mg|ORAL|8|5|1"));
+
+        Assert.Equal(HttpStatusCode.InternalServerError, respuesta.StatusCode);
+        Assert.Equal([MensajesError.ErrorInesperado], await ApiCliente.LeerErroresAsync(respuesta));
+        Assert.Equal("sin receta", await ConsultasPrueba.RecetaAsync(fabrica.CadenaConexion, claveConsulta));
+        Assert.NotNull(FarmaciaFalso.Receta(
+            RecetaControllerTests.FolioReceta(await ConsultasPrueba.FolioNotaAsync(fabrica.CadenaConexion, claveConsulta))));
+    }
 }

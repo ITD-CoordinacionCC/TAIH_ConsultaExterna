@@ -32,11 +32,12 @@ public sealed class CierreConsultaControllerTests(FabricaApi fabrica) : IClassFi
     [InlineData(Medico, C.Completa, " " + Plan + " ", "2027-01-10", HttpStatusCode.OK,
         "CERRADA EXP-" + Folio + " 2026-12-10T15:00:00Z",
         "Cerrada · " + Plan + " · 2027-01-10 · EXP-" + Folio + " · 2026-12-10T15:00:00Z · Atendida",
-        Nota + "SUBSECUENTE · " + Valoracion + " · E11.9 PRINCIPAL DEFINITIVO, I10 SECUNDARIO PRESUNTIVO · SIN_CAMBIOS · ORIENTACION · " + Plan)]
+        Nota + "SUBSECUENTE · " + Valoracion + " · E11.9 PRINCIPAL DEFINITIVO, I10 SECUNDARIO PRESUNTIVO · SIN_CAMBIOS · ORIENTACION · " + Plan +
+        " · " + RecetaPrueba.FolioCierre + ": 010.000.1042.00 850 mg ORAL Cada 12 horas 30d x2; 010.000.0429.00 100 mcg INHALADA Cada hora 1d x1")]
     [InlineData(Medico, C.PrimeraVez, "Reposo", null, HttpStatusCode.OK,
         "CERRADA EXP-" + Folio + " 2026-12-10T15:00:00Z",
         "Cerrada · Reposo · - · EXP-" + Folio + " · 2026-12-10T15:00:00Z · Atendida",
-        Nota + "PRIMERA_VEZ · " + Valoracion + " · E11.9 PRINCIPAL DEFINITIVO · sin nota · sin acciones · Reposo")]
+        Nota + "PRIMERA_VEZ · " + Valoracion + " · E11.9 PRINCIPAL DEFINITIVO · sin nota · sin acciones · Reposo · sin receta")]
     [InlineData(Medico, C.SinPrincipal, Plan, null, HttpStatusCode.BadRequest, MensajesError.SinDiagnosticoPrincipal, Abierta, NoEnviada)]
     [InlineData(Medico, C.SinPrincipal, " ", null, HttpStatusCode.BadRequest, "El campo planManejo es obligatorio.", Abierta, NoEnviada)]
     [InlineData(Medico, C.Cerrada, Plan, null, HttpStatusCode.BadRequest, MensajesError.ConsultaCerrada,
@@ -105,7 +106,7 @@ public sealed class CierreConsultaControllerTests(FabricaApi fabrica) : IClassFi
 
     /// <summary>
     /// Lo esencial de la nota que recibió Expediente con ese folio, o "no enviada". Revisa además que
-    /// lleve al paciente del cierre, al médico como autor, la receta nula y sin estudios ni referencias.
+    /// lleve al paciente del cierre, al médico como autor y sin estudios ni referencias.
     /// </summary>
     private async Task<string> ResumirNotaAsync(string folio)
     {
@@ -119,7 +120,6 @@ public sealed class CierreConsultaControllerTests(FabricaApi fabrica) : IClassFi
             await ConsultasPrueba.ClaveMedicoAsync(fabrica.CadenaConexion, UsuariosPrueba.MedicoDelCierre),
             nota.GetProperty("autorPersonalUuid").GetGuid());
         var contenido = nota.GetProperty("contenido");
-        Assert.Equal(JsonValueKind.Null, contenido.GetProperty("receta").ValueKind);
         Assert.Equal(0, contenido.GetProperty("estudiosSolicitados").GetArrayLength() + contenido.GetProperty("referencias").GetArrayLength());
 
         var signos = contenido.GetProperty("signosVitales");
@@ -141,6 +141,15 @@ public sealed class CierreConsultaControllerTests(FabricaApi fabrica) : IClassFi
             string.Join(", ", diagnosticos),
             evolucion.ValueKind == JsonValueKind.Null ? "sin nota" : evolucion.GetProperty("respuestaTratamiento").GetString(),
             acciones.Count == 0 ? "sin acciones" : string.Join(", ", acciones),
-            contenido.GetProperty("planManejo").GetString());
+            contenido.GetProperty("planManejo").GetString(),
+            ResumirReceta(contenido.GetProperty("receta")));
     }
+
+    /// <summary>"folio: partidas" de la receta de la nota, cada partida como "clave dosis VÍA frecuencia Nd xN", o "sin receta".</summary>
+    private static string ResumirReceta(JsonElement receta) => receta.ValueKind == JsonValueKind.Null
+        ? "sin receta"
+        : $"{receta.GetProperty("folio").GetString()}: " + string.Join("; ", receta.GetProperty("partidas").EnumerateArray().Select(partida =>
+            $"{partida.GetProperty("claveCuadroBasico").GetString()} {partida.GetProperty("dosis").GetString()} " +
+            $"{partida.GetProperty("viaAdministracion").GetString()} {partida.GetProperty("frecuencia").GetString()} " +
+            $"{partida.GetProperty("duracionDias").GetInt32()}d x{partida.GetProperty("cantidad").GetInt32()}"));
 }

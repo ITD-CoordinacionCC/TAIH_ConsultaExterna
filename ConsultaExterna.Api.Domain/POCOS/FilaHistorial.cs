@@ -6,7 +6,7 @@ namespace ConsultaExterna.Api.Domain.POCOS;
 /// Una consulta del historial con uno de sus diagnósticos (CU-13): una fila por diagnóstico, o una
 /// sola con los datos del diagnóstico nulos si la consulta no tiene ninguno.
 /// </summary>
-public sealed class FilaHistorial
+public sealed class FilaHistorial : ConRecetaLeida
 {
     public Guid Clave { get; init; }
 

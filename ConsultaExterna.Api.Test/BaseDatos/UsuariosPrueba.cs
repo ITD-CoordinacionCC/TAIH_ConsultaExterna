@@ -72,6 +72,9 @@ public static class UsuariosPrueba
     public const string RecepcionWebIndicadores = "recepcion.web.indicadores";
     public const string MedicoIndicadoresPediatria = "medico.indicadores.pediatria";
     public const string MedicoIndicadoresTrauma = "medico.indicadores.trauma";
+    public const string MedicoReceta = "medico.receta";
+    public const string RecepcionReceta = "recepcion.receta";
+    public const string RecepcionWebReceta = "recepcion.web.receta";
     public const string RecepcionMedicamentos = "recepcion.medicamentos";
 
     public const string RecepcionWeb = "recepcion.web";
@@ -123,6 +126,8 @@ public static class UsuariosPrueba
     public const string MedicaDeLaHoja = "Irene Ocampo Pineda";
     public const string MedicaIndicadoresPediatria = "Inés Robles Tapia";
     public const string MedicoIndicadoresTraumaNombre = "Jorge Salas Ugalde";
+    public const string MedicoDeLaReceta = "Hugo Prieto Salas";
+    public const string CedulaMedicoReceta = "1000022";
 
     private static readonly List<(string Usuario, string Rol, string Nombre)> Usuarios =
     [
@@ -216,6 +221,9 @@ public static class UsuariosPrueba
         (RecepcionWebIndicadores, Roles.Recepcion, "Hilda Nava Orozco"),
         (MedicoIndicadoresPediatria, Roles.Medico, MedicaIndicadoresPediatria),
         (MedicoIndicadoresTrauma, Roles.Medico, MedicoIndicadoresTraumaNombre),
+        (MedicoReceta, Roles.Medico, MedicoDeLaReceta),
+        (RecepcionReceta, Roles.Recepcion, "Carmen Esparza Fierro"),
+        (RecepcionWebReceta, Roles.Recepcion, "Daniel Fuentes Galindo"),
         (RecepcionMedicamentos, Roles.Recepcion, "Fátima Lugo Ríos"),
         (MedicoWebMedicamentos, Roles.Medico, "Gael Ponce Vidal"),
         (RecepcionWebMedicamentos, Roles.Recepcion, "Hilda Cano Ruiz"),
@@ -246,6 +254,7 @@ public static class UsuariosPrueba
         (MedicoHoja, "1000021", "Cardiología"),
         (MedicoIndicadoresPediatria, "1000023", "Pediatría"),
         (MedicoIndicadoresTrauma, "1000024", "Traumatología y Ortopedia"),
+        (MedicoReceta, CedulaMedicoReceta, "Medicina General"),
     ];
 
     public static async Task InsertarAsync(NpgsqlConnection conexion)

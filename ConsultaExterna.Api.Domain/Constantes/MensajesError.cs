@@ -11,6 +11,7 @@ public static class MensajesError
     public const string LimiteExcedido = "Se superó el límite de solicitudes. Intenta más tarde.";
     public const string ErrorInesperado = "Ocurrió un error inesperado.";
     public const string Rango = "El campo {0} debe estar entre {1} y {2}.";
+    public const string CantidadElementos = "El campo {0} debe tener entre {1} y {2} elementos.";
     public const string HorarioPasado = "La fecha y la hora de inicio ya pasaron.";
     public const string HoraFinNoPosterior = "La hora de fin debe ser posterior a la hora de inicio.";
     public const string DuracionNoDivide = "La duración de cada espacio debe dividir exacto el horario.";
@@ -30,6 +31,10 @@ public static class MensajesError
     public const string CitaNoAgendada = "La cita no está agendada.";
     public const string CitaNoEsDeHoy = "La cita no es de hoy.";
     public const string FarmaciaNoDisponible = "Farmacia no está disponible. Intenta más tarde.";
+    public const string RecetaDuplicada = "La consulta ya tiene receta.";
+
+    /// <summary><c>{0}</c> es el motivo que dio Farmacia.</summary>
+    public const string RecetaRechazada = "Farmacia rechazó la receta: {0}";
     public const string ValorNoPermitido = "El campo {0} no tiene un valor permitido.";
     public const string DiastolicaNoMenor = "La tensión arterial diastólica debe ser menor que la sistólica.";
     public const string CitaDeOtroMedico = "La cita es de otro médico.";

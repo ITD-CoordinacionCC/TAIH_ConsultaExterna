@@ -18,6 +18,7 @@ public sealed class HistorialModel(IConsultasService consultas, RelojHospital re
     public const int TamanoPagina = 10;
     public const string SinConsultas = "El paciente no tiene consultas en esta página.";
     public const string SinDiagnosticos = "—";
+    public const string SinReceta = "—";
     private const string FormatoFecha = "dd/MM/yyyy HH:mm";
 
     /// <summary>Texto de cada estado y tipo de diagnóstico que manda la API.</summary>
@@ -58,6 +59,7 @@ public sealed class HistorialModel(IConsultasService consultas, RelojHospital re
         consulta.NombreMedico,
         Diagnosticos(consulta.Diagnosticos),
         Texto(consulta.Estado),
+        consulta.Receta is { } receta ? TextoReceta.De(receta) : SinReceta,
         consulta.Estado == Cerrada ? consulta.Clave : null);
 
     /// <summary>Los diagnósticos como "código descripción (tipo)", separados por comas, o una raya si no hay.</summary>
@@ -71,4 +73,4 @@ public sealed class HistorialModel(IConsultasService consultas, RelojHospital re
 }
 
 /// <summary>Una consulta del historial lista para mostrarse; solo la cerrada tiene hoja de indicaciones (CU-20).</summary>
-public sealed record FilaHistorial(string Fecha, string Medico, string Diagnosticos, string Estado, Guid? ClaveHoja);
+public sealed record FilaHistorial(string Fecha, string Medico, string Diagnosticos, string Estado, string Receta, Guid? ClaveHoja);

@@ -190,6 +190,25 @@ public static class ConsultasPrueba
         return await comando.ExecuteScalarAsync() as string ?? "sin consulta";
     }
 
+    /// <summary>
+    /// "folio · folio de Farmacia · estado · emitida en UTC · partidas" de la receta de la consulta,
+    /// con cada partida como "clave dosis vía c/Nh Nd xN" y separadas por "; ", o "sin receta" (CU-17).
+    /// </summary>
+    public static async Task<string> RecetaAsync(string cadena, Guid claveConsulta)
+    {
+        await using var conexion = new NpgsqlConnection(cadena);
+        await conexion.OpenAsync();
+        await using var comando = new NpgsqlCommand(
+            "SELECT concat_ws(' · ', r.folio, r.folio_farmacia, r.estado, " +
+            "to_char(r.emitida_en AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"'), " +
+            "(SELECT string_agg(format('%s %s %s c/%sh %sd x%s', p.clave_medicamento, p.dosis, p.via_administracion, " +
+            "p.frecuencia_horas, p.duracion_dias, p.cantidad), '; ' ORDER BY p.id) FROM partidas_receta p WHERE p.receta_id = r.id)) " +
+            "FROM recetas r JOIN consultas co ON co.id = r.consulta_id WHERE co.clave = @clave",
+            conexion);
+        comando.Parameters.AddWithValue("clave", claveConsulta);
+        return await comando.ExecuteScalarAsync() as string ?? "sin receta";
+    }
+
     /// <summary>Folio de la nota de la consulta, o nulo si no existe.</summary>
     public static async Task<string?> FolioNotaAsync(string cadena, Guid claveConsulta)
     {

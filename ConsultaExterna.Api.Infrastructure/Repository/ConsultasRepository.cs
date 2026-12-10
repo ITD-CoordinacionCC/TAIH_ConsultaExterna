@@ -29,9 +29,9 @@ public sealed class ConsultasRepository : Repository<Consulta>, IConsultasReposi
     private static readonly string SiguienteNumeroNota = $"SELECT nextval('{SecuenciaFolioNota}')";
 
     /// <summary>
-    /// Cuatro lecturas en un solo viaje: la consulta con su paciente, médico y especialidad; sus
-    /// diagnósticos, el principal primero; su nota de evolución, si tiene; y sus acciones preventivas
-    /// en orden de registro.
+    /// Seis lecturas en un solo viaje: la consulta con su paciente, médico y especialidad; sus
+    /// diagnósticos, el principal primero; su nota de evolución, si tiene; sus acciones preventivas
+    /// en orden de registro; y el folio de su receta, si tiene, con sus partidas.
     /// </summary>
     private static readonly string ConsultaNota =
         $"SELECT ci.{Id} AS {nameof(FilaNota.CitaId)}, co.{CO.FolioNota.Nombre}, " +
@@ -62,7 +62,13 @@ public sealed class ConsultasRepository : Repository<Consulta>, IConsultasReposi
         $"{AccionPreventiva.Columnas.Descripcion.Nombre} AS {nameof(FilaAccion.Descripcion)}, " +
         $"{AccionPreventiva.Columnas.Resultado.Nombre} AS {nameof(FilaAccion.Resultado)} " +
         $"FROM {AccionPreventiva.Tabla} WHERE {AccionPreventiva.Columnas.ConsultaId.Nombre} = @{IdConsulta.Nombre} " +
-        $"ORDER BY {AccionPreventiva.Columnas.RegistradaEn.Nombre}, {Id}";
+        $"ORDER BY {AccionPreventiva.Columnas.RegistradaEn.Nombre}, {Id}; " +
+        $"SELECT {Receta.Columnas.Folio.Nombre} FROM {Receta.Tabla} WHERE {Receta.Columnas.ConsultaId.Nombre} = @{IdConsulta.Nombre}; " +
+        $"SELECT p.{PartidaReceta.Columnas.ClaveMedicamento.Nombre}, p.{PartidaReceta.Columnas.Dosis.Nombre}, " +
+        $"p.{PartidaReceta.Columnas.ViaAdministracion.Nombre}, p.{PartidaReceta.Columnas.FrecuenciaHoras.Nombre}, " +
+        $"p.{PartidaReceta.Columnas.DuracionDias.Nombre}, p.{PartidaReceta.Columnas.Cantidad.Nombre} " +
+        $"FROM {PartidaReceta.Tabla} p JOIN {Receta.Tabla} r ON r.{Id} = p.{PartidaReceta.Columnas.RecetaId.Nombre} " +
+        $"WHERE r.{Receta.Columnas.ConsultaId.Nombre} = @{IdConsulta.Nombre} ORDER BY p.{Id}";
 
     private static readonly string ActualizacionCierre =
         $"UPDATE {Consulta.Tabla} SET {CO.Estado.Nombre} = @{CO.Estado.Nombre}, {CO.PlanManejo.Nombre} = @{CO.PlanManejo.Nombre}, " +
@@ -84,7 +90,10 @@ public sealed class ConsultasRepository : Repository<Consulta>, IConsultasReposi
         $"SELECT co.{Clave}, co.{CO.InicioEn.Nombre}, u.{Usuario.Columnas.Nombre.Nombre} AS {nameof(FilaHistorial.NombreMedico)}, " +
         $"co.{CO.Estado.Nombre}, x.{Cie10.Columnas.Codigo.Nombre} AS {nameof(FilaHistorial.CodigoCie10)}, " +
         $"x.{Cie10.Columnas.Descripcion.Nombre} AS {nameof(FilaHistorial.DescripcionCie10)}, " +
-        $"d.{Diagnostico.Columnas.Tipo.Nombre} AS {nameof(FilaHistorial.TipoDiagnostico)} " +
+        $"d.{Diagnostico.Columnas.Tipo.Nombre} AS {nameof(FilaHistorial.TipoDiagnostico)}, " +
+        $"r.{Receta.Columnas.Folio.Nombre} AS {nameof(ConRecetaLeida.RecetaFolio)}, " +
+        $"r.{Receta.Columnas.FolioFarmacia.Nombre} AS {nameof(ConRecetaLeida.RecetaFolioFarmacia)}, " +
+        $"r.{Receta.Columnas.Estado.Nombre} AS {nameof(ConRecetaLeida.RecetaEstado)} " +
         $"FROM (SELECT co.{Id}, co.{Clave}, co.{CO.InicioEn.Nombre}, co.{CO.Estado.Nombre}, ci.{Cita.Columnas.EspacioId.Nombre} " +
         $"FROM {Consulta.Tabla} co JOIN {Cita.Tabla} ci ON ci.{Id} = co.{CO.CitaId.Nombre} " +
         $"WHERE ci.{Cita.Columnas.ClavePaciente.Nombre} = @{Cita.Columnas.ClavePaciente.Nombre} " +
@@ -95,6 +104,7 @@ public sealed class ConsultasRepository : Repository<Consulta>, IConsultasReposi
         $"JOIN {Usuario.Tabla} u ON u.{Id} = m.{Medico.Columnas.UsuarioId.Nombre} " +
         $"LEFT JOIN {Diagnostico.Tabla} d ON d.{Diagnostico.Columnas.ConsultaId.Nombre} = co.{Id} " +
         $"LEFT JOIN {Cie10.Tabla} x ON x.{Id} = d.{Diagnostico.Columnas.Cie10Id.Nombre} " +
+        $"LEFT JOIN {Receta.Tabla} r ON r.{Receta.Columnas.ConsultaId.Nombre} = co.{Id} " +
         $"ORDER BY co.{CO.InicioEn.Nombre} DESC, co.{Id} DESC, d.{Diagnostico.Columnas.Tipo.Nombre}, x.{Cie10.Columnas.Codigo.Nombre}";
 
     public async Task<List<FilaHistorial>> ListarHistorialAsync(
@@ -118,13 +128,17 @@ public sealed class ConsultasRepository : Repository<Consulta>, IConsultasReposi
         $"SELECT co.{CO.Estado.Nombre}, ci.{Cita.Columnas.NombrePaciente.Nombre}, " +
         $"u.{Usuario.Columnas.Nombre.Nombre} AS {nameof(HojaIndicaciones.NombreMedico)}, " +
         $"s.{Especialidad.Columnas.Nombre.Nombre} AS {nameof(HojaIndicaciones.Especialidad)}, co.{CO.InicioEn.Nombre}, " +
-        $"co.{CO.PlanManejo.Nombre}, co.{CO.FechaSeguimiento.Nombre} " +
+        $"co.{CO.PlanManejo.Nombre}, co.{CO.FechaSeguimiento.Nombre}, " +
+        $"r.{Receta.Columnas.Folio.Nombre} AS {nameof(ConRecetaLeida.RecetaFolio)}, " +
+        $"r.{Receta.Columnas.FolioFarmacia.Nombre} AS {nameof(ConRecetaLeida.RecetaFolioFarmacia)}, " +
+        $"r.{Receta.Columnas.Estado.Nombre} AS {nameof(ConRecetaLeida.RecetaEstado)} " +
         $"FROM {Consulta.Tabla} co JOIN {Cita.Tabla} ci ON ci.{Id} = co.{CO.CitaId.Nombre} " +
         $"JOIN {Espacio.Tabla} e ON e.{Id} = ci.{Cita.Columnas.EspacioId.Nombre} " +
         $"JOIN {HorarioAtencion.Tabla} h ON h.{Id} = e.{E.HorarioId.Nombre} " +
         $"JOIN {Medico.Tabla} m ON m.{Id} = h.{H.MedicoId.Nombre} " +
         $"JOIN {Usuario.Tabla} u ON u.{Id} = m.{Medico.Columnas.UsuarioId.Nombre} " +
         $"JOIN {Especialidad.Tabla} s ON s.{Id} = m.{Medico.Columnas.EspecialidadId.Nombre} " +
+        $"LEFT JOIN {Receta.Tabla} r ON r.{Receta.Columnas.ConsultaId.Nombre} = co.{Id} " +
         $"WHERE co.{Clave} = @{Clave}; " +
         $"SELECT x.{Cie10.Columnas.Codigo.Nombre} AS {nameof(DiagnosticoHoja.CodigoCie10)}, " +
         $"x.{Cie10.Columnas.Descripcion.Nombre} AS {nameof(DiagnosticoHoja.Descripcion)}, " +
@@ -176,6 +190,8 @@ public sealed class ConsultasRepository : Repository<Consulta>, IConsultasReposi
         var diagnosticos = await lector.ReadAsync<FilaDiagnostico>();
         var evolucion = await lector.ReadSingleOrDefaultAsync<FilaEvolucion>();
         var acciones = await lector.ReadAsync<FilaAccion>();
+        var folioReceta = await lector.ReadSingleOrDefaultAsync<string>();
+        var partidas = await lector.ReadAsync<FilaPartida>();
         return new NotaConsulta
         {
             CitaId = fila.CitaId,
@@ -188,6 +204,7 @@ public sealed class ConsultasRepository : Repository<Consulta>, IConsultasReposi
             Diagnosticos = [.. diagnosticos.Select(diagnostico => diagnostico.ADiagnostico())],
             NotaEvolucion = evolucion?.AEvolucion(),
             AccionesPreventivas = [.. acciones.Select(accion => accion.AAccion())],
+            Receta = folioReceta is null ? null : new RecetaNota(folioReceta, [.. partidas.Select(partida => partida.APartida())]),
         };
     }
 
@@ -291,5 +308,23 @@ public sealed class ConsultasRepository : Repository<Consulta>, IConsultasReposi
         public string? Resultado { get; init; }
 
         public AccionPreventivaNota AAccion() => new(Enum.Parse<TipoAccionPreventiva>(Tipo), Descripcion, Resultado);
+    }
+
+    private sealed class FilaPartida
+    {
+        public string ClaveMedicamento { get; init; } = string.Empty;
+
+        public string Dosis { get; init; } = string.Empty;
+
+        public string ViaAdministracion { get; init; } = string.Empty;
+
+        public short FrecuenciaHoras { get; init; }
+
+        public short DuracionDias { get; init; }
+
+        public short Cantidad { get; init; }
+
+        public NuevaPartida APartida() => new(
+            ClaveMedicamento, Dosis, Enum.Parse<Domain.Enums.ViaAdministracion>(ViaAdministracion), FrecuenciaHoras, DuracionDias, Cantidad);
     }
 }

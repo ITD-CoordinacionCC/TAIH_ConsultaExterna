@@ -30,4 +30,9 @@ public static class Longitudes
     public const int ResultadoAccionPreventiva = 200;
     public const int MotivoCancelacion = 200;
     public const int Folio = 30;
+    public const int ClaveMedicamento = 20;
+    public const int CedulaProfesional = 20;
+    public const int Dosis = 50;
+    public const int ViaAdministracion = 15;
+    public const int EstadoReceta = 20;
 }

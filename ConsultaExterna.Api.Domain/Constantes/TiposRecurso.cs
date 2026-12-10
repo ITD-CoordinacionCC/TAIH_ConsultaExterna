@@ -19,4 +19,5 @@ public static class TiposRecurso
     public const string AccionPreventiva = "accionPreventiva";
     public const string IndicadoresOportunidad = "indicadores-oportunidad";
     public const string HojaIndicaciones = "hojaIndicaciones";
+    public const string Receta = "receta";
 }

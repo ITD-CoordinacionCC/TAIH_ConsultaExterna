@@ -718,7 +718,8 @@ Se registran en `peticiones-modulos-enviadas.md` con su contrato propuesto.
 - Las páginas son de 10 consultas y empiezan en 1. Si la página falta, es menor que 1 o no es un
   número, responde 400; una página después de la última responde 200 con la lista vacía. Un valor
   que no se puede convertir responde con el mensaje común "El campo ... no tiene un valor válido.".
-- La receta de cada consulta la agrega al historial el CU-17 (#20), cuando exista la receta.
+- Cada consulta del historial lleva su receta (CU-17): folio, folio de Farmacia y estado, o `null`
+  si no tiene.
 - La agenda regresa también `clavePaciente`. Toda cita tiene el botón "Historial", que abre la
   página del historial de su paciente; la página muestra la fecha en hora local y ofrece "Anterior"
   desde la página 2 y "Siguiente" cuando la página vino llena.
@@ -748,8 +749,9 @@ Se registran en `peticiones-modulos-enviadas.md` con su contrato propuesto.
   el plan, la fecha, el folio de Expediente y `cerrada_en` (script `016-cierre-consulta.sql`), y pasa
   la cita a `Atendida`, en una sola transacción.
 - La nota sigue el contrato acordado de ENV-003. Mientras Trabajo Social no dé el `personalUuid` de
-  los médicos, `autorPersonalUuid` lleva la clave pública del médico. La receta, los estudios y las
-  referencias viajan vacíos hasta que existan los CU-17, CU-14 y CU-18. La fecha de seguimiento no
+  los médicos, `autorPersonalUuid` lleva la clave pública del médico. La receta viaja con su folio y
+  sus partidas, o `null` si la consulta no tiene; los estudios y las referencias viajan vacíos hasta
+  que existan los CU-14 y CU-18. La fecha de seguimiento no
   viaja en la nota, porque el contrato no la incluye; se guarda para la hoja de indicaciones (CU-20).
 - Si Expediente responde 404 (el paciente no tiene expediente) o 409 (está registrado como
   fallecido), el cierre responde 400 con ese motivo; si no responde, se pasa del tiempo de espera o
@@ -761,11 +763,35 @@ Se registran en `peticiones-modulos-enviadas.md` con su contrato propuesto.
   abierta, 404 si no existe), porque el plan de manejo se captura al cerrarla. Además de lo que
   piden los criterios, lleva un encabezado para identificarla impresa: el paciente, el médico, su
   especialidad y el inicio de la consulta en UTC.
-- La receta, los estudios solicitados y las referencias de la hoja llegan como `null` y listas
-  vacías mientras no existan los CU-17, CU-14 y CU-18; cada uno agrega su parte a la hoja.
+- La hoja lleva la receta de la consulta (CU-17) con su folio, su folio de Farmacia y su estado, o
+  `null` si no tiene. Los estudios solicitados y las referencias llegan como listas vacías mientras
+  no existan los CU-14 y CU-18; cada uno agrega su parte a la hoja.
 - La página de la hoja se abre desde las citas atendidas de la agenda y desde las consultas
   cerradas del historial. El botón "Imprimir" usa `wwwroot/js/imprimir.js`, porque la CSP no
   permite JavaScript en línea, y al imprimir se ocultan el menú y los botones.
+- La receta (CU-17) es `POST api/interna/consultas/{clave}/receta` con `{ partidas }`, solo para el
+  médico de la consulta y mientras está abierta (404 si no existe; 400 si es de otro médico o está
+  cerrada; 409 si ya tiene receta: una por consulta). Responde 201 con la clave de la receta, la de la
+  consulta, el folio, el folio de Farmacia y el estado (`LISTA_PARA_RECOGER` o `PARCIAL_CON_VALE`).
+- La receta lleva de 1 a 5 partidas. Cada una tiene la clave del medicamento (hasta 20 caracteres),
+  la dosis (hasta 50), la vía de un catálogo de 12 (`ORAL`, `SUBLINGUAL`, `INTRAVENOSA`,
+  `INTRAMUSCULAR`, `SUBCUTANEA`, `TOPICA`, `INHALADA`, `OFTALMICA`, `OTICA`, `NASAL`, `RECTAL`,
+  `VAGINAL`), la frecuencia de 1 a 24 horas, la duración de 1 a 365 días y la cantidad de 1 a 99.
+  La clave y la dosis se guardan sin espacios a los lados.
+- El folio de la receta se deriva del de la nota, con el mismo número: la consulta
+  `CE-NOTA-2026-000001` tiene la receta `CE-REC-2026-000001`. Siempre se manda el mismo folio, así
+  que si el guardado falla después del envío, el reintento no duplica la receta en Farmacia.
+- La receta sigue el contrato acordado de ENV-005 (FAR-3). Mientras los pendientes de ENV-005 no se
+  resuelvan, `medicoPersonalUuid` lleva la clave pública del médico, `alergiasValidadasExpediente`
+  va en `false` y `tipoReceta` en `ORDINARIA`. `fechaEmision` va en hora local, sin zona.
+- La consulta se bloquea, se revisan sus reglas, se envía la receta y, solo si Farmacia la acepta, se
+  guardan la receta (folio, folio de Farmacia, estado y `emitida_en`) y sus partidas en una sola
+  transacción (script `017-recetas.sql`). Los folios de los vales no se guardan. Si Farmacia la
+  rechaza (400 o 404), responde 400 con el motivo que dio Farmacia; si no responde, se pasa del
+  tiempo de espera o falla de otra forma, 503. En todos esos casos no se guarda nada.
+- Toda cita en consulta tiene el botón "Emitir receta". La página ofrece cinco renglones: los vacíos
+  no se envían y uno con algún dato exige todos. La clave se escribe a mano, con un enlace a "Buscar
+  medicamento" (CU-16) en otra pestaña. Al emitirla regresa a la agenda con los folios y el estado.
 - Los indicadores de oportunidad (CU-21) son `GET api/interna/indicadores-oportunidad?desde&hasta`
   con `claveEspecialidad` opcional, solo para el jefe de servicio. El rango se aplica a la fecha de
   las citas, cuenta el inicio y el fin, y abarca hasta 31 días: 400 si falta una fecha, si `desde`

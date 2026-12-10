@@ -50,6 +50,15 @@ public sealed class ConsultasService(HttpClient http) : IConsultasService
         return await LectorRespuestas.LeerAsync<AccionPreventivaRegistradaModel>(respuesta, cancellationToken);
     }
 
+    public async Task<ResultadoApi<RecetaModel>> EmitirRecetaAsync(
+        Guid claveConsulta,
+        EmitirRecetaModel receta,
+        CancellationToken cancellationToken)
+    {
+        using var respuesta = await http.PostAsJsonAsync(RutasApi.Receta(claveConsulta), receta, cancellationToken);
+        return await LectorRespuestas.LeerAsync<RecetaModel>(respuesta, cancellationToken);
+    }
+
     public async Task<ResultadoApi<HojaIndicacionesModel>> ConsultarHojaIndicacionesAsync(
         Guid claveConsulta,
         CancellationToken cancellationToken)
