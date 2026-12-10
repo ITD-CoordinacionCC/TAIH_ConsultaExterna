@@ -26,6 +26,19 @@ public static class PacientesPrueba
 
     public const string ClaveLlegada = "019b0a3c-bf66-7177-8a8c-93a4b5c6d7e8";
 
+    /// <summary>
+    /// Pacientes del cierre de consultas (CU-19): uno al que Expediente Clínico le recibe la nota y
+    /// uno por cada respuesta fallida que simula <c>ExpedienteFalso</c>.
+    /// </summary>
+    public const string ClaveCierre = "019b0a3c-d100-7b11-8e26-d3e4f5a6b7c8";
+    public const string ClaveSinExpediente = "019b0a3c-d211-7c22-9f37-e4f5a6b7c8d9";
+    public const string ClaveFallecido = "019b0a3c-d322-7d33-8a48-f5a6b7c8d9ea";
+    public const string ClaveExpedienteConError = "019b0a3c-d433-7e44-9b59-a6b7c8d9eafb";
+    public const string ClaveExpedienteSinConexion = "019b0a3c-d544-7f55-8c6a-b7c8d9eafb0c";
+    public const string ClaveExpedienteLento = "019b0a3c-d655-7066-9d7b-c8d9eafb0c1d";
+    public const string ClaveExpedienteInvalido = "019b0a3c-d766-7177-8e8c-d9eafb0c1d2e";
+    public const string ClaveExpedienteNulo = "019b0a3c-d877-7288-9f9d-eafb0c1d2e3f";
+
     /// <summary>Paciente de las cancelaciones (CU-06).</summary>
     public const string ClaveCancelacion = "019b0a3c-c8ff-7a00-8d15-c2d3e4f5a6b7";
 
