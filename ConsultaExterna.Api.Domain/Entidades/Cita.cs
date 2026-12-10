@@ -18,6 +18,11 @@ public sealed class Cita : IEntidad
 
         /// <summary>Hora de llegada (CU-07); no se escribe al agendar, así que no está en <see cref="ColumnasDatos"/>.</summary>
         public static readonly Columna LlegadaEn = new("llegada_en", DbType.DateTimeOffset);
+
+        /// <summary>Motivo y momento de la cancelación (CU-06); tampoco se escriben al agendar.</summary>
+        public static readonly Columna MotivoCancelacion = new("motivo_cancelacion", DbType.String, Longitudes.MotivoCancelacion);
+
+        public static readonly Columna CanceladaEn = new("cancelada_en", DbType.DateTimeOffset);
     }
 
     public static string Tabla => "citas";

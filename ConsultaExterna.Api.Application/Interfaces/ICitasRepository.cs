@@ -36,6 +36,9 @@ public interface ICitasRepository : IRepository<Cita>
     /// <summary>Cambia el estado de la cita dentro de la transacción.</summary>
     Task CambiarEstadoAsync(DbTransaction transaccion, long citaId, EstadoCita estado, CancellationToken cancellationToken);
 
+    /// <summary>Pasa la cita a <c>Cancelada</c> con su motivo y el momento de la cancelación, dentro de la transacción.</summary>
+    Task CancelarAsync(DbTransaction transaccion, long citaId, string motivo, DateTimeOffset canceladaEn, CancellationToken cancellationToken);
+
     /// <summary>Pasa la cita a <c>EnEspera</c> con su hora de llegada, dentro de la transacción.</summary>
     Task RegistrarLlegadaAsync(DbTransaction transaccion, long citaId, DateTimeOffset llegadaEn, CancellationToken cancellationToken);
 }

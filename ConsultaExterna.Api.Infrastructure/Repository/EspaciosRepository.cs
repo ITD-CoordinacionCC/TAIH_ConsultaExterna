@@ -44,6 +44,9 @@ public sealed class EspaciosRepository : Repository<Espacio>, IEspaciosRepositor
     private static readonly string ConsultaDetalle =
         $"{SeleccionDetalle}WHERE e.{Clave} = @{ClaveEspacio.Nombre} FOR UPDATE OF e";
 
+    private static readonly string ConsultaDetallePorId =
+        $"{SeleccionDetalle}WHERE e.{Id} = @{IdEspacio.Nombre} FOR UPDATE OF e";
+
     /// <summary>Con <c>ORDER BY</c>, PostgreSQL bloquea las filas en ese orden.</summary>
     private static readonly string ConsultaDetalles =
         $"{SeleccionDetalle}WHERE e.{Id} = @{IdEspacio.Nombre} OR e.{Clave} = @{ClaveEspacio.Nombre} " +
@@ -71,6 +74,13 @@ public sealed class EspaciosRepository : Repository<Espacio>, IEspaciosRepositor
         var comando = new CommandDefinition(
             ConsultaDetalle, Parametros((ClaveEspacio, clave)), transaccion, cancellationToken: cancellationToken);
         return await transaccion.Connection!.QuerySingleOrDefaultAsync<EspacioDetalle>(comando);
+    }
+
+    public async Task<EspacioDetalle> BloquearDetallePorIdAsync(DbTransaction transaccion, long espacioId, CancellationToken cancellationToken)
+    {
+        var comando = new CommandDefinition(
+            ConsultaDetallePorId, Parametros((IdEspacio, espacioId)), transaccion, cancellationToken: cancellationToken);
+        return await transaccion.Connection!.QuerySingleAsync<EspacioDetalle>(comando);
     }
 
     public async Task<List<EspacioDetalle>> BloquearDetallesAsync(

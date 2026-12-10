@@ -26,6 +26,9 @@ public interface IEspaciosRepository : IRepository<Espacio>
         Guid claveNuevo,
         CancellationToken cancellationToken);
 
+    /// <summary>Lee el espacio de una cita con su detalle y lo bloquea hasta que termine la transacción.</summary>
+    Task<EspacioDetalle> BloquearDetallePorIdAsync(DbTransaction transaccion, long espacioId, CancellationToken cancellationToken);
+
     /// <summary>Marca el espacio como ocupado o libre dentro de la transacción.</summary>
     Task MarcarOcupadoAsync(DbTransaction transaccion, long espacioId, bool ocupado, CancellationToken cancellationToken);
 }

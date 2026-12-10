@@ -64,6 +64,10 @@ public sealed class CitasRepository : Repository<Cita>, ICitasRepository
     private static readonly string ActualizacionEspacio =
         $"UPDATE {Cita.Tabla} SET {C.EspacioId.Nombre} = @{C.EspacioId.Nombre} WHERE {Id} = @{IdCita.Nombre}";
 
+    private static readonly string ActualizacionCancelacion =
+        $"UPDATE {Cita.Tabla} SET {C.Estado.Nombre} = @{C.Estado.Nombre}, {C.MotivoCancelacion.Nombre} = @{C.MotivoCancelacion.Nombre}, " +
+        $"{C.CanceladaEn.Nombre} = @{C.CanceladaEn.Nombre} WHERE {Id} = @{IdCita.Nombre}";
+
     private static readonly string ActualizacionLlegada =
         $"UPDATE {Cita.Tabla} SET {C.Estado.Nombre} = @{C.Estado.Nombre}, {C.LlegadaEn.Nombre} = @{C.LlegadaEn.Nombre} " +
         $"WHERE {Id} = @{IdCita.Nombre}";
@@ -133,6 +137,25 @@ public sealed class CitasRepository : Repository<Cita>, ICitasRepository
         var comando = new CommandDefinition(
             ActualizacionEspacio,
             Parametros((C.EspacioId, espacioId), (IdCita, citaId)),
+            transaccion,
+            cancellationToken: cancellationToken);
+        await transaccion.Connection!.ExecuteAsync(comando);
+    }
+
+    public async Task CancelarAsync(
+        DbTransaction transaccion,
+        long citaId,
+        string motivo,
+        DateTimeOffset canceladaEn,
+        CancellationToken cancellationToken)
+    {
+        var comando = new CommandDefinition(
+            ActualizacionCancelacion,
+            Parametros(
+                (C.Estado, nameof(EstadoCita.Cancelada)),
+                (C.MotivoCancelacion, motivo),
+                (C.CanceladaEn, canceladaEn),
+                (IdCita, citaId)),
             transaccion,
             cancellationToken: cancellationToken);
         await transaccion.Connection!.ExecuteAsync(comando);

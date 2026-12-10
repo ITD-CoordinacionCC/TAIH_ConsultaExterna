@@ -53,6 +53,24 @@ public static class ConsultasPrueba
         return (Guid)(await comando.ExecuteScalarAsync())!;
     }
 
+    /// <summary>
+    /// "Estado · motivo de cancelación · cancelada en UTC · libre u ocupado" de la cita y su espacio
+    /// ("-" en lo que no tenga), o "sin cita", para revisar qué se guardó (CU-06).
+    /// </summary>
+    public static async Task<string> CancelacionAsync(string cadena, Guid claveCita)
+    {
+        await using var conexion = new NpgsqlConnection(cadena);
+        await conexion.OpenAsync();
+        await using var comando = new NpgsqlCommand(
+            "SELECT concat_ws(' · ', c.estado, coalesce(c.motivo_cancelacion, '-'), " +
+            "coalesce(to_char(c.cancelada_en AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"'), '-'), " +
+            "CASE WHEN e.ocupado THEN 'ocupado' ELSE 'libre' END) " +
+            "FROM citas c JOIN espacios e ON e.id = c.espacio_id WHERE c.clave = @clave",
+            conexion);
+        comando.Parameters.AddWithValue("clave", claveCita);
+        return await comando.ExecuteScalarAsync() as string ?? "sin cita";
+    }
+
     /// <summary>"Estado · llegada en UTC" de la cita, "Estado · sin llegada" o "sin cita", para revisar qué se guardó.</summary>
     public static async Task<string> EstadoCitaAsync(string cadena, Guid claveCita)
     {

@@ -49,6 +49,14 @@ public sealed class CitasRepositoryConFallaAlCambiarEstado : ICitasRepository
     public Task CambiarEspacioAsync(DbTransaction transaccion, long citaId, long espacioId, CancellationToken cancellationToken) =>
         real.CambiarEspacioAsync(transaccion, citaId, espacioId, cancellationToken);
 
+    public Task CancelarAsync(
+        DbTransaction transaccion,
+        long citaId,
+        string motivo,
+        DateTimeOffset canceladaEn,
+        CancellationToken cancellationToken) =>
+        real.CancelarAsync(transaccion, citaId, motivo, canceladaEn, cancellationToken);
+
     public Task RegistrarLlegadaAsync(DbTransaction transaccion, long citaId, DateTimeOffset llegadaEn, CancellationToken cancellationToken) =>
         real.RegistrarLlegadaAsync(transaccion, citaId, llegadaEn, cancellationToken);
 }

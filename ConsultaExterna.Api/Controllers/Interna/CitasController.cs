@@ -1,4 +1,5 @@
 using ConsultaExterna.Api.Application.Commands.AgendarCita;
+using ConsultaExterna.Api.Application.Commands.CancelarCita;
 using ConsultaExterna.Api.Application.Commands.RegistrarLlegada;
 using ConsultaExterna.Api.Application.Commands.ReprogramarCita;
 using ConsultaExterna.Api.Application.Queries.ListarCitasPaciente;
@@ -64,6 +65,19 @@ public sealed class CitasController(ISender sender) : ControllerBase
         CancellationToken cancellationToken)
     {
         var resultado = await sender.Send(new ReprogramarCitaCommand(clave, request.ClaveEspacio!.Value), cancellationToken);
+        return resultado.ARespuesta(TiposRecurso.Cita);
+    }
+
+    /// <summary>CU-06: cancela una cita agendada con su motivo y libera su espacio.</summary>
+    [HttpPost("{clave:guid}/" + RutasApi.Cancelacion)]
+    [ProducesResponseType<Respuesta<CitaCanceladaResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<RespuestaErrores>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<RespuestaErrores>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<RespuestaErrores>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<RespuestaErrores>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Cancelar(Guid clave, CancelarCitaRequest request, CancellationToken cancellationToken)
+    {
+        var resultado = await sender.Send(new CancelarCitaCommand(clave, request.AMotivo()), cancellationToken);
         return resultado.ARespuesta(TiposRecurso.Cita);
     }
 
