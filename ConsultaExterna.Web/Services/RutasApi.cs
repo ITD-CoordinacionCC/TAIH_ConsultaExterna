@@ -19,6 +19,8 @@ public static class RutasApi
 
     public static string Llegada(Guid claveCita) => $"{Citas}/{claveCita}/llegada";
 
+    public static string Cancelacion(Guid claveCita) => $"{Citas}/{claveCita}/cancelacion";
+
     public static string Diagnosticos(Guid claveConsulta) => $"{Consultas}/{claveConsulta}/diagnosticos";
 
     public static string NotaEvolucion(Guid claveConsulta) => $"{Consultas}/{claveConsulta}/nota-evolucion";

@@ -12,4 +12,6 @@ public interface ICitasService
     Task<ResultadoApi<CitaModel>> ReprogramarAsync(Guid claveCita, Guid claveEspacio, CancellationToken cancellationToken);
 
     Task<ResultadoApi<LlegadaCitaModel>> RegistrarLlegadaAsync(Guid claveCita, CancellationToken cancellationToken);
+
+    Task<ResultadoApi<CitaCanceladaModel>> CancelarAsync(Guid claveCita, string motivo, CancellationToken cancellationToken);
 }

@@ -58,6 +58,8 @@ public static class UsuariosPrueba
     public const string RecepcionCancelar = "recepcion.cancelar";
     public const string RecepcionRollbackCancelar = "recepcion.rollback.cancelar";
     public const string RecepcionSocketCancelar = "recepcion.socket.cancelar";
+    public const string RecepcionWebCancelar = "recepcion.web.cancelar";
+    public const string JefeWebCancelar = "jefe.web.cancelar";
     public const string RecepcionMedicamentos = "recepcion.medicamentos";
 
     public const string RecepcionWeb = "recepcion.web";
@@ -184,6 +186,8 @@ public static class UsuariosPrueba
         (RecepcionCancelar, Roles.Recepcion, "Tania Urías Vela"),
         (RecepcionRollbackCancelar, Roles.Recepcion, "Ulises Varela Wong"),
         (RecepcionSocketCancelar, Roles.Recepcion, "Vanesa Yáñez Zúñiga"),
+        (RecepcionWebCancelar, Roles.Recepcion, "Walter Zamudio Arce"),
+        (JefeWebCancelar, Roles.JefeServicio, "Ximena Abad Bernal"),
         (RecepcionMedicamentos, Roles.Recepcion, "Fátima Lugo Ríos"),
         (MedicoWebMedicamentos, Roles.Medico, "Gael Ponce Vidal"),
         (RecepcionWebMedicamentos, Roles.Recepcion, "Hilda Cano Ruiz"),

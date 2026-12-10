@@ -13,6 +13,7 @@ public static class RutasWeb
     public const string AgendarCita = "/Citas/Agendar";
     public const string ReprogramarCita = "/Citas/Reprogramar";
     public const string RegistrarLlegada = "/Citas/Llegada";
+    public const string CancelarCita = "/Citas/Cancelar";
     public const string Agenda = "/Agenda";
     public const string BuscarMedicamento = "/Medicamentos/Buscar";
     public const string IniciarConsulta = "/Consultas/Iniciar";
