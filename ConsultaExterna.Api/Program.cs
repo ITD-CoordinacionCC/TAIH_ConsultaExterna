@@ -1,6 +1,8 @@
 using ConsultaExterna.Api.Application;
 using ConsultaExterna.Api.Configuracion;
+using ConsultaExterna.Api.Application.Interfaces;
 using ConsultaExterna.Api.Domain.Constantes;
+using ConsultaExterna.Api.Hubs;
 using ConsultaExterna.Api.Infrastructure;
 using ConsultaExterna.Api.Salud;
 
@@ -13,6 +15,8 @@ builder.Services
     .AgregarAutenticacion()
     .AgregarLimites()
     .AgregarSwagger()
+    .AddSingleton<INotificadorDisponibilidad, NotificadorDisponibilidad>()
+    .AddSignalR().Services
     .AddHealthChecks()
     .AddCheck<VerificacionBaseDatos>(nameof(VerificacionBaseDatos));
 
@@ -26,6 +30,7 @@ app.UseAuthorization();
 app.UseRateLimiter();
 
 app.MapControllers();
+app.MapHub<DisponibilidadHub>(RutasApi.HubDisponibilidad);
 app.MapHealthChecks(RutasApi.Salud).AllowAnonymous().DisableRateLimiting();
 
 app.Run();

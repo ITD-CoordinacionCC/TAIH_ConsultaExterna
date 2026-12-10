@@ -38,6 +38,7 @@ public static class BaseDatosPruebas
         }
 
         await UsuariosPrueba.InsertarAsync(conexion);
+        await HorariosPrueba.InsertarAsync(conexion);
         return cadena;
     }
 

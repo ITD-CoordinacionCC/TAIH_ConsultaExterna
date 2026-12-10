@@ -37,6 +37,13 @@ public static class ConfiguracionAutenticacion
                 };
                 opciones.Events = new JwtBearerEvents
                 {
+                    // Los WebSockets del navegador no envían encabezados: el token del hub llega en el query string.
+                    OnMessageReceived = contexto =>
+                    {
+                        var esHub = contexto.Request.Path.StartsWithSegments(RutasApi.Hubs);
+                        contexto.Token = esHub ? contexto.Request.Query[RutasApi.TokenHub].ToString() : null;
+                        return Task.CompletedTask;
+                    },
                     OnChallenge = contexto =>
                     {
                         contexto.HandleResponse();

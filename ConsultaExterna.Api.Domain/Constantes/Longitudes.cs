@@ -11,4 +11,6 @@ public static class Longitudes
     public const int ContrasenaHash = 60;
     public const int NombreCompleto = 150;
     public const int Rol = 20;
+    public const int NombreEspecialidad = 100;
+    public const int NombreConsultorio = 50;
 }

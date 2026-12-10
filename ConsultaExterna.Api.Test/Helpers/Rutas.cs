@@ -4,4 +4,10 @@ public static class Rutas
 {
     public const string Token = "/api/auth/token";
     public const string Salud = "/salud";
+    public const string Horarios = "/api/interna/horarios";
+    public const string Medicos = "/api/interna/medicos";
+    public const string Consultorios = "/api/interna/consultorios";
+    public const string HubDisponibilidad = "/hubs/disponibilidad";
+    public const string NegociarHub = HubDisponibilidad + "/negotiate?negotiateVersion=1";
+    public const string TokenHub = "access_token";
 }

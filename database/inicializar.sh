@@ -25,12 +25,23 @@ for script in /database/scripts/*.sql; do
 done
 
 # 4. Usuarios iniciales: "usuario|Rol|Nombre completo|contraseña" separados por ';'.
+#    Los médicos llevan además "|cédula profesional|Especialidad".
 IFS=';' read -ra registros <<< "${USUARIOS_INICIALES:-}"
 for registro in "${registros[@]}"; do
     [[ -n "$registro" ]] || continue
-    IFS='|' read -r usuario rol nombre contrasena <<< "$registro"
+    IFS='|' read -r usuario rol nombre contrasena cedula especialidad <<< "$registro"
     ejecutar_sql -v usuario="$usuario" -v rol="$rol" -v nombre="$nombre" -v contrasena="$contrasena" <<'SQL'
 INSERT INTO usuarios (nombre_usuario, contrasena_hash, nombre, rol)
 VALUES (:'usuario', crypt(:'contrasena', gen_salt('bf', 10)), :'nombre', :'rol');
 SQL
+    if [[ "$rol" == "Medico" ]]; then
+        # Una especialidad que no existe deja especialidad_id en NULL y detiene la inicialización.
+        ejecutar_sql -v usuario="$usuario" -v cedula="${cedula:-}" -v especialidad="${especialidad:-}" <<'SQL'
+INSERT INTO medicos (usuario_id, cedula_profesional, especialidad_id)
+VALUES (
+    (SELECT id FROM usuarios WHERE nombre_usuario = :'usuario'),
+    NULLIF(:'cedula', ''),
+    (SELECT id FROM especialidades WHERE nombre = :'especialidad'));
+SQL
+    fi
 done

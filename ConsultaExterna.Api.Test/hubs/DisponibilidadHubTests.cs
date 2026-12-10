@@ -1,0 +1,77 @@
+using System.Net;
+using System.Text.Json;
+using ConsultaExterna.Api.Domain.Constantes;
+using ConsultaExterna.Api.Test.BaseDatos;
+using ConsultaExterna.Api.Test.config;
+using ConsultaExterna.Api.Test.Helpers;
+using Microsoft.AspNetCore.Http.Connections;
+using Microsoft.AspNetCore.SignalR.Client;
+
+namespace ConsultaExterna.Api.Test.hubs;
+
+public sealed class DisponibilidadHubTests(FabricaApi fabrica) : IClassFixture<FabricaApi>
+{
+    private static readonly TimeSpan EsperaMaxima = TimeSpan.FromSeconds(10);
+
+    /// <summary>
+    /// Un cliente conectado por WebSocket, con el token en el query string, recibe los espacios nuevos
+    /// en un solo mensaje, y para entonces ya están guardados.
+    /// </summary>
+    [Theory]
+    [InlineData(UsuariosPrueba.RecepcionSocket, UsuariosPrueba.JefeSocket,
+        "Hugo Pardo Sosa|Consultorio 4|2026-12-21|10:00|11:00|30", "Medicina Interna · 10:00:00, 10:30:00")]
+    public async Task ProgramarHorario_NotificaLosEspaciosNuevosDespuesDeGuardarlos(
+        string oyente, string jefe, string horario, string esperado)
+    {
+        var solicitud = SolicitudHorario.Desde(horario);
+        var cliente = new ApiCliente(fabrica.CreateClient());
+        var recibido = new TaskCompletionSource<List<JsonElement>>(TaskCreationOptions.RunContinuationsAsynchronously);
+        await using var conexion = Conectar(await cliente.GetToken(oyente, UsuariosPrueba.Contrasena));
+        conexion.On<List<JsonElement>>(MensajesSocket.DisponibilidadAgendaCambiada, espacios => recibido.TrySetResult(espacios));
+        await conexion.StartAsync();
+
+        await cliente.AutenticarAsync(jefe);
+        var medicos = await cliente.CatalogoAsync(Rutas.Medicos);
+        var consultorios = await cliente.CatalogoAsync(Rutas.Consultorios);
+        using var respuesta = await cliente.PostJsonAsync(Rutas.Horarios, solicitud.Cuerpo(medicos, consultorios));
+        Assert.Equal(HttpStatusCode.Created, respuesta.StatusCode);
+
+        var espacios = await recibido.Task.WaitAsync(EsperaMaxima);
+        Assert.All(espacios, espacio =>
+        {
+            Assert.Equal(medicos[solicitud.Medico], espacio.GetProperty("claveMedico").GetGuid());
+            Assert.Equal(consultorios[solicitud.Consultorio], espacio.GetProperty("claveConsultorio").GetGuid());
+            Assert.Equal(solicitud.Fecha, DateOnly.Parse(espacio.GetProperty("fecha").GetString()!));
+            Assert.True(espacio.GetProperty("libre").GetBoolean());
+        });
+        var especialidades = espacios.Select(espacio => espacio.GetProperty("especialidad").GetString()).Distinct();
+        var horas = espacios.Select(espacio => espacio.GetProperty("hora").GetString());
+        Assert.Equal(esperado, $"{string.Join(", ", especialidades)} · {string.Join(", ", horas)}");
+        var claves = espacios.ConvertAll(espacio => espacio.GetProperty("claveEspacio").GetGuid());
+        Assert.Equal(espacios.Count, await ConsultasPrueba.ContarEspaciosAsync(fabrica.CadenaConexion, claves));
+    }
+
+    [Theory]
+    [InlineData(Rutas.NegociarHub)]
+    public async Task Conectar_SinToken_Regresa401(string ruta)
+    {
+        using var respuesta = await fabrica.CreateClient().PostAsync(ruta, null);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, respuesta.StatusCode);
+        Assert.Equal([MensajesError.TokenRequerido], await ApiCliente.LeerErroresAsync(respuesta));
+    }
+
+    /// <summary>Conexión por WebSocket al servidor de pruebas, como la abre un navegador.</summary>
+    private HubConnection Conectar(string token) =>
+        new HubConnectionBuilder()
+            .WithUrl(
+                new Uri(fabrica.Server.BaseAddress, $"{Rutas.HubDisponibilidad}?{Rutas.TokenHub}={token}"),
+                opciones =>
+                {
+                    opciones.Transports = HttpTransportType.WebSockets;
+                    opciones.SkipNegotiation = true;
+                    opciones.WebSocketFactory = async (contexto, cancellationToken) =>
+                        await fabrica.Server.CreateWebSocketClient().ConnectAsync(contexto.Uri, cancellationToken);
+                })
+            .Build();
+}

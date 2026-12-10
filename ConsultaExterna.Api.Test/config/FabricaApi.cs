@@ -15,13 +15,14 @@ public class FabricaApi : WebApplicationFactory<Program>, IAsyncLifetime
     public const string Audiencia = "ConsultaExterna";
     public static readonly DateTimeOffset Ahora = new(2026, 12, 10, 15, 0, 0, TimeSpan.Zero);
 
-    private string cadenaConexion = string.Empty;
-
     public FakeTimeProvider Reloj { get; } = new(Ahora);
+
+    /// <summary>Cadena de la base exclusiva de estas pruebas, para revisar qué se guardó.</summary>
+    public string CadenaConexion { get; private set; } = string.Empty;
 
     protected virtual string NombreBaseDatos => "consultaexterna_pruebas_api";
 
-    public async Task InitializeAsync() => cadenaConexion = await BaseDatosPruebas.PrepararAsync(NombreBaseDatos);
+    public async Task InitializeAsync() => CadenaConexion = await BaseDatosPruebas.PrepararAsync(NombreBaseDatos);
 
     Task IAsyncLifetime.DisposeAsync() => Task.CompletedTask;
 
@@ -30,8 +31,8 @@ public class FabricaApi : WebApplicationFactory<Program>, IAsyncLifetime
         // Las dos cadenas apuntan a la principal: el retraso de la réplica volvería intermitentes las pruebas.
         var ajustes = new Dictionary<string, string>
         {
-            ["ConnectionStrings:Escritura"] = cadenaConexion,
-            ["ConnectionStrings:Lectura"] = cadenaConexion,
+            ["ConnectionStrings:Escritura"] = CadenaConexion,
+            ["ConnectionStrings:Lectura"] = CadenaConexion,
             ["Jwt:LlaveFirma"] = LlaveFirma,
             ["LimitesSolicitudes:Token:Permisos"] = "1000",
         };
@@ -41,10 +42,18 @@ public class FabricaApi : WebApplicationFactory<Program>, IAsyncLifetime
             builder.UseSetting(clave, valor);
         }
 
-        builder.ConfigureTestServices(servicios => servicios.AddSingleton<TimeProvider>(Reloj));
+        builder.ConfigureTestServices(servicios =>
+        {
+            servicios.AddSingleton<TimeProvider>(Reloj);
+            AjustarServicios(servicios);
+        });
     }
 
     protected virtual void Ajustar(Dictionary<string, string> ajustes)
+    {
+    }
+
+    protected virtual void AjustarServicios(IServiceCollection servicios)
     {
     }
 }
