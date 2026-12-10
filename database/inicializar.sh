@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Inicializa la principal la primera vez que arranca con el volumen vacío
+# (docker-entrypoint-initdb.d). La réplica recibe todo por la replicación.
+set -euo pipefail
+
+ejecutar_sql() {
+    psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" "$@"
+}
+
+# 1. Rol de replicación y su regla en pg_hba.conf.
+bash /database/replicacion/principal.sh
+
+# 2. Rol de la API, solo con permisos sobre los datos.
+ejecutar_sql -v usuario="$DB_APP_USUARIO" -v contrasena="$DB_APP_CONTRASENA" -v base="$POSTGRES_DB" <<'SQL'
+CREATE ROLE :"usuario" WITH LOGIN PASSWORD :'contrasena';
+GRANT CONNECT ON DATABASE :"base" TO :"usuario";
+GRANT USAGE ON SCHEMA public TO :"usuario";
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO :"usuario";
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO :"usuario";
+SQL
+
+# 3. Esquema: los scripts numerados, en orden.
+for script in /database/scripts/*.sql; do
+    ejecutar_sql -f "$script"
+done
+
+# 4. Usuarios iniciales: "usuario|Rol|Nombre completo|contraseña" separados por ';'.
+IFS=';' read -ra registros <<< "${USUARIOS_INICIALES:-}"
+for registro in "${registros[@]}"; do
+    [[ -n "$registro" ]] || continue
+    IFS='|' read -r usuario rol nombre contrasena <<< "$registro"
+    ejecutar_sql -v usuario="$usuario" -v rol="$rol" -v nombre="$nombre" -v contrasena="$contrasena" <<'SQL'
+INSERT INTO usuarios (nombre_usuario, contrasena_hash, nombre, rol)
+VALUES (:'usuario', crypt(:'contrasena', gen_salt('bf', 10)), :'nombre', :'rol');
+SQL
+done
