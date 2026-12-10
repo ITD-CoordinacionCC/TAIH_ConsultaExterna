@@ -23,6 +23,10 @@
                 <a class="nav-link" asp-page="/Citas/Reprogramar">Reprogramar cita</a>
                 <a class="nav-link me-auto" asp-page="/Citas/Llegada">Registrar llegada</a>
             }
+            @if (User.IsInRole(RolesApi.Medico))
+            {
+                <a class="nav-link me-auto" asp-page="/Medicamentos/Buscar">Buscar medicamento</a>
+            }
             @if (User.Identity?.IsAuthenticated == true)
             {
                 <div class="d-flex align-items-center gap-3">

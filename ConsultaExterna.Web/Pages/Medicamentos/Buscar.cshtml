@@ -1,0 +1,51 @@
+@page
+@model ConsultaExterna.Web.Pages.Medicamentos.BuscarModel
+@{
+    ViewData["Title"] = "Buscar medicamento";
+}
+
+<h1 class="h3 mb-4">Buscar medicamento del cuadro básico</h1>
+<form method="get" class="mb-4">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    <div class="row g-3 align-items-end">
+        <div class="col-md-5">
+            <label asp-for="Busqueda" class="form-label"></label>
+            <input asp-for="Busqueda" class="form-control" autocomplete="off" />
+            <span asp-validation-for="Busqueda" class="text-danger small"></span>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">Buscar</button>
+        </div>
+    </div>
+</form>
+
+@if (Model.Medicamentos is { Count: 0 })
+{
+    <p class="alert alert-info" role="status">@BuscarModel.SinResultados</p>
+}
+else if (Model.Medicamentos is { } encontrados)
+{
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th scope="col">Clave</th>
+                <th scope="col">Nombre genérico</th>
+                <th scope="col">Presentación</th>
+                <th scope="col">Vía</th>
+                <th scope="col">Existencia</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var medicamento in encontrados)
+            {
+                <tr>
+                    <td>@medicamento.ClaveMedicamento</td>
+                    <td>@medicamento.NombreGenerico</td>
+                    <td>@medicamento.Presentacion</td>
+                    <td>@medicamento.ViaAdministracion</td>
+                    <td>@BuscarModel.Existencia(medicamento)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

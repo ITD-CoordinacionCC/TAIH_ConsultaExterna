@@ -14,6 +14,7 @@ builder.Services.AddRazorPages(opciones =>
     opciones.Conventions.AuthorizeFolder("/");
     opciones.Conventions.AuthorizeFolder(Paginas.CarpetaHorarios, PoliticasWeb.JefeServicio);
     opciones.Conventions.AuthorizeFolder(Paginas.CarpetaCitas, PoliticasWeb.Recepcion);
+    opciones.Conventions.AuthorizeFolder(Paginas.CarpetaMedicamentos, PoliticasWeb.Medico);
     opciones.Conventions.AllowAnonymousToPage(Paginas.IniciarSesion);
     opciones.Conventions.AllowAnonymousToPage(Paginas.Error);
 });
@@ -23,7 +24,8 @@ builder.Services.TryAddSingleton(TimeProvider.System);
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie();
 builder.Services.AddAuthorizationBuilder()
     .AddPolicy(PoliticasWeb.JefeServicio, politica => politica.RequireRole(RolesApi.JefeServicio))
-    .AddPolicy(PoliticasWeb.Recepcion, politica => politica.RequireRole(RolesApi.Recepcion));
+    .AddPolicy(PoliticasWeb.Recepcion, politica => politica.RequireRole(RolesApi.Recepcion))
+    .AddPolicy(PoliticasWeb.Medico, politica => politica.RequireRole(RolesApi.Medico));
 builder.Services.AddOptions<CookieAuthenticationOptions>(CookieAuthenticationDefaults.AuthenticationScheme)
     .Configure<TimeProvider>((opciones, reloj) =>
     {
@@ -64,6 +66,8 @@ builder.Services.AddHttpClient<IEspecialidadesService, EspecialidadesService>(Co
 builder.Services.AddHttpClient<IEspaciosService, EspaciosService>(ConfigurarClienteApi).AddHttpMessageHandler<TokenApiHandler>();
 builder.Services.AddHttpClient<IPacientesService, PacientesService>(ConfigurarClienteApi).AddHttpMessageHandler<TokenApiHandler>();
 builder.Services.AddHttpClient<ICitasService, CitasService>(ConfigurarClienteApi).AddHttpMessageHandler<TokenApiHandler>();
+builder.Services.AddHttpClient<IMedicamentosService, MedicamentosService>(ConfigurarClienteApi)
+    .AddHttpMessageHandler<TokenApiHandler>();
 builder.Services.AgregarProxySocket();
 builder.Services.AddHealthChecks();
 
