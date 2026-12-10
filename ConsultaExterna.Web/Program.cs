@@ -30,9 +30,10 @@ builder.Services.AddOptions<CookieAuthenticationOptions>(CookieAuthenticationDef
         opciones.Cookie.SecurePolicy = CookieSecurePolicy.Always;
         opciones.Cookie.SameSite = SameSiteMode.Strict;
     });
+// Secure cuando la petición llega por HTTPS; con Always, el antifalsificación falla en HTTP.
 builder.Services.AddAntiforgery(opciones =>
 {
-    opciones.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    opciones.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
     opciones.Cookie.SameSite = SameSiteMode.Strict;
 });
 
