@@ -29,12 +29,12 @@
         </div>
         <div class="col-md-8">
             <label asp-for="Entrada.MotivoConsulta" class="form-label"></label>
-            <input asp-for="Entrada.MotivoConsulta" class="form-control" maxlength="500" autocomplete="off" />
+            <input asp-for="Entrada.MotivoConsulta" class="form-control" maxlength="@EntradaConsulta.LongitudMotivo" autocomplete="off" />
             <span asp-validation-for="Entrada.MotivoConsulta" class="text-danger small"></span>
         </div>
         <div class="col-12">
             <label asp-for="Entrada.PadecimientoActual" class="form-label"></label>
-            <textarea asp-for="Entrada.PadecimientoActual" class="form-control" rows="3" maxlength="2000"></textarea>
+            <textarea asp-for="Entrada.PadecimientoActual" class="form-control" rows="3" maxlength="@EntradaConsulta.LongitudTextoClinico"></textarea>
             <span asp-validation-for="Entrada.PadecimientoActual" class="text-danger small"></span>
         </div>
     </div>
@@ -87,7 +87,7 @@
 
     <div class="mt-4">
         <label asp-for="Entrada.ExploracionFisica" class="form-label"></label>
-        <textarea asp-for="Entrada.ExploracionFisica" class="form-control" rows="4" maxlength="2000"></textarea>
+        <textarea asp-for="Entrada.ExploracionFisica" class="form-control" rows="4" maxlength="@EntradaConsulta.LongitudTextoClinico"></textarea>
         <span asp-validation-for="Entrada.ExploracionFisica" class="text-danger small"></span>
     </div>
 

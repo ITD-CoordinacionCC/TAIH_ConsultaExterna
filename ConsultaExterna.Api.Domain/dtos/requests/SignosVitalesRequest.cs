@@ -12,42 +12,42 @@ public sealed class SignosVitalesRequest : IValidatableObject
 {
     [Display(Name = "tensionArterialSistolica")]
     [Required(ErrorMessage = MensajesError.Requerido)]
-    [Range(50, 260, ErrorMessage = MensajesError.Rango)]
+    [Range(Limites.TensionSistolicaMinima, Limites.TensionSistolicaMaxima, ErrorMessage = MensajesError.Rango)]
     public short? TensionArterialSistolica { get; init; }
 
     [Display(Name = "tensionArterialDiastolica")]
     [Required(ErrorMessage = MensajesError.Requerido)]
-    [Range(30, 160, ErrorMessage = MensajesError.Rango)]
+    [Range(Limites.TensionDiastolicaMinima, Limites.TensionDiastolicaMaxima, ErrorMessage = MensajesError.Rango)]
     public short? TensionArterialDiastolica { get; init; }
 
     [Display(Name = "frecuenciaCardiaca")]
     [Required(ErrorMessage = MensajesError.Requerido)]
-    [Range(20, 250, ErrorMessage = MensajesError.Rango)]
+    [Range(Limites.FrecuenciaCardiacaMinima, Limites.FrecuenciaCardiacaMaxima, ErrorMessage = MensajesError.Rango)]
     public short? FrecuenciaCardiaca { get; init; }
 
     [Display(Name = "frecuenciaRespiratoria")]
     [Required(ErrorMessage = MensajesError.Requerido)]
-    [Range(5, 60, ErrorMessage = MensajesError.Rango)]
+    [Range(Limites.FrecuenciaRespiratoriaMinima, Limites.FrecuenciaRespiratoriaMaxima, ErrorMessage = MensajesError.Rango)]
     public short? FrecuenciaRespiratoria { get; init; }
 
     [Display(Name = "temperatura")]
     [Required(ErrorMessage = MensajesError.Requerido)]
-    [Range(typeof(decimal), "30.0", "45.0", ParseLimitsInInvariantCulture = true, ErrorMessage = MensajesError.Rango)]
+    [Range(typeof(decimal), Limites.TemperaturaMinima, Limites.TemperaturaMaxima, ParseLimitsInInvariantCulture = true, ErrorMessage = MensajesError.Rango)]
     public decimal? Temperatura { get; init; }
 
     [Display(Name = "saturacionOxigeno")]
     [Required(ErrorMessage = MensajesError.Requerido)]
-    [Range(50, 100, ErrorMessage = MensajesError.Rango)]
+    [Range(Limites.SaturacionOxigenoMinima, Limites.SaturacionOxigenoMaxima, ErrorMessage = MensajesError.Rango)]
     public short? SaturacionOxigeno { get; init; }
 
     [Display(Name = "pesoKg")]
     [Required(ErrorMessage = MensajesError.Requerido)]
-    [Range(typeof(decimal), "0.5", "350", ParseLimitsInInvariantCulture = true, ErrorMessage = MensajesError.Rango)]
+    [Range(typeof(decimal), Limites.PesoMinimoKg, Limites.PesoMaximoKg, ParseLimitsInInvariantCulture = true, ErrorMessage = MensajesError.Rango)]
     public decimal? PesoKg { get; init; }
 
     [Display(Name = "tallaCm")]
     [Required(ErrorMessage = MensajesError.Requerido)]
-    [Range(30, 250, ErrorMessage = MensajesError.Rango)]
+    [Range(Limites.TallaMinimaCm, Limites.TallaMaximaCm, ErrorMessage = MensajesError.Rango)]
     public short? TallaCm { get; init; }
 
     /// <summary>Solo corre si cada campo pasó su validación, así que los valores no son nulos.</summary>

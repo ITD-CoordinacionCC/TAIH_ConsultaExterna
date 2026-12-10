@@ -6,4 +6,23 @@ public static class Limites
 
     /// <summary>Un horario cabe en un solo día, así que ningún espacio dura más que eso.</summary>
     public const int DuracionMaximaMinutos = 24 * 60;
+
+    // Límites de captura de los signos vitales (CU-09), para rechazar errores de dedo, no valores
+    // normales. Los decimales van como texto porque así los recibe Range con typeof(decimal).
+    public const int TensionSistolicaMinima = 50;
+    public const int TensionSistolicaMaxima = 260;
+    public const int TensionDiastolicaMinima = 30;
+    public const int TensionDiastolicaMaxima = 160;
+    public const int FrecuenciaCardiacaMinima = 20;
+    public const int FrecuenciaCardiacaMaxima = 250;
+    public const int FrecuenciaRespiratoriaMinima = 5;
+    public const int FrecuenciaRespiratoriaMaxima = 60;
+    public const string TemperaturaMinima = "30.0";
+    public const string TemperaturaMaxima = "45.0";
+    public const int SaturacionOxigenoMinima = 50;
+    public const int SaturacionOxigenoMaxima = 100;
+    public const string PesoMinimoKg = "0.5";
+    public const string PesoMaximoKg = "350";
+    public const int TallaMinimaCm = 30;
+    public const int TallaMaximaCm = 250;
 }

@@ -66,6 +66,27 @@ public sealed class EntradaConsulta
     public const string PrimeraVez = "PRIMERA_VEZ";
     public const string Subsecuente = "SUBSECUENTE";
 
+    // Largos y límites de captura; son los de la API. Los decimales van como texto porque así los
+    // recibe Range con typeof(decimal).
+    public const int LongitudMotivo = 500;
+    public const int LongitudTextoClinico = 2000;
+    public const int TensionSistolicaMinima = 50;
+    public const int TensionSistolicaMaxima = 260;
+    public const int TensionDiastolicaMinima = 30;
+    public const int TensionDiastolicaMaxima = 160;
+    public const int FrecuenciaCardiacaMinima = 20;
+    public const int FrecuenciaCardiacaMaxima = 250;
+    public const int FrecuenciaRespiratoriaMinima = 5;
+    public const int FrecuenciaRespiratoriaMaxima = 60;
+    public const string TemperaturaMinima = "30.0";
+    public const string TemperaturaMaxima = "45.0";
+    public const int SaturacionOxigenoMinima = 50;
+    public const int SaturacionOxigenoMaxima = 100;
+    public const string PesoMinimoKg = "0.5";
+    public const string PesoMaximoKg = "350";
+    public const int TallaMinimaCm = 30;
+    public const int TallaMaximaCm = 250;
+
     /// <summary>Opciones del tipo de consulta: el valor de la API y su texto.</summary>
     public static readonly Dictionary<string, string> Tipos = new()
     {
@@ -79,59 +100,59 @@ public sealed class EntradaConsulta
 
     [Display(Name = "Motivo de consulta")]
     [Required(ErrorMessage = "Captura el motivo de consulta.")]
-    [MaxLength(500, ErrorMessage = "El motivo admite hasta {1} caracteres.")]
+    [MaxLength(LongitudMotivo, ErrorMessage = "El motivo admite hasta {1} caracteres.")]
     public string? MotivoConsulta { get; set; }
 
     [Display(Name = "Padecimiento actual")]
     [Required(ErrorMessage = "Captura el padecimiento actual.")]
-    [MaxLength(2000, ErrorMessage = "El padecimiento admite hasta {1} caracteres.")]
+    [MaxLength(LongitudTextoClinico, ErrorMessage = "El padecimiento admite hasta {1} caracteres.")]
     public string? PadecimientoActual { get; set; }
 
     [Display(Name = "Tensión arterial sistólica (mmHg)")]
     [Required(ErrorMessage = "Captura la tensión arterial sistólica.")]
-    [Range(50, 260, ErrorMessage = "La tensión arterial sistólica debe estar entre {1} y {2} mmHg.")]
+    [Range(TensionSistolicaMinima, TensionSistolicaMaxima, ErrorMessage = "La tensión arterial sistólica debe estar entre {1} y {2} mmHg.")]
     public short? TensionArterialSistolica { get; set; }
 
     [Display(Name = "Tensión arterial diastólica (mmHg)")]
     [Required(ErrorMessage = "Captura la tensión arterial diastólica.")]
-    [Range(30, 160, ErrorMessage = "La tensión arterial diastólica debe estar entre {1} y {2} mmHg.")]
+    [Range(TensionDiastolicaMinima, TensionDiastolicaMaxima, ErrorMessage = "La tensión arterial diastólica debe estar entre {1} y {2} mmHg.")]
     public short? TensionArterialDiastolica { get; set; }
 
     [Display(Name = "Frecuencia cardiaca (lpm)")]
     [Required(ErrorMessage = "Captura la frecuencia cardiaca.")]
-    [Range(20, 250, ErrorMessage = "La frecuencia cardiaca debe estar entre {1} y {2} lpm.")]
+    [Range(FrecuenciaCardiacaMinima, FrecuenciaCardiacaMaxima, ErrorMessage = "La frecuencia cardiaca debe estar entre {1} y {2} lpm.")]
     public short? FrecuenciaCardiaca { get; set; }
 
     [Display(Name = "Frecuencia respiratoria (rpm)")]
     [Required(ErrorMessage = "Captura la frecuencia respiratoria.")]
-    [Range(5, 60, ErrorMessage = "La frecuencia respiratoria debe estar entre {1} y {2} rpm.")]
+    [Range(FrecuenciaRespiratoriaMinima, FrecuenciaRespiratoriaMaxima, ErrorMessage = "La frecuencia respiratoria debe estar entre {1} y {2} rpm.")]
     public short? FrecuenciaRespiratoria { get; set; }
 
     [Display(Name = "Temperatura (°C)")]
     [Required(ErrorMessage = "Captura la temperatura.")]
-    [Range(typeof(decimal), "30.0", "45.0", ParseLimitsInInvariantCulture = true,
+    [Range(typeof(decimal), TemperaturaMinima, TemperaturaMaxima, ParseLimitsInInvariantCulture = true,
         ErrorMessage = "La temperatura debe estar entre {1} y {2} °C.")]
     public decimal? Temperatura { get; set; }
 
     [Display(Name = "Saturación de oxígeno (%)")]
     [Required(ErrorMessage = "Captura la saturación de oxígeno.")]
-    [Range(50, 100, ErrorMessage = "La saturación de oxígeno debe estar entre {1} y {2} %.")]
+    [Range(SaturacionOxigenoMinima, SaturacionOxigenoMaxima, ErrorMessage = "La saturación de oxígeno debe estar entre {1} y {2} %.")]
     public short? SaturacionOxigeno { get; set; }
 
     [Display(Name = "Peso (kg)")]
     [Required(ErrorMessage = "Captura el peso.")]
-    [Range(typeof(decimal), "0.5", "350", ParseLimitsInInvariantCulture = true,
+    [Range(typeof(decimal), PesoMinimoKg, PesoMaximoKg, ParseLimitsInInvariantCulture = true,
         ErrorMessage = "El peso debe estar entre {1} y {2} kg.")]
     public decimal? PesoKg { get; set; }
 
     [Display(Name = "Talla (cm)")]
     [Required(ErrorMessage = "Captura la talla.")]
-    [Range(30, 250, ErrorMessage = "La talla debe estar entre {1} y {2} cm.")]
+    [Range(TallaMinimaCm, TallaMaximaCm, ErrorMessage = "La talla debe estar entre {1} y {2} cm.")]
     public short? TallaCm { get; set; }
 
     [Display(Name = "Exploración física")]
     [Required(ErrorMessage = "Captura la exploración física.")]
-    [MaxLength(2000, ErrorMessage = "La exploración física admite hasta {1} caracteres.")]
+    [MaxLength(LongitudTextoClinico, ErrorMessage = "La exploración física admite hasta {1} caracteres.")]
     public string? ExploracionFisica { get; set; }
 
     /// <summary>El cuerpo para la API; solo se llama con la entrada válida.</summary>
