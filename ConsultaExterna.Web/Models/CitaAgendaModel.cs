@@ -20,4 +20,7 @@ public sealed class CitaAgendaModel
 
     /// <summary>Clave de la consulta de la cita; nula si no se ha iniciado.</summary>
     public Guid? ClaveConsulta { get; init; }
+
+    /// <summary>Tipo de la consulta como lo manda la API (<c>PRIMERA_VEZ</c> o <c>SUBSECUENTE</c>); nulo si no se ha iniciado.</summary>
+    public string? TipoConsulta { get; init; }
 }

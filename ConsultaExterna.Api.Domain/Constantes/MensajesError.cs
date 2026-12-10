@@ -41,4 +41,6 @@ public static class MensajesError
     public const string CodigoCie10NoEncontrado = "El código CIE-10 no existe.";
     public const string DiagnosticoDuplicado = "Ese código ya está registrado en la consulta.";
     public const string PrincipalDuplicado = "La consulta ya tiene un diagnóstico principal.";
+    public const string ConsultaNoSubsecuente = "La nota de evolución solo se registra en una consulta subsecuente.";
+    public const string NotaEvolucionDuplicada = "La consulta ya tiene nota de evolución.";
 }

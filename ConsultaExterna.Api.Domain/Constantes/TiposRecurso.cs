@@ -15,4 +15,5 @@ public static class TiposRecurso
     public const string Consulta = "consulta";
     public const string Cie10 = "cie10";
     public const string Diagnostico = "diagnostico";
+    public const string NotaEvolucion = "notaEvolucion";
 }

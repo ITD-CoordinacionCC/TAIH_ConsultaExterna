@@ -2,6 +2,7 @@ using ConsultaExterna.Api.Application.Commands.AgendarCita;
 using ConsultaExterna.Api.Application.Commands.IniciarConsulta;
 using ConsultaExterna.Api.Application.Commands.ProgramarHorario;
 using ConsultaExterna.Api.Application.Commands.RegistrarDiagnostico;
+using ConsultaExterna.Api.Application.Commands.RegistrarNotaEvolucion;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace ConsultaExterna.Api.Application;
@@ -14,5 +15,6 @@ public static class DependencyContainer
             .AddScoped<RepositoriosHorario>()
             .AddScoped<DatosCita>()
             .AddScoped<DatosConsulta>()
-            .AddScoped<DatosDiagnostico>();
+            .AddScoped<DatosDiagnostico>()
+            .AddScoped<DatosNotaEvolucion>();
 }

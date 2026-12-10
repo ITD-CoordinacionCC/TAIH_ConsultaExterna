@@ -15,14 +15,14 @@ public sealed class AgendaControllerTests(FabricaApi fabrica) : IClassFixture<Fa
     /// CU-08 · Consultar agenda del médico. La médica de la agenda tiene hoy, 2026-12-10, una cita
     /// atendida, una en consulta, una en espera, una agendada y una cancelada, y otra agendada el
     /// 2026-12-18. La agenda trae solo las citas del médico del token, sin las canceladas, en orden de
-    /// hora, con la llegada en UTC ("-" si no llegó) y con la clave de su consulta si se inició; la
-    /// atendida y la en consulta tienen consulta. El médico sin catálogo no tiene citas. Es una
+    /// hora, con la llegada en UTC ("-" si no llegó) y con la clave y el tipo de su consulta si se
+    /// inició; la atendida y la en consulta tienen consulta subsecuente. El médico sin catálogo no tiene citas. Es una
     /// consulta: nunca guarda.
     /// </summary>
     [Theory]
     [InlineData(Sara, "2026-12-10", HttpStatusCode.OK,
-        "08:00:00-08:30:00 Ana Ruiz Soto Consultorio 4 ATENDIDA 2026-12-10T13:55:00Z con consulta; " +
-        "08:30:00-09:00:00 Beto Lara Gil Consultorio 4 EN_CONSULTA 2026-12-10T14:25:00Z con consulta; " +
+        "08:00:00-08:30:00 Ana Ruiz Soto Consultorio 4 ATENDIDA 2026-12-10T13:55:00Z consulta SUBSECUENTE; " +
+        "08:30:00-09:00:00 Beto Lara Gil Consultorio 4 EN_CONSULTA 2026-12-10T14:25:00Z consulta SUBSECUENTE; " +
         "09:00:00-09:30:00 Carla Mena Paz Consultorio 4 EN_ESPERA 2026-12-10T14:50:00Z sin consulta; " +
         "09:30:00-10:00:00 Darío Vega Ruiz Consultorio 4 AGENDADA - sin consulta")]
     [InlineData(Sara, "2026-12-18", HttpStatusCode.OK, "08:00:00-08:30:00 Fabio Cruz Leal Consultorio 4 AGENDADA - sin consulta")]
@@ -70,5 +70,7 @@ public sealed class AgendaControllerTests(FabricaApi fabrica) : IClassFixture<Fa
                     cita.GetProperty("consultorio").GetProperty("nombre").GetString(),
                     cita.GetProperty("estado").GetString(),
                     cita.GetProperty("llegadaEn").GetString() ?? "-",
-                    cita.GetProperty("claveConsulta").ValueKind == JsonValueKind.Null ? "sin consulta" : "con consulta")));
+                    cita.GetProperty("claveConsulta").ValueKind == JsonValueKind.Null
+                        ? "sin consulta"
+                        : $"consulta {cita.GetProperty("tipoConsulta").GetString()}")));
 }

@@ -3,7 +3,7 @@ using Npgsql;
 namespace ConsultaExterna.Api.Test.BaseDatos;
 
 /// <summary>
-/// Citas sembradas. Cada prueba de los CU-05, CU-07, CU-08, CU-09 y CU-10 usa sus propias citas, para que el orden
+/// Citas sembradas. Cada prueba de los CU-05 y CU-07 a CU-11 usa sus propias citas, para que el orden
 /// de ejecución no importe. Una cita que no está cancelada ocupa su espacio.
 /// </summary>
 public static class CitasPrueba
@@ -65,23 +65,45 @@ public static class CitasPrueba
         new(UsuariosPrueba.MedicoDiagnostico, Hoy, new(8, 30), PacientesPrueba.ClaveDiagnosticos, "EnConsulta", "Vera Blanco Ruiz", new(2026, 12, 10, 14, 20, 0, TimeSpan.Zero)),
         new(UsuariosPrueba.MedicoDiagnostico, Hoy, new(9, 0), PacientesPrueba.ClaveDiagnosticos, "Atendida", "Walter Cano Gil", new(2026, 12, 10, 14, 25, 0, TimeSpan.Zero)),
         new(UsuariosPrueba.MedicoDiagnostico, Hoy, new(9, 30), PacientesPrueba.ClaveDiagnosticos, "EnConsulta", "Ximena Duarte Paz", new(2026, 12, 10, 14, 45, 0, TimeSpan.Zero)),
+
+        // CU-11: la médica de las notas de evolución, hoy. Cada cita tiene su consulta sembrada.
+        new(UsuariosPrueba.MedicaNotas, Hoy, new(8, 0), PacientesPrueba.ClaveNotas, "EnConsulta", "Abel Guzmán Ríos", new(2026, 12, 10, 13, 50, 0, TimeSpan.Zero)),
+        new(UsuariosPrueba.MedicaNotas, Hoy, new(8, 30), PacientesPrueba.ClaveNotas, "EnConsulta", "Berta Haro Luna", new(2026, 12, 10, 14, 20, 0, TimeSpan.Zero)),
+        new(UsuariosPrueba.MedicaNotas, Hoy, new(9, 0), PacientesPrueba.ClaveNotas, "Atendida", "César Islas Mora", new(2026, 12, 10, 14, 25, 0, TimeSpan.Zero)),
+        new(UsuariosPrueba.MedicaNotas, Hoy, new(9, 30), PacientesPrueba.ClaveNotas, "EnConsulta", "Diana Juárez Nieto", new(2026, 12, 10, 14, 45, 0, TimeSpan.Zero)),
     ];
 
     /// <summary>
     /// Consultas sembradas: la de las 09:30 del médico de las consultas, para el 409 del CU-09; la
     /// cerrada de la cita atendida y la abierta de la cita en consulta de la médica de la agenda; y
-    /// una por cita del médico de los diagnósticos (CU-10), cerrada la de su cita atendida.
+    /// una por cita del médico de los diagnósticos (CU-10) y de la médica de las notas (CU-11),
+    /// cerrada la de su cita atendida. Todas son subsecuentes, salvo la de las 08:30 de la médica de
+    /// las notas.
     /// </summary>
-    private static readonly List<(string Medico, TimeOnly Hora, string Estado)> Consultas =
+    private static readonly List<(string Medico, TimeOnly Hora, string Estado, string Tipo)> Consultas =
     [
-        (UsuariosPrueba.MedicoConsulta, new(9, 30), "Abierta"),
-        (UsuariosPrueba.MedicaAgendaDia, new(8, 0), "Cerrada"),
-        (UsuariosPrueba.MedicaAgendaDia, new(8, 30), "Abierta"),
-        (UsuariosPrueba.MedicoDiagnostico, new(8, 0), "Abierta"),
-        (UsuariosPrueba.MedicoDiagnostico, new(8, 30), "Abierta"),
-        (UsuariosPrueba.MedicoDiagnostico, new(9, 0), "Cerrada"),
-        (UsuariosPrueba.MedicoDiagnostico, new(9, 30), "Abierta"),
+        (UsuariosPrueba.MedicoConsulta, new(9, 30), "Abierta", Subsecuente),
+        (UsuariosPrueba.MedicaAgendaDia, new(8, 0), "Cerrada", Subsecuente),
+        (UsuariosPrueba.MedicaAgendaDia, new(8, 30), "Abierta", Subsecuente),
+        (UsuariosPrueba.MedicoDiagnostico, new(8, 0), "Abierta", Subsecuente),
+        (UsuariosPrueba.MedicoDiagnostico, new(8, 30), "Abierta", Subsecuente),
+        (UsuariosPrueba.MedicoDiagnostico, new(9, 0), "Cerrada", Subsecuente),
+        (UsuariosPrueba.MedicoDiagnostico, new(9, 30), "Abierta", Subsecuente),
+        (UsuariosPrueba.MedicaNotas, new(8, 0), "Abierta", Subsecuente),
+        (UsuariosPrueba.MedicaNotas, new(8, 30), "Abierta", "PrimeraVez"),
+        (UsuariosPrueba.MedicaNotas, new(9, 0), "Cerrada", Subsecuente),
+        (UsuariosPrueba.MedicaNotas, new(9, 30), "Abierta", Subsecuente),
     ];
+
+    private const string Subsecuente = "Subsecuente";
+
+    /// <summary>La consulta de las 09:30 de la médica de las notas ya tiene su nota de evolución.</summary>
+    private static readonly TimeOnly ConNota = new(9, 30);
+
+    private const string NotaSembrada =
+        "INSERT INTO notas_evolucion (consulta_id, evolucion, respuesta_tratamiento, ajuste_tratamiento, registrada_en) " +
+        "SELECT co.id, 'Glucosa estable', 'Mejoria', 'Sin ajuste', TIMESTAMPTZ '2026-12-10 14:58Z' " +
+        "FROM consultas co WHERE co.cita_id = (SELECT ci.id " + UnionesCita + ")";
 
     /// <summary>Las consultas de las 08:30 y 09:30 del médico de los diagnósticos ya tienen diagnóstico principal.</summary>
     private static readonly List<TimeOnly> ConPrincipal = [new(8, 30), new(9, 30)];
@@ -100,7 +122,7 @@ public static class CitasPrueba
         "INSERT INTO consultas (cita_id, tipo, motivo_consulta, padecimiento_actual, tension_arterial_sistolica, " +
         "tension_arterial_diastolica, frecuencia_cardiaca, frecuencia_respiratoria, temperatura, saturacion_oxigeno, " +
         "peso_kg, talla_cm, exploracion_fisica, estado, inicio_en) " +
-        "SELECT ci.id, 'Subsecuente', 'Control', 'Sin cambios', 118, 76, 70, 15, 36.4, 98, 70.00, 165, 'Normal', @estado, " +
+        "SELECT ci.id, @tipo, 'Control', 'Sin cambios', 118, 76, 70, 15, 36.4, 98, 70.00, 165, 'Normal', @estado, " +
         "TIMESTAMPTZ '2026-12-10 14:55Z' " + UnionesCita;
 
     public static async Task InsertarAsync(NpgsqlConnection conexion)
@@ -126,10 +148,11 @@ public static class CitasPrueba
             await comando.ExecuteNonQueryAsync();
         }
 
-        foreach (var (medico, hora, estado) in Consultas)
+        foreach (var (medico, hora, estado, tipo) in Consultas)
         {
             await using var consulta = new NpgsqlCommand(ConsultaSembrada, conexion);
             consulta.Parameters.AddWithValue("estado", estado);
+            consulta.Parameters.AddWithValue("tipo", tipo);
             await EjecutarEnCitaAsync(consulta, medico, hora);
         }
 
@@ -138,6 +161,9 @@ public static class CitasPrueba
             await using var diagnostico = new NpgsqlCommand(DiagnosticoSembrado, conexion);
             await EjecutarEnCitaAsync(diagnostico, UsuariosPrueba.MedicoDiagnostico, hora);
         }
+
+        await using var nota = new NpgsqlCommand(NotaSembrada, conexion);
+        await EjecutarEnCitaAsync(nota, UsuariosPrueba.MedicaNotas, ConNota);
     }
 
     /// <summary>Ejecuta el comando sobre la cita de hoy del médico a esa hora.</summary>

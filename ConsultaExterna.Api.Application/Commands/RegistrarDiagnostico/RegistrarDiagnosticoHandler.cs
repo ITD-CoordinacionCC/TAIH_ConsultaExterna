@@ -18,9 +18,9 @@ public sealed class RegistrarDiagnosticoHandler(DatosDiagnostico datos, IRelojHo
         await using var conexion = await datos.Conexiones.AbrirEscrituraAsync(cancellationToken);
         await using var transaccion = await conexion.BeginTransactionAsync(cancellationToken);
 
-        var consulta = await datos.Consultas.BloquearParaDiagnosticoAsync(transaccion, comando.ClaveConsulta, cancellationToken);
+        var consulta = await datos.Consultas.BloquearParaRegistroAsync(transaccion, comando.ClaveConsulta, cancellationToken);
         var nuevo = comando.Diagnostico;
-        var rechazo = ReglasDiagnostico.RechazarConsulta(consulta, comando.ClaveUsuarioMedico);
+        var rechazo = ReglasConsultaAbierta.Rechazar(consulta, comando.ClaveUsuarioMedico);
         if (rechazo is not null)
         {
             return Resultado<DiagnosticoResponse>.Fallo(rechazo.Falla, [rechazo.Mensaje]);

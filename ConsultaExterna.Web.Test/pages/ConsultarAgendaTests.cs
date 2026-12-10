@@ -17,12 +17,13 @@ public sealed class ConsultarAgendaTests(FabricaWeb fabrica) : IClassFixture<Fab
     /// cancelada, y otra agendada el 2026-12-18. Sin fecha la página abre con la de hoy; las llegadas
     /// se muestran en hora local y las canceladas no aparecen. Solo la cita en espera ofrece iniciar su
     /// consulta (CU-09), y solo la cita en consulta, con su consulta abierta, ofrece registrar
-    /// diagnósticos (CU-10); la atendida tiene su consulta cerrada. Es una consulta: nunca guarda.
+    /// diagnósticos (CU-10) y, por ser subsecuente, la nota de evolución (CU-11); la atendida tiene su
+    /// consulta subsecuente cerrada. Es una consulta: nunca guarda.
     /// </summary>
     [Theory]
     [InlineData(Sara, null,
         "08:00 a 08:30 · Ana Ruiz Soto · Consultorio 4 · Atendida · 07:55 · ; " +
-        "08:30 a 09:00 · Beto Lara Gil · Consultorio 4 · En consulta · 08:25 · Registrar diagnóstico; " +
+        "08:30 a 09:00 · Beto Lara Gil · Consultorio 4 · En consulta · 08:25 · Registrar diagnóstico Nota de evolución; " +
         "09:00 a 09:30 · Carla Mena Paz · Consultorio 4 · En espera · 08:50 · Iniciar consulta; " +
         "09:30 a 10:00 · Darío Vega Ruiz · Consultorio 4 · Agendada · " + AgendaModel.SinLlegada + " · ", "")]
     [InlineData(Sara, "2026-12-18", "08:00 a 08:30 · Fabio Cruz Leal · Consultorio 4 · Agendada · " + AgendaModel.SinLlegada + " · ", "")]

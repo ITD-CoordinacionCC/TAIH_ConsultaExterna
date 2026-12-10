@@ -18,6 +18,8 @@ public static class Rutas
 
     public static string Diagnosticos(Guid claveConsulta) => $"{Consultas}/{claveConsulta}/diagnosticos";
 
+    public static string NotaEvolucion(Guid claveConsulta) => $"{Consultas}/{claveConsulta}/nota-evolucion";
+
     public static string Reprogramacion(Guid claveCita) => $"{Citas}/{claveCita}/reprogramacion";
     public static string Llegada(Guid claveCita) => $"{Citas}/{claveCita}/llegada";
     public const string HubDisponibilidad = "/hubs/disponibilidad";

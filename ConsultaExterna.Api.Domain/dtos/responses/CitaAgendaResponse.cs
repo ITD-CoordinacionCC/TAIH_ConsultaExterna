@@ -4,7 +4,7 @@ namespace ConsultaExterna.Api.Domain.dtos.responses;
 
 /// <summary>
 /// Cita de la agenda del médico; <c>LlegadaEn</c> va en UTC y es nula si el paciente no ha llegado,
-/// y <c>ClaveConsulta</c> es nula si su consulta no se ha iniciado.
+/// y <c>ClaveConsulta</c> y <c>TipoConsulta</c> son nulos si su consulta no se ha iniciado.
 /// </summary>
 public sealed class CitaAgendaResponse
 {
@@ -24,4 +24,7 @@ public sealed class CitaAgendaResponse
 
     /// <summary>Clave de la consulta de la cita (CU-09); nula si no se ha iniciado.</summary>
     public Guid? ClaveConsulta { get; init; }
+
+    /// <summary>Tipo de la consulta de la cita (CU-11); nulo si no se ha iniciado.</summary>
+    public TipoConsulta? TipoConsulta { get; init; }
 }

@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Net;
 using System.Text.Json;
 using ConsultaExterna.Api.Domain.Constantes;
@@ -13,12 +12,6 @@ public sealed class DiagnosticosControllerTests(FabricaApi fabrica) : IClassFixt
     private const string Medico = UsuariosPrueba.MedicoDiagnosticos;
     private const string ConPrincipal = "E11.9 · Principal · Definitivo · -";
     private const string Sin = "sin diagnósticos";
-
-    /// <summary>La consulta abierta de la médica de la agenda: es de otro médico.</summary>
-    public const string DeOtroMedico = "otra";
-
-    /// <summary>Una consulta que no existe.</summary>
-    public const string Inexistente = "";
 
     /// <summary>
     /// CU-10 · Registrar diagnóstico. El médico de los diagnósticos tiene hoy consultas abiertas a las
@@ -38,8 +31,8 @@ public sealed class DiagnosticosControllerTests(FabricaApi fabrica) : IClassFixt
     [InlineData(Medico, "08:30", "Z99.9", "SECUNDARIO", "PRESUNTIVO", null, HttpStatusCode.NotFound, MensajesError.CodigoCie10NoEncontrado, ConPrincipal)]
     [InlineData(Medico, "08:30", "I10", "OTRO", "PRESUNTIVO", null, HttpStatusCode.BadRequest, "El campo tipo no tiene un valor permitido.", ConPrincipal)]
     [InlineData(Medico, "09:00", "I10", "PRINCIPAL", "DEFINITIVO", null, HttpStatusCode.BadRequest, MensajesError.ConsultaCerrada, Sin)]
-    [InlineData(Medico, DeOtroMedico, "I10", "PRINCIPAL", "DEFINITIVO", null, HttpStatusCode.BadRequest, MensajesError.ConsultaDeOtroMedico, Sin)]
-    [InlineData(Medico, Inexistente, "I10", "PRINCIPAL", "DEFINITIVO", null, HttpStatusCode.NotFound, MensajesError.ConsultaNoEncontrada, Sin)]
+    [InlineData(Medico, ClavesConsulta.DeOtroMedico, "I10", "PRINCIPAL", "DEFINITIVO", null, HttpStatusCode.BadRequest, MensajesError.ConsultaDeOtroMedico, Sin)]
+    [InlineData(Medico, ClavesConsulta.Inexistente, "I10", "PRINCIPAL", "DEFINITIVO", null, HttpStatusCode.NotFound, MensajesError.ConsultaNoEncontrada, Sin)]
     [InlineData(UsuariosPrueba.RecepcionDiagnosticos, "08:30", "I10", "SECUNDARIO", "DEFINITIVO", null, HttpStatusCode.Forbidden,
         MensajesError.SinPermiso, ConPrincipal)]
     public async Task RegistrarDiagnostico(
@@ -53,7 +46,7 @@ public sealed class DiagnosticosControllerTests(FabricaApi fabrica) : IClassFixt
         string resultado,
         string guardados)
     {
-        var claveConsulta = await ClaveConsultaAsync(fabrica.CadenaConexion, consulta);
+        var claveConsulta = await ClavesConsulta.ClaveAsync(fabrica.CadenaConexion, UsuariosPrueba.MedicoDiagnostico, consulta);
         var cliente = new ApiCliente(fabrica.CreateClient());
         await cliente.AutenticarAsync(usuario);
 
@@ -78,14 +71,6 @@ public sealed class DiagnosticosControllerTests(FabricaApi fabrica) : IClassFixt
         Assert.Equal(HttpStatusCode.Unauthorized, respuesta.StatusCode);
         Assert.Equal([MensajesError.TokenRequerido], await ApiCliente.LeerErroresAsync(respuesta));
     }
-
-    /// <summary>La consulta de hoy del médico de los diagnósticos a esa hora (<c>HH:mm</c>), la de otro médico o una que no existe.</summary>
-    public static Task<Guid> ClaveConsultaAsync(string cadena, string consulta) => consulta switch
-    {
-        Inexistente => Task.FromResult(Guid.NewGuid()),
-        DeOtroMedico => ConsultasPrueba.ClaveConsultaAsync(cadena, UsuariosPrueba.MedicaAgendaDia, new TimeOnly(8, 30)),
-        _ => ConsultasPrueba.ClaveConsultaAsync(cadena, UsuariosPrueba.MedicoDiagnostico, TimeOnly.Parse(consulta, CultureInfo.InvariantCulture)),
-    };
 
     /// <summary>"código descripción TIPO CERTEZA observaciones" del diagnóstico, si es de la consulta pedida, o los errores.</summary>
     private static string Resumir(JsonDocument json, Guid claveConsulta)

@@ -58,6 +58,10 @@ else
                         {
                             <a class="btn btn-sm btn-outline-primary" asp-page="/Consultas/Diagnostico" asp-route-ClaveConsulta="@cita.ClaveConsulta">Registrar diagnóstico</a>
                         }
+                        @if (AgendaModel.PuedeRegistrarNota(cita))
+                        {
+                            <a class="btn btn-sm btn-outline-primary" asp-page="/Consultas/NotaEvolucion" asp-route-ClaveConsulta="@cita.ClaveConsulta">Nota de evolución</a>
+                        }
                     </td>
                 </tr>
             }
