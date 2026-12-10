@@ -61,7 +61,11 @@ Cuando un caso de uso necesita información de otro módulo, se pide con una pet
 
 | Mensaje | Lo emiten | Payload | Lo escucha |
 |---|---|---|---|
-| `DisponibilidadAgendaCambiada` | CU-01, CU-04, CU-05 y CU-06, después de confirmar la transacción | Clave del espacio, clave del médico, clave del consultorio, especialidad, fecha, hora y si está libre | La página del CU-02 |
+| `DisponibilidadAgendaCambiada` | CU-01, CU-04, CU-05 y CU-06, después de confirmar la transacción | Lista con los espacios que cambiaron en esa transacción; de cada uno: clave del espacio, clave del médico, clave del consultorio, especialidad, fecha, hora y si está libre | La página del CU-02 |
+
+Se envía un solo mensaje por transacción: el CU-01 avisa de todos los espacios que generó, y el
+CU-05, del espacio que se libera y del que se ocupa. El hub está en `/hubs/disponibilidad`, exige
+un token de usuario del módulo y lo recibe en el parámetro `access_token` del query string.
 
 Antes de implementar la escucha en la página, se propone al equipo cómo entregar el token al
 JavaScript, porque la cookie de la Web es `HttpOnly`. Si otro módulo

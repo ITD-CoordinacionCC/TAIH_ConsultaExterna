@@ -28,7 +28,9 @@ Tiene su propia API, su propia base de datos (principal y réplica) y su propia 
 ## Uso local
 
 1. Copia `.env.example` como `.env` y llena cada valor. Las contraseñas no deben llevar `;` ni
-   `|`. Los usuarios de `USUARIOS_INICIALES` se crean solo la primera vez, con el volumen vacío.
+   `|`. Los usuarios de `USUARIOS_INICIALES` se crean solo la primera vez, con el volumen vacío;
+   los médicos llevan además su cédula profesional y su especialidad. Las especialidades y los
+   consultorios los carga `database/scripts/003-catalogos.sql`.
 2. Publica y levanta los contenedores:
 
    ```bash
@@ -55,6 +57,11 @@ Los puertos se cambian en `.env` para que varios módulos convivan en la misma m
   `{ "errors": [ "..." ] }`.
 - Las fechas van en UTC con `Z`, y los valores de catálogo como texto en MAYÚSCULAS.
 - Swagger publica dos documentos: `interna` y `externa-v1`.
+- El socket de disponibilidad (SignalR) está en `/hubs/disponibilidad`. Exige el token de un
+  usuario del módulo en el parámetro `access_token` del query string y solo emite
+  `DisponibilidadAgendaCambiada`.
+- La fecha y las horas de los horarios son del reloj local del hospital, cuya zona se configura
+  en `Hospital:ZonaHoraria` (`America/Monterrey`).
 
 ## Pruebas
 
