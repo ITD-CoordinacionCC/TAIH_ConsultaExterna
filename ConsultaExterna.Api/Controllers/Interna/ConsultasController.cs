@@ -4,6 +4,7 @@ using ConsultaExterna.Api.Application.Commands.IniciarConsulta;
 using ConsultaExterna.Api.Application.Commands.RegistrarAccionPreventiva;
 using ConsultaExterna.Api.Application.Commands.RegistrarDiagnostico;
 using ConsultaExterna.Api.Application.Commands.RegistrarNotaEvolucion;
+using ConsultaExterna.Api.Application.Queries.ConsultarHojaIndicaciones;
 using ConsultaExterna.Api.Configuracion;
 using ConsultaExterna.Api.Domain.Constantes;
 using ConsultaExterna.Api.Domain.dtos.requests;
@@ -111,5 +112,21 @@ public sealed class ConsultasController(ISender sender) : ControllerBase
     }
 
     /// <summary>El médico es el usuario del token: el claim sub lleva la clave del usuario.</summary>
+    /// <summary>
+    /// CU-20: la hoja de indicaciones de una consulta cerrada, para entregarla al paciente y su
+    /// familia. Cualquier médico la puede consultar.
+    /// </summary>
+    [HttpGet("{clave:guid}/hoja-indicaciones")]
+    [ProducesResponseType<Respuesta<HojaIndicacionesResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<RespuestaErrores>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<RespuestaErrores>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<RespuestaErrores>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<RespuestaErrores>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> ConsultarHojaIndicaciones(Guid clave, CancellationToken cancellationToken)
+    {
+        var resultado = await sender.Send(new ConsultarHojaIndicacionesQuery(clave), cancellationToken);
+        return resultado.ARespuesta(TiposRecurso.HojaIndicaciones);
+    }
+
     private Guid ClaveUsuario() => Guid.Parse(User.FindFirstValue(ClaimsToken.Sujeto)!);
 }

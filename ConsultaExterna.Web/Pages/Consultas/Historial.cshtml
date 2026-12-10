@@ -21,6 +21,7 @@ else
                 <th scope="col">Médico</th>
                 <th scope="col">Diagnósticos</th>
                 <th scope="col">Estado</th>
+                <th scope="col"><span class="visually-hidden">Acciones</span></th>
             </tr>
         </thead>
         <tbody>
@@ -31,6 +32,12 @@ else
                     <td>@consulta.Medico</td>
                     <td>@consulta.Diagnosticos</td>
                     <td>@consulta.Estado</td>
+                    <td>
+                        @if (consulta.ClaveHoja is { } claveHoja)
+                        {
+                            <a class="btn btn-sm btn-outline-primary" asp-page="/Consultas/Indicaciones" asp-route-ClaveConsulta="@claveHoja">Hoja de indicaciones</a>
+                        }
+                    </td>
                 </tr>
             }
         </tbody>

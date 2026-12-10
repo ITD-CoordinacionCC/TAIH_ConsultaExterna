@@ -33,4 +33,10 @@ public interface IConsultasRepository : IRepository<Consulta>
         Guid clavePaciente,
         int pagina,
         CancellationToken cancellationToken);
+
+    /// <summary>
+    /// La consulta con su paciente, su médico, su especialidad, su cierre y sus diagnósticos (el
+    /// principal primero), para su hoja de indicaciones (CU-20); si no existe, <c>null</c>.
+    /// </summary>
+    Task<HojaIndicaciones?> LeerHojaIndicacionesAsync(DbConnection conexion, Guid clave, CancellationToken cancellationToken);
 }

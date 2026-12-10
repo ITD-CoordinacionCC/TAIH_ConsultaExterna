@@ -63,6 +63,9 @@ public static class UsuariosPrueba
     public const string MedicoCierre = "medico.cierre";
     public const string RecepcionCierre = "recepcion.cierre";
     public const string RecepcionWebCierre = "recepcion.web.cierre";
+    public const string MedicoHoja = "medico.hoja";
+    public const string RecepcionHoja = "recepcion.hoja";
+    public const string RecepcionWebHoja = "recepcion.web.hoja";
     public const string RecepcionMedicamentos = "recepcion.medicamentos";
 
     public const string RecepcionWeb = "recepcion.web";
@@ -111,6 +114,7 @@ public static class UsuariosPrueba
     public const string MedicoDelHistorial = "Ramón Beltrán Solís";
     public const string MedicoDeCancelaciones = "Sergio Treviño Ugalde";
     public const string MedicoDelCierre = "Gerardo Luna Ibarra";
+    public const string MedicaDeLaHoja = "Irene Ocampo Pineda";
 
     private static readonly List<(string Usuario, string Rol, string Nombre)> Usuarios =
     [
@@ -195,6 +199,9 @@ public static class UsuariosPrueba
         (MedicoCierre, Roles.Medico, MedicoDelCierre),
         (RecepcionCierre, Roles.Recepcion, "Yolanda Bravo Cano"),
         (RecepcionWebCierre, Roles.Recepcion, "Zacarías Cuevas Dávila"),
+        (MedicoHoja, Roles.Medico, MedicaDeLaHoja),
+        (RecepcionHoja, Roles.Recepcion, "Abril Cortés Duarte"),
+        (RecepcionWebHoja, Roles.Recepcion, "Bruno Delgado Esquivel"),
         (RecepcionMedicamentos, Roles.Recepcion, "Fátima Lugo Ríos"),
         (MedicoWebMedicamentos, Roles.Medico, "Gael Ponce Vidal"),
         (RecepcionWebMedicamentos, Roles.Recepcion, "Hilda Cano Ruiz"),
@@ -222,6 +229,7 @@ public static class UsuariosPrueba
         (MedicoHistorial, "1000018", "Medicina General"),
         (MedicoCancelaciones, "1000019", "Medicina General"),
         (MedicoCierre, "1000020", "Medicina General"),
+        (MedicoHoja, "1000021", "Cardiología"),
     ];
 
     public static async Task InsertarAsync(NpgsqlConnection conexion)

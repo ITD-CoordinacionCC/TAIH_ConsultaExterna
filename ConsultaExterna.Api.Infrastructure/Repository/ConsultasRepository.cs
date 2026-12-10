@@ -113,6 +113,41 @@ public sealed class ConsultasRepository : Repository<Consulta>, IConsultasReposi
         return [.. await conexion.QueryAsync<FilaHistorial>(comando)];
     }
 
+    /// <summary>Dos lecturas en un solo viaje: la consulta con su paciente, médico y especialidad, y sus diagnósticos, el principal primero.</summary>
+    private static readonly string ConsultaHojaIndicaciones =
+        $"SELECT co.{CO.Estado.Nombre}, ci.{Cita.Columnas.NombrePaciente.Nombre}, " +
+        $"u.{Usuario.Columnas.Nombre.Nombre} AS {nameof(HojaIndicaciones.NombreMedico)}, " +
+        $"s.{Especialidad.Columnas.Nombre.Nombre} AS {nameof(HojaIndicaciones.Especialidad)}, co.{CO.InicioEn.Nombre}, " +
+        $"co.{CO.PlanManejo.Nombre}, co.{CO.FechaSeguimiento.Nombre} " +
+        $"FROM {Consulta.Tabla} co JOIN {Cita.Tabla} ci ON ci.{Id} = co.{CO.CitaId.Nombre} " +
+        $"JOIN {Espacio.Tabla} e ON e.{Id} = ci.{Cita.Columnas.EspacioId.Nombre} " +
+        $"JOIN {HorarioAtencion.Tabla} h ON h.{Id} = e.{E.HorarioId.Nombre} " +
+        $"JOIN {Medico.Tabla} m ON m.{Id} = h.{H.MedicoId.Nombre} " +
+        $"JOIN {Usuario.Tabla} u ON u.{Id} = m.{Medico.Columnas.UsuarioId.Nombre} " +
+        $"JOIN {Especialidad.Tabla} s ON s.{Id} = m.{Medico.Columnas.EspecialidadId.Nombre} " +
+        $"WHERE co.{Clave} = @{Clave}; " +
+        $"SELECT x.{Cie10.Columnas.Codigo.Nombre} AS {nameof(DiagnosticoHoja.CodigoCie10)}, " +
+        $"x.{Cie10.Columnas.Descripcion.Nombre} AS {nameof(DiagnosticoHoja.Descripcion)}, " +
+        $"d.{Diagnostico.Columnas.Tipo.Nombre} AS {nameof(DiagnosticoHoja.Tipo)} " +
+        $"FROM {Diagnostico.Tabla} d JOIN {Cie10.Tabla} x ON x.{Id} = d.{Diagnostico.Columnas.Cie10Id.Nombre} " +
+        $"JOIN {Consulta.Tabla} co ON co.{Id} = d.{Diagnostico.Columnas.ConsultaId.Nombre} " +
+        $"WHERE co.{Clave} = @{Clave} " +
+        $"ORDER BY d.{Diagnostico.Columnas.Tipo.Nombre}, x.{Cie10.Columnas.Codigo.Nombre}";
+
+    public async Task<HojaIndicaciones?> LeerHojaIndicacionesAsync(DbConnection conexion, Guid clave, CancellationToken cancellationToken)
+    {
+        var comando = new CommandDefinition(
+            ConsultaHojaIndicaciones, Parametros((ColumnasComunes.Clave, clave)), cancellationToken: cancellationToken);
+        await using var lector = await conexion.QueryMultipleAsync(comando);
+        var hoja = await lector.ReadSingleOrDefaultAsync<HojaIndicaciones>();
+        if (hoja is not null)
+        {
+            hoja.Diagnosticos = [.. await lector.ReadAsync<DiagnosticoHoja>()];
+        }
+
+        return hoja;
+    }
+
     public async Task<ConsultaParaRegistro?> BloquearParaRegistroAsync(
         DbTransaction transaccion,
         Guid clave,

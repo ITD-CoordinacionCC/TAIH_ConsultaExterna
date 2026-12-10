@@ -19,6 +19,7 @@ public sealed class AgendaModel(IAgendaService agenda, RelojHospital reloj) : Pa
     public const string SinLlegada = "—";
     private const string EnEspera = "EN_ESPERA";
     private const string EnConsulta = "EN_CONSULTA";
+    private const string Atendida = "ATENDIDA";
     private const string Subsecuente = "SUBSECUENTE";
 
     /// <summary>Texto de cada estado que manda la API.</summary>
@@ -58,6 +59,9 @@ public sealed class AgendaModel(IAgendaService agenda, RelojHospital reloj) : Pa
 
     /// <summary>Solo la consulta subsecuente de una cita en consulta lleva nota de evolución (CU-11).</summary>
     public static bool PuedeRegistrarNota(CitaAgendaModel cita) => cita.TipoConsulta == Subsecuente && cita.Estado == EnConsulta;
+
+    /// <summary>Solo la cita atendida, con su consulta cerrada, tiene hoja de indicaciones (CU-20).</summary>
+    public static bool PuedeVerHoja(CitaAgendaModel cita) => cita.ClaveConsulta is not null && cita.Estado == Atendida;
 
     /// <summary>Hora local de llegada del paciente, o una raya si no ha llegado.</summary>
     public string Llegada(CitaAgendaModel cita) =>

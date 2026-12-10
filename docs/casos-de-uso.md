@@ -756,3 +756,13 @@ Se registran en `peticiones-modulos-enviadas.md` con su contrato propuesto.
   falla de otra forma, 503. En todos esos casos la consulta sigue abierta.
 - Toda cita en consulta tiene el botón "Cerrar consulta", que abre la página del CU-19; al cerrar,
   regresa a la agenda con el folio de Expediente.
+- La hoja de indicaciones (CU-20) es `GET api/interna/consultas/{clave}/hoja-indicaciones`. Como el
+  historial, la consulta cualquier médico. Solo existe para una consulta cerrada (400 si sigue
+  abierta, 404 si no existe), porque el plan de manejo se captura al cerrarla. Además de lo que
+  piden los criterios, lleva un encabezado para identificarla impresa: el paciente, el médico, su
+  especialidad y el inicio de la consulta en UTC.
+- La receta, los estudios solicitados y las referencias de la hoja llegan como `null` y listas
+  vacías mientras no existan los CU-17, CU-14 y CU-18; cada uno agrega su parte a la hoja.
+- La página de la hoja se abre desde las citas atendidas de la agenda y desde las consultas
+  cerradas del historial. El botón "Imprimir" usa `wwwroot/js/imprimir.js`, porque la CSP no
+  permite JavaScript en línea, y al imprimir se ocultan el menú y los botones.

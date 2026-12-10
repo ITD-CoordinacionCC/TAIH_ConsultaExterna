@@ -38,6 +38,7 @@ public static class MensajesError
     public const string ConsultaNoEncontrada = "La consulta no existe.";
     public const string ConsultaDeOtroMedico = "La consulta es de otro médico.";
     public const string ConsultaCerrada = "La consulta está cerrada.";
+    public const string ConsultaSinCerrar = "La consulta sigue abierta; la hoja de indicaciones está disponible al cerrarla.";
     public const string CodigoCie10NoEncontrado = "El código CIE-10 no existe.";
     public const string DiagnosticoDuplicado = "Ese código ya está registrado en la consulta.";
     public const string PrincipalDuplicado = "La consulta ya tiene un diagnóstico principal.";

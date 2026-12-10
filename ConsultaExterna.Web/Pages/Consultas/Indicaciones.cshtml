@@ -1,0 +1,44 @@
+@page
+@model ConsultaExterna.Web.Pages.Consultas.IndicacionesModel
+@{
+    ViewData["Title"] = "Hoja de indicaciones";
+}
+
+<h1 class="h3 mb-4">Hoja de indicaciones</h1>
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+@if (Model.Hoja is { } hoja)
+{
+    <dl class="row">
+        <dt class="col-sm-3">Paciente</dt>
+        <dd class="col-sm-9">@hoja.NombrePaciente</dd>
+        <dt class="col-sm-3">Médico</dt>
+        <dd class="col-sm-9">@hoja.NombreMedico</dd>
+        <dt class="col-sm-3">Especialidad</dt>
+        <dd class="col-sm-9">@hoja.Especialidad</dd>
+        <dt class="col-sm-3">Fecha de la consulta</dt>
+        <dd class="col-sm-9">@Model.Fecha(hoja)</dd>
+        <dt class="col-sm-3">Diagnósticos</dt>
+        <dd class="col-sm-9">@HistorialModel.Diagnosticos(hoja.Diagnosticos)</dd>
+        <dt class="col-sm-3">Plan de manejo</dt>
+        <dd class="col-sm-9 text-break texto-libre">@hoja.PlanManejo</dd>
+        <dt class="col-sm-3">Receta</dt>
+        <dd class="col-sm-9">@IndicacionesModel.SinReceta</dd>
+        <dt class="col-sm-3">Estudios solicitados</dt>
+        <dd class="col-sm-9">@IndicacionesModel.SinEstudios</dd>
+        <dt class="col-sm-3">Referencias</dt>
+        <dd class="col-sm-9">@IndicacionesModel.SinReferencias</dd>
+        <dt class="col-sm-3">Fecha sugerida de seguimiento</dt>
+        <dd class="col-sm-9">@IndicacionesModel.Seguimiento(hoja)</dd>
+    </dl>
+}
+
+<div class="d-flex gap-2 d-print-none">
+    @if (Model.Hoja is not null)
+    {
+        <button type="button" class="btn btn-primary" id="imprimir">Imprimir</button>
+    }
+    <a class="btn btn-outline-secondary" asp-page="/Agenda/Index">Volver a mi agenda</a>
+</div>
+
+<script src="~/js/imprimir.js" asp-append-version="true"></script>

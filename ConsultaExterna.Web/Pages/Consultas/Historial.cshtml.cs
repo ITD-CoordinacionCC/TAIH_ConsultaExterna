@@ -56,14 +56,19 @@ public sealed class HistorialModel(IConsultasService consultas, RelojHospital re
     private FilaHistorial AFila(ConsultaHistorialModel consulta) => new(
         reloj.ALocal(consulta.InicioEn.UtcDateTime).ToString(FormatoFecha, CultureInfo.InvariantCulture),
         consulta.NombreMedico,
-        consulta.Diagnosticos.Count == 0
+        Diagnosticos(consulta.Diagnosticos),
+        Texto(consulta.Estado),
+        consulta.Estado == Cerrada ? consulta.Clave : null);
+
+    /// <summary>Los diagnósticos como "código descripción (tipo)", separados por comas, o una raya si no hay.</summary>
+    public static string Diagnosticos(List<DiagnosticoHistorialModel> diagnosticos) =>
+        diagnosticos.Count == 0
             ? SinDiagnosticos
-            : string.Join(", ", consulta.Diagnosticos.Select(diagnostico =>
-                $"{diagnostico.CodigoCie10} {diagnostico.Descripcion} ({Texto(diagnostico.Tipo)})")),
-        Texto(consulta.Estado));
+            : string.Join(", ", diagnosticos.Select(diagnostico =>
+                $"{diagnostico.CodigoCie10} {diagnostico.Descripcion} ({Texto(diagnostico.Tipo)})"));
 
     private static string Texto(string valor) => Textos.GetValueOrDefault(valor, valor);
 }
 
-/// <summary>Una consulta del historial lista para mostrarse.</summary>
-public sealed record FilaHistorial(string Fecha, string Medico, string Diagnosticos, string Estado);
+/// <summary>Una consulta del historial lista para mostrarse; solo la cerrada tiene hoja de indicaciones (CU-20).</summary>
+public sealed record FilaHistorial(string Fecha, string Medico, string Diagnosticos, string Estado, Guid? ClaveHoja);
