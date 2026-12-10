@@ -33,6 +33,7 @@ public static class DependencyContainer
         services.AddScoped<ICie10Repository, Cie10Repository>();
         services.AddScoped<INotasEvolucionRepository, NotasEvolucionRepository>();
         services.AddScoped<IRecetasRepository, RecetasRepository>();
+        services.AddScoped<ISolicitudesEstudioRepository, SolicitudesEstudioRepository>();
 
         services.AddOptions<OpcionesJwt>()
             .BindConfiguration(OpcionesJwt.Seccion)
@@ -54,6 +55,7 @@ public static class DependencyContainer
         services.AgregarModuloExterno<ITrabajoSocialCliente, TrabajoSocialCliente>(OpcionesModuloExterno.TrabajoSocial);
         services.AgregarModuloExterno<IFarmaciaCliente, FarmaciaCliente>(OpcionesModuloExterno.Farmacia);
         services.AgregarModuloExterno<IExpedienteCliente, ExpedienteCliente>(OpcionesModuloExterno.Expediente);
+        services.AgregarModuloExterno<IImagenologiaCliente, ImagenologiaCliente>(OpcionesModuloExterno.Imagenologia);
 
         return services;
     }

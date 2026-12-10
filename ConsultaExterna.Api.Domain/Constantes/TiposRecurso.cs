@@ -20,4 +20,5 @@ public static class TiposRecurso
     public const string IndicadoresOportunidad = "indicadores-oportunidad";
     public const string HojaIndicaciones = "hojaIndicaciones";
     public const string Receta = "receta";
+    public const string SolicitudEstudio = "solicitudEstudio";
 }

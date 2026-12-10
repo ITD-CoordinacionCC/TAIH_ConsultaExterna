@@ -35,4 +35,8 @@ public static class Longitudes
     public const int Dosis = 50;
     public const int ViaAdministracion = 15;
     public const int EstadoReceta = 20;
+    public const int TipoEstudio = 15;
+    public const int PrioridadEstudio = 15;
+    public const int RegionAnatomica = 100;
+    public const int JustificacionClinica = 500;
 }

@@ -12,6 +12,7 @@ public sealed class OpcionesModuloExterno
     public const string TrabajoSocial = "TrabajoSocial";
     public const string Farmacia = "Farmacia";
     public const string Expediente = "Expediente";
+    public const string Imagenologia = "Imagenologia";
     public const int MaximoSegundosEspera = 60;
 
     [Required]
