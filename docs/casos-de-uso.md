@@ -643,3 +643,23 @@ Se registran en `peticiones-modulos-enviadas.md` con su contrato propuesto.
 - Mientras Farmacia no comparta el JSON de FAR-1 y FAR-2, el cliente y su simulador siguen el JSON
   supuesto registrado en ENV-004. La clave del medicamento se llama `claveMedicamento`, igual que
   el parámetro de FAR-2.
+- Iniciar consulta (CU-09) es `POST api/interna/consultas`, solo para médicos, con `claveCita` en
+  el cuerpo. Responde 201 con la clave de la consulta, la de su cita, su estado (`ABIERTA`) e
+  `inicioEn` en UTC. Los casos de uso que trabajan sobre la consulta (CU-10 a CU-20) cuelgan de
+  `consultas/{clave}`.
+- La consulta vive en la tabla `consultas`, con una columna por signo vital en las unidades de
+  ENV-003. Una cita tiene a lo más una consulta (`cita_id` único).
+- El tipo de consulta viaja como `PRIMERA_VEZ` o `SUBSECUENTE`, igual que en ENV-003.
+- Todos los campos de la valoración son obligatorios. El motivo admite hasta 500 caracteres; el
+  padecimiento y la exploración, hasta 2000.
+- Los signos vitales tienen límites de captura, para rechazar errores de dedo, no valores
+  normales: tensión arterial sistólica de 50 a 260 mmHg y diastólica de 30 a 160 mmHg, con la
+  diastólica menor que la sistólica; frecuencia cardiaca de 20 a 250 lpm; frecuencia respiratoria
+  de 5 a 60 rpm; temperatura de 30.0 a 45.0 °C; saturación de 50 a 100 %; peso de 0.5 a 350 kg y
+  talla de 30 a 250 cm.
+- Si la cita ya tiene consulta responde 409 antes de revisar su estado, porque una cita con
+  consulta ya no está en espera.
+- La consulta se inicia desde la agenda: cada cita en espera tiene el botón "Iniciar consulta".
+  Al guardar, la página regresa a la agenda con el mensaje "Consulta iniciada".
+- Iniciar la consulta no cambia la disponibilidad de ningún espacio, así que no emite por el
+  socket.
