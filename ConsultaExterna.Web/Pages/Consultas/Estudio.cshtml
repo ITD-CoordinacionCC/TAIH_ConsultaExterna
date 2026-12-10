@@ -1,0 +1,57 @@
+@page
+@model ConsultaExterna.Web.Pages.Consultas.EstudioModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "Solicitar estudio de imagen";
+}
+
+<h1 class="h3 mb-4">Solicitar estudio de imagen</h1>
+@if (Model.Confirmacion is not null)
+{
+    <div class="alert alert-success" role="status">@Model.Confirmacion</div>
+}
+@if (Model.Cita is { } cita)
+{
+    <dl class="row">
+        <dt class="col-sm-3">Paciente</dt>
+        <dd class="col-sm-9">@cita.NombrePaciente</dd>
+        <dt class="col-sm-3">Cita</dt>
+        <dd class="col-sm-9">@cita.HoraInicio.ToString("HH:mm", CultureInfo.InvariantCulture) a @cita.HoraFin.ToString("HH:mm", CultureInfo.InvariantCulture) · @cita.Consultorio.Nombre</dd>
+    </dl>
+}
+<p class="text-body-secondary">La solicitud se envía a Imagenología; la consulta admite varios estudios.</p>
+<form method="post">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="ClaveConsulta" />
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label asp-for="Entrada.TipoEstudio" class="form-label"></label>
+            <select asp-for="Entrada.TipoEstudio" asp-items="Model.Tipos" class="form-select">
+                <option value="">Elige…</option>
+            </select>
+            <span asp-validation-for="Entrada.TipoEstudio" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Entrada.RegionAnatomica" class="form-label"></label>
+            <input asp-for="Entrada.RegionAnatomica" class="form-control" maxlength="@EntradaEstudio.LongitudRegion" />
+            <span asp-validation-for="Entrada.RegionAnatomica" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Entrada.Prioridad" class="form-label"></label>
+            <select asp-for="Entrada.Prioridad" asp-items="Model.Prioridades" class="form-select">
+                <option value="">Elige…</option>
+            </select>
+            <span asp-validation-for="Entrada.Prioridad" class="text-danger small"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Entrada.JustificacionClinica" class="form-label"></label>
+            <textarea asp-for="Entrada.JustificacionClinica" class="form-control" rows="3" maxlength="@EntradaEstudio.LongitudJustificacion"></textarea>
+            <span asp-validation-for="Entrada.JustificacionClinica" class="text-danger small"></span>
+        </div>
+    </div>
+
+    <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Solicitar estudio</button>
+        <a class="btn btn-outline-secondary" asp-page="/Agenda/Index">Volver a mi agenda</a>
+    </div>
+</form>

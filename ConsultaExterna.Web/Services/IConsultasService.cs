@@ -25,6 +25,11 @@ public interface IConsultasService
 
     Task<ResultadoApi<RecetaModel>> EmitirRecetaAsync(Guid claveConsulta, EmitirRecetaModel receta, CancellationToken cancellationToken);
 
+    Task<ResultadoApi<SolicitudEstudioModel>> SolicitarEstudioAsync(
+        Guid claveConsulta,
+        SolicitarEstudioModel estudio,
+        CancellationToken cancellationToken);
+
     Task<ResultadoApi<HojaIndicacionesModel>> ConsultarHojaIndicacionesAsync(Guid claveConsulta, CancellationToken cancellationToken);
 
     Task<ResultadoApi<List<ConsultaHistorialModel>>> ConsultarHistorialAsync(

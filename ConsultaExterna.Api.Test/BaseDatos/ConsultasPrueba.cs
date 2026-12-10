@@ -226,6 +226,19 @@ public static class ConsultasPrueba
         return await comando.ExecuteScalarAsync() as string ?? "sin estudios";
     }
 
+    /// <summary>Folio de Imagenología del último estudio solicitado en la consulta, o nulo si no tiene.</summary>
+    public static async Task<string?> UltimoFolioEstudioAsync(string cadena, Guid claveConsulta)
+    {
+        await using var conexion = new NpgsqlConnection(cadena);
+        await conexion.OpenAsync();
+        await using var comando = new NpgsqlCommand(
+            "SELECT s.folio_imagenologia FROM solicitudes_estudio s JOIN consultas co ON co.id = s.consulta_id " +
+            "WHERE co.clave = @clave ORDER BY s.id DESC LIMIT 1",
+            conexion);
+        comando.Parameters.AddWithValue("clave", claveConsulta);
+        return await comando.ExecuteScalarAsync() as string;
+    }
+
     /// <summary>Folio de la nota de la consulta, o nulo si no existe.</summary>
     public static async Task<string?> FolioNotaAsync(string cadena, Guid claveConsulta)
     {
