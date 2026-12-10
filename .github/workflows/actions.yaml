@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    name: Pruebas y cobertura
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          # Servidor desechable del job: solo lo alcanza el runner, sin contraseña.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PRUEBAS_DB: Host=localhost;Port=5432;Username=postgres;Database=postgres
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Restaurar (falla con paquetes vulnerables)
+        run: dotnet restore
+
+      - name: Compilar
+        run: dotnet build --no-restore -c Release
+
+      - name: Crear la base de pruebas con los scripts
+        run: |
+          psql "postgresql://postgres@localhost:5432/postgres" -v ON_ERROR_STOP=1 \
+            -c "CREATE DATABASE consultaexterna_pruebas"
+          for script in database/scripts/*.sql; do
+            psql "postgresql://postgres@localhost:5432/consultaexterna_pruebas" -v ON_ERROR_STOP=1 -f "$script"
+          done
+
+      - name: Pruebas con cobertura (mínimo 80 % de branches)
+        run: >-
+          dotnet test --no-build -c Release
+          /p:CollectCoverage=true /p:CoverletOutputFormat=opencover
+          /p:Threshold=80 /p:ThresholdType=branch /p:ThresholdStat=total
+
+      - name: Subir el reporte de cobertura
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: cobertura
+          path: "**/coverage.opencover.xml"
+          retention-days: 1

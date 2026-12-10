@@ -1,0 +1,115 @@
+name: CD
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: despliegue
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    name: Publicar
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Restaurar
+        run: dotnet restore
+
+      - name: Compilar
+        run: dotnet build --no-restore -c Release
+
+      - name: Publicar la API y la Web
+        run: |
+          dotnet publish ConsultaExterna.Api --no-build -c Release -o despliegue/publish/ConsultaExterna.Api
+          dotnet publish ConsultaExterna.Web --no-build -c Release -o despliegue/publish/ConsultaExterna.Web
+
+      - name: Reunir los archivos del servidor
+        run: |
+          mkdir -p despliegue/ConsultaExterna.Api despliegue/ConsultaExterna.Web
+          cp docker-compose.yml .dockerignore despliegue/
+          cp ConsultaExterna.Api/Dockerfile despliegue/ConsultaExterna.Api/
+          cp ConsultaExterna.Web/Dockerfile despliegue/ConsultaExterna.Web/
+          cp -r database despliegue/
+
+      - name: Subir el artifact
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: despliegue
+          path: despliegue/
+          include-hidden-files: true
+          retention-days: 1
+
+  desplegar:
+    name: Desplegar
+    needs: publicar
+    runs-on: ubuntu-24.04
+    # Se omite mientras no esté configurado el servidor (variable DEPLOY_HOST).
+    if: vars.DEPLOY_HOST != ''
+    env:
+      DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+      DEPLOY_PORT: ${{ vars.DEPLOY_PORT }}
+      DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+      DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+    steps:
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: despliegue
+          path: despliegue
+
+      - name: Configurar SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/despliegue
+          chmod 600 ~/.ssh/despliegue
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Generar el .env del servidor
+        env:
+          API_PUERTO: ${{ vars.API_PUERTO }}
+          WEB_PUERTO: ${{ vars.WEB_PUERTO }}
+          DB_PRINCIPAL_PUERTO: ${{ vars.DB_PRINCIPAL_PUERTO }}
+          DB_REPLICA_PUERTO: ${{ vars.DB_REPLICA_PUERTO }}
+          POSTGRES_DB: ${{ secrets.POSTGRES_DB }}
+          POSTGRES_USER: ${{ secrets.POSTGRES_USER }}
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          DB_APP_USUARIO: ${{ secrets.DB_APP_USUARIO }}
+          DB_APP_CONTRASENA: ${{ secrets.DB_APP_CONTRASENA }}
+          REPLICACION_USUARIO: ${{ secrets.REPLICACION_USUARIO }}
+          REPLICACION_CONTRASENA: ${{ secrets.REPLICACION_CONTRASENA }}
+          JWT_LLAVE_FIRMA: ${{ secrets.JWT_LLAVE_FIRMA }}
+          USUARIOS_INICIALES: ${{ secrets.USUARIOS_INICIALES }}
+        run: |
+          umask 077
+          for variable in API_PUERTO WEB_PUERTO DB_PRINCIPAL_PUERTO DB_REPLICA_PUERTO \
+            POSTGRES_DB POSTGRES_USER POSTGRES_PASSWORD DB_APP_USUARIO DB_APP_CONTRASENA \
+            REPLICACION_USUARIO REPLICACION_CONTRASENA JWT_LLAVE_FIRMA USUARIOS_INICIALES; do
+            printf '%s=%s\n' "$variable" "${!variable}"
+          done > despliegue/.env
+
+      - name: Copiar al servidor
+        run: |
+          ssh -i ~/.ssh/despliegue -p "$DEPLOY_PORT" -o StrictHostKeyChecking=yes \
+            "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -p '$DEPLOY_PATH'"
+          scp -i ~/.ssh/despliegue -P "$DEPLOY_PORT" -o StrictHostKeyChecking=yes -r \
+            despliegue/* despliegue/.env despliegue/.dockerignore "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/"
+
+      - name: Levantar los contenedores
+        run: |
+          ssh -i ~/.ssh/despliegue -p "$DEPLOY_PORT" -o StrictHostKeyChecking=yes \
+            "$DEPLOY_USER@$DEPLOY_HOST" "cd '$DEPLOY_PATH' && docker compose up -d --build"
