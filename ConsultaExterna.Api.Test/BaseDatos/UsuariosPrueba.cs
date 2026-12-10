@@ -35,6 +35,7 @@ public static class UsuariosPrueba
     public const string RecepcionReprogramar = "recepcion.reprogramar";
     public const string RecepcionRollbackReprogramar = "recepcion.rollback.reprogramar";
     public const string RecepcionSocketReprogramar = "recepcion.socket.reprogramar";
+    public const string RecepcionLlegada = "recepcion.llegada";
 
     public const string RecepcionWeb = "recepcion.web";
     public const string MedicoWebIncorrecta = "medico.web.incorrecta";
@@ -51,6 +52,8 @@ public static class UsuariosPrueba
     public const string JefeWebCitas = "jefe.web.citas";
     public const string RecepcionWebReprogramar = "recepcion.web.reprogramar";
     public const string JefeWebReprogramar = "jefe.web.reprogramar";
+    public const string RecepcionWebLlegada = "recepcion.web.llegada";
+    public const string JefeWebLlegada = "jefe.web.llegada";
 
     public const string NombreMedicoToken = "Laura Méndez Ruiz";
     public const string NombreServicioToken = "Farmacia";
@@ -68,6 +71,7 @@ public static class UsuariosPrueba
     public const string MedicoWebSocket = "Lucía Mora Díaz";
     public const string MedicoCitas = "Diego Salas Rey";
     public const string MedicoReprogramacion = "Elena Vargas Ruiz";
+    public const string MedicoLlegada = "Ramiro Lugo Paz";
 
     private static readonly List<(string Usuario, string Rol, string Nombre)> Usuarios =
     [
@@ -120,6 +124,10 @@ public static class UsuariosPrueba
         ("medico.web.socket", Roles.Medico, MedicoWebSocket),
         ("medico.agenda.citas", Roles.Medico, MedicoCitas),
         ("medico.agenda.reprogramar", Roles.Medico, MedicoReprogramacion),
+        ("medico.agenda.llegada", Roles.Medico, MedicoLlegada),
+        (RecepcionLlegada, Roles.Recepcion, "Alma Rosas Vidal"),
+        (RecepcionWebLlegada, Roles.Recepcion, "Berta Lozano Gil"),
+        (JefeWebLlegada, Roles.JefeServicio, "Ciro Méndez Paz"),
     ];
 
     private static readonly List<(string Usuario, string Cedula, string Especialidad)> Medicos =
@@ -135,6 +143,7 @@ public static class UsuariosPrueba
         ("medico.web.socket", "1000009", "Medicina General"),
         ("medico.agenda.citas", "1000010", "Medicina Interna"),
         ("medico.agenda.reprogramar", "1000011", "Medicina Interna"),
+        ("medico.agenda.llegada", "1000012", "Medicina General"),
     ];
 
     public static async Task InsertarAsync(NpgsqlConnection conexion)

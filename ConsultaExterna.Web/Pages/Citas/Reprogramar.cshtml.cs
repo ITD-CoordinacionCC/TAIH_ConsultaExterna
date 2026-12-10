@@ -41,7 +41,7 @@ public sealed class ReprogramarModel(
 
     protected override async Task CargarDelPacienteAsync(PacienteModel paciente, CancellationToken cancellationToken)
     {
-        var agendadas = await citas.ListarDePacienteAsync(paciente.Clave, cancellationToken);
+        var agendadas = await citas.ListarDePacienteAsync(paciente.Clave, soloHoy: false, cancellationToken);
         AgregarErrores(agendadas.Errores);
         Citas = agendadas.Datos!;
     }

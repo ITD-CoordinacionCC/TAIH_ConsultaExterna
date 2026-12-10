@@ -46,6 +46,19 @@ public static class ConsultasPrueba
         return (Guid)(await comando.ExecuteScalarAsync())!;
     }
 
+    /// <summary>"Estado · llegada en UTC" de la cita, "Estado · sin llegada" o "sin cita", para revisar qué se guardó.</summary>
+    public static async Task<string> EstadoCitaAsync(string cadena, Guid claveCita)
+    {
+        await using var conexion = new NpgsqlConnection(cadena);
+        await conexion.OpenAsync();
+        await using var comando = new NpgsqlCommand(
+            "SELECT estado || ' · ' || coalesce(to_char(llegada_en AT TIME ZONE 'UTC', " +
+            "'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"'), 'sin llegada') FROM citas WHERE clave = @clave",
+            conexion);
+        comando.Parameters.AddWithValue("clave", claveCita);
+        return (string?)await comando.ExecuteScalarAsync() ?? "sin cita";
+    }
+
     /// <summary>"N citas · ocupado" o "N citas · libre" del espacio, para revisar qué se guardó.</summary>
     public static async Task<string> EstadoEspacioAsync(string cadena, Guid claveEspacio)
     {

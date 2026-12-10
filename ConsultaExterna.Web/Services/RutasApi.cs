@@ -13,6 +13,8 @@ public static class RutasApi
 
     public static string Reprogramacion(Guid claveCita) => $"{Citas}/{claveCita}/reprogramacion";
 
+    public static string Llegada(Guid claveCita) => $"{Citas}/{claveCita}/llegada";
+
     /// <summary>Hub de la API; la Web lo expone en la misma ruta por su proxy.</summary>
     public const string HubDisponibilidad = "/hubs/disponibilidad";
 }

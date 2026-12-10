@@ -1,4 +1,5 @@
 using ConsultaExterna.Api.Application.Commands.AgendarCita;
+using ConsultaExterna.Api.Application.Commands.RegistrarLlegada;
 using ConsultaExterna.Api.Application.Commands.ReprogramarCita;
 using ConsultaExterna.Api.Application.Queries.ListarCitasPaciente;
 using ConsultaExterna.Api.Configuracion;
@@ -32,7 +33,10 @@ public sealed class CitasController(ISender sender) : ControllerBase
         return resultado.ARespuesta(TiposRecurso.Cita, StatusCodes.Status201Created);
     }
 
-    /// <summary>Citas agendadas de un paciente, para elegir la que se reprograma (CU-05).</summary>
+    /// <summary>
+    /// Citas agendadas de un paciente, para elegir la que se reprograma (CU-05) o, con
+    /// <c>soloHoy</c>, la cita a la que llegó (CU-07).
+    /// </summary>
     [HttpGet]
     [ProducesResponseType<RespuestaLista<CitaResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<RespuestaErrores>(StatusCodes.Status400BadRequest)]
@@ -42,7 +46,7 @@ public sealed class CitasController(ISender sender) : ControllerBase
         [FromQuery] ListarCitasPacienteRequest request,
         CancellationToken cancellationToken)
     {
-        var resultado = await sender.Send(new ListarCitasPacienteQuery(request.ClavePaciente!.Value), cancellationToken);
+        var resultado = await sender.Send(new ListarCitasPacienteQuery(request.ClavePaciente!.Value, request.SoloHoy), cancellationToken);
         return resultado.ARespuestaLista(TiposRecurso.Cita);
     }
 
@@ -60,6 +64,19 @@ public sealed class CitasController(ISender sender) : ControllerBase
         CancellationToken cancellationToken)
     {
         var resultado = await sender.Send(new ReprogramarCitaCommand(clave, request.ClaveEspacio!.Value), cancellationToken);
+        return resultado.ARespuesta(TiposRecurso.Cita);
+    }
+
+    /// <summary>CU-07: registra la llegada del paciente a su cita de hoy y la deja en espera.</summary>
+    [HttpPost("{clave:guid}/" + RutasApi.Llegada)]
+    [ProducesResponseType<Respuesta<LlegadaCitaResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<RespuestaErrores>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<RespuestaErrores>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<RespuestaErrores>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<RespuestaErrores>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> RegistrarLlegada(Guid clave, CancellationToken cancellationToken)
+    {
+        var resultado = await sender.Send(new RegistrarLlegadaCommand(clave), cancellationToken);
         return resultado.ARespuesta(TiposRecurso.Cita);
     }
 }

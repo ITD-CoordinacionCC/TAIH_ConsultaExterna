@@ -6,9 +6,19 @@ namespace ConsultaExterna.Api.Application.Interfaces;
 
 public interface ICitasRepository : IRepository<Cita>
 {
-    /// <summary>Citas agendadas del paciente, ordenadas por fecha y hora.</summary>
-    Task<List<CitaDetalle>> ListarAgendadasAsync(DbConnection conexion, Guid clavePaciente, CancellationToken cancellationToken);
+    /// <summary>Citas agendadas del paciente, ordenadas por fecha y hora; con fecha, solo las de ese día.</summary>
+    Task<List<CitaDetalle>> ListarAgendadasAsync(
+        DbConnection conexion,
+        Guid clavePaciente,
+        DateOnly? fecha,
+        CancellationToken cancellationToken);
+
+    /// <summary>Lee la cita con la fecha de su espacio y la bloquea hasta que termine la transacción; si no existe, <c>null</c>.</summary>
+    Task<CitaConFecha?> BloquearConFechaAsync(DbTransaction transaccion, Guid clave, CancellationToken cancellationToken);
 
     /// <summary>Mueve la cita a otro espacio dentro de la transacción.</summary>
     Task CambiarEspacioAsync(DbTransaction transaccion, long citaId, long espacioId, CancellationToken cancellationToken);
+
+    /// <summary>Pasa la cita a <c>EnEspera</c> con su hora de llegada, dentro de la transacción.</summary>
+    Task RegistrarLlegadaAsync(DbTransaction transaccion, long citaId, DateTimeOffset llegadaEn, CancellationToken cancellationToken);
 }

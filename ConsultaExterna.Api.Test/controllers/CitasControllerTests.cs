@@ -13,6 +13,9 @@ public sealed class CitasControllerTests(FabricaApi fabrica) : IClassFixture<Fab
     private const string Vigente = PacientesPrueba.ClaveVigente;
     private const string RecepcionReprogramar = UsuariosPrueba.RecepcionReprogramar;
     private const string Elena = UsuariosPrueba.MedicoReprogramacion + "|2026-12-14|";
+    private const string RecepcionLlegada = UsuariosPrueba.RecepcionLlegada;
+    private const string RamiroHoy = UsuariosPrueba.MedicoLlegada + "|2026-12-10|";
+    private const string RamiroOtroDia = UsuariosPrueba.MedicoLlegada + "|2026-12-17|";
 
     /// <summary>
     /// CU-04 · Agendar cita. El reloj marca el 2026-12-10 a las 09:00 en Durango. El médico de las
@@ -101,25 +104,59 @@ public sealed class CitasControllerTests(FabricaApi fabrica) : IClassFixture<Fab
     }
 
     /// <summary>
-    /// Búsqueda de las citas de un paciente para elegir la que se reprograma: solo las agendadas, en
-    /// orden de fecha y hora. El paciente del listado tiene una cita agendada y otra cancelada.
+    /// Búsqueda de las citas de un paciente para elegir la que se reprograma o a la que llegó: solo las
+    /// agendadas, en orden de fecha y hora, y con <c>soloHoy</c> solo las del 2026-12-10. El paciente
+    /// del listado tiene una cita agendada y otra cancelada el 2026-12-14; el del listado de hoy, una
+    /// agendada hoy y otra el 2026-12-17.
     /// </summary>
     [Theory]
-    [InlineData(RecepcionReprogramar, PacientesPrueba.ClaveListado, HttpStatusCode.OK,
+    [InlineData(RecepcionReprogramar, PacientesPrueba.ClaveListado, false, HttpStatusCode.OK,
         "2026-12-14 12:00:00-12:30:00 Elena Vargas Ruiz Consultorio 8")]
-    [InlineData(RecepcionReprogramar, PacientesPrueba.ClaveDesconocida, HttpStatusCode.OK, "")]
-    [InlineData(RecepcionReprogramar, "", HttpStatusCode.BadRequest, "El campo clavePaciente es obligatorio.")]
-    [InlineData(UsuariosPrueba.MedicoSinPermisoCitas, PacientesPrueba.ClaveListado, HttpStatusCode.Forbidden, MensajesError.SinPermiso)]
-    public async Task ListarCitasPaciente(string usuario, string paciente, HttpStatusCode codigo, string resultado)
+    [InlineData(RecepcionReprogramar, PacientesPrueba.ClaveListadoHoy, false, HttpStatusCode.OK,
+        "2026-12-10 10:00:00-10:30:00 Ramiro Lugo Paz Consultorio 3; 2026-12-17 08:30:00-09:00:00 Ramiro Lugo Paz Consultorio 3")]
+    [InlineData(RecepcionReprogramar, PacientesPrueba.ClaveListadoHoy, true, HttpStatusCode.OK,
+        "2026-12-10 10:00:00-10:30:00 Ramiro Lugo Paz Consultorio 3")]
+    [InlineData(RecepcionReprogramar, PacientesPrueba.ClaveListado, true, HttpStatusCode.OK, "")]
+    [InlineData(RecepcionReprogramar, PacientesPrueba.ClaveDesconocida, false, HttpStatusCode.OK, "")]
+    [InlineData(RecepcionReprogramar, "", false, HttpStatusCode.BadRequest, "El campo clavePaciente es obligatorio.")]
+    [InlineData(UsuariosPrueba.MedicoSinPermisoCitas, PacientesPrueba.ClaveListado, false, HttpStatusCode.Forbidden, MensajesError.SinPermiso)]
+    public async Task ListarCitasPaciente(string usuario, string paciente, bool soloHoy, HttpStatusCode codigo, string resultado)
     {
         var cliente = new ApiCliente(fabrica.CreateClient());
         await cliente.AutenticarAsync(usuario);
 
-        using var respuesta = await cliente.GetAsync($"{Rutas.Citas}?clavePaciente={paciente}");
+        using var respuesta = await cliente.GetAsync($"{Rutas.Citas}?clavePaciente={paciente}&soloHoy={soloHoy}");
 
         Assert.Equal(codigo, respuesta.StatusCode);
         using var json = await ApiCliente.LeerJsonAsync(respuesta);
         Assert.Equal(resultado, SolicitudCita.ResumirLista(json));
+    }
+
+    /// <summary>
+    /// CU-07 · Registrar llegada. La cita se indica por el espacio que ocupa (<c>Médico|fecha|hora</c>).
+    /// Hoy es 2026-12-10 a las 09:00 en Durango (15:00 UTC). El médico de las llegadas tiene hoy citas
+    /// agendadas a las 08:00 y 08:30 y una en espera a las 09:00, y otra agendada el 2026-12-17. Al
+    /// final se revisa la cita: los rechazos no cambian su estado ni guardan la llegada.
+    /// </summary>
+    [Theory]
+    [InlineData(RecepcionLlegada, RamiroHoy + "08:00", HttpStatusCode.OK, "EN_ESPERA 2026-12-10T15:00:00Z", "EnEspera · 2026-12-10T15:00:00Z")]
+    [InlineData(RecepcionLlegada, RamiroHoy + "09:00", HttpStatusCode.BadRequest, MensajesError.CitaNoAgendada, "EnEspera · sin llegada")]
+    [InlineData(RecepcionLlegada, RamiroOtroDia + "08:00", HttpStatusCode.BadRequest, MensajesError.CitaNoEsDeHoy, "Agendada · sin llegada")]
+    [InlineData(RecepcionLlegada, SolicitudCita.EspacioInexistente, HttpStatusCode.NotFound, MensajesError.CitaNoEncontrada, "sin cita")]
+    [InlineData(UsuariosPrueba.MedicoSinPermisoCitas, RamiroHoy + "08:30", HttpStatusCode.Forbidden, MensajesError.SinPermiso, "Agendada · sin llegada")]
+    public async Task RegistrarLlegada(string usuario, string cita, HttpStatusCode codigo, string resultado, string estadoCita)
+    {
+        var espacio = cita == SolicitudCita.EspacioInexistente ? null : await SolicitudCita.ClaveEspacioAsync(fabrica.CadenaConexion, cita);
+        var claveCita = espacio is { } ocupado ? await ConsultasPrueba.ClaveCitaAsync(fabrica.CadenaConexion, ocupado) : Guid.NewGuid();
+        var cliente = new ApiCliente(fabrica.CreateClient());
+        await cliente.AutenticarAsync(usuario);
+
+        using var respuesta = await cliente.PostJsonAsync(Rutas.Llegada(claveCita), new { });
+
+        Assert.Equal(codigo, respuesta.StatusCode);
+        using var json = await ApiCliente.LeerJsonAsync(respuesta);
+        Assert.Equal(resultado, ResumirLlegada(json, claveCita));
+        Assert.Equal(estadoCita, await ConsultasPrueba.EstadoCitaAsync(fabrica.CadenaConexion, claveCita));
     }
 
     /// <summary>Ningún endpoint de citas responde sin token.</summary>
@@ -127,6 +164,7 @@ public sealed class CitasControllerTests(FabricaApi fabrica) : IClassFixture<Fab
     [InlineData("POST", Rutas.Citas)]
     [InlineData("GET", Rutas.Citas + "?clavePaciente=" + PacientesPrueba.ClaveListado)]
     [InlineData("POST", Rutas.Citas + "/" + PacientesPrueba.ClaveListado + "/reprogramacion")]
+    [InlineData("POST", Rutas.Citas + "/" + PacientesPrueba.ClaveListado + "/llegada")]
     public async Task Citas_SinToken_Regresa401(string metodo, string ruta)
     {
         var cliente = new ApiCliente(fabrica.CreateClient());
@@ -147,5 +185,18 @@ public sealed class CitasControllerTests(FabricaApi fabrica) : IClassFixture<Fab
         }
 
         return string.Join(" → ", estados);
+    }
+
+    /// <summary>"ESTADO llegadaEn" de la cita en espera, si es la que se pidió, o los errores.</summary>
+    private static string ResumirLlegada(System.Text.Json.JsonDocument json, Guid claveCita)
+    {
+        if (json.RootElement.TryGetProperty("errors", out _))
+        {
+            return SolicitudCita.Resumir(json);
+        }
+
+        var atributos = ApiCliente.Atributos(json);
+        Assert.Equal(claveCita, atributos.GetProperty("clave").GetGuid());
+        return $"{atributos.GetProperty("estado").GetString()} {atributos.GetProperty("llegadaEn").GetString()}";
     }
 }

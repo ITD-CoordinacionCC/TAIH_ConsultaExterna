@@ -619,3 +619,11 @@ Se registran en `peticiones-modulos-enviadas.md` con su contrato propuesto.
   (CU-05).
 - Reprogramar a un espacio ocupado responde 409, aunque sea el mismo espacio de la cita. El nuevo
   espacio puede ser de cualquier especialidad.
+- La llegada (CU-07) es `POST api/interna/citas/{clave}/llegada`, sin cuerpo. Responde 200 con la
+  clave de la cita, su estado (`EN_ESPERA`) y `llegadaEn` en UTC. La hora de llegada se guarda en
+  `citas.llegada_en`.
+- La llegada se acepta a cualquier hora del día de la cita, según el reloj local del hospital,
+  aunque el paciente llegue antes o después de su horario.
+- La página del CU-07 solo ofrece las citas agendadas de hoy:
+  `GET api/interna/citas?clavePaciente=&soloHoy=true`.
+- La llegada no cambia la disponibilidad de ningún espacio, así que no emite por el socket.

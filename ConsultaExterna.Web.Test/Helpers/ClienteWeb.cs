@@ -86,6 +86,20 @@ public sealed partial class ClienteWeb(HttpClient http)
             ["Entrada.ClaveEspacio"] = claveEspacio?.ToString() ?? string.Empty,
         });
 
+    /// <summary>
+    /// CU-07: busca al paciente por su CURP y envía el formulario con la cita indicada (vacía si es
+    /// nula). Sin CURP solo abre la página, sin buscar.
+    /// </summary>
+    public async Task<HttpResponseMessage> RegistrarLlegadaAsync(string? curp, Guid? claveCita)
+    {
+        var busqueda = await http.GetAsync(
+            curp is null ? RutasWeb.RegistrarLlegada : QueryHelpers.AddQueryString(RutasWeb.RegistrarLlegada, "Curp", curp));
+        return await EnviarFormularioAsync(RutasWeb.RegistrarLlegada, busqueda, "Curp", new()
+        {
+            ["Entrada.ClaveCita"] = claveCita?.ToString() ?? string.Empty,
+        });
+    }
+
     /// <summary>Celdas de cada fila de la tabla separadas por " · ", y las filas por "; ".</summary>
     public static string Filas(string html) => string.Join("; ", Fila().Matches(html)
         .Select(fila => string.Join(" · ", Celda().Matches(fila.Groups[1].Value)
@@ -102,11 +116,7 @@ public sealed partial class ClienteWeb(HttpClient http)
     public Task<HttpResponseMessage> PostFormularioAsync(string ruta, Dictionary<string, string> campos) =>
         http.PostAsync(ruta, new FormUrlEncodedContent(campos));
 
-    /// <summary>
-    /// Busca al paciente y los espacios libres en una página de citas y envía su formulario con los
-    /// campos ocultos que renderiza (la búsqueda y el token) más los elegidos. Si la página no ofrece
-    /// el formulario, regresa la búsqueda.
-    /// </summary>
+    /// <summary>Busca al paciente y los espacios libres en una página de citas y envía su formulario.</summary>
     private async Task<HttpResponseMessage> BuscarYEnviarAsync(
         string ruta,
         SolicitudAgenda solicitud,
@@ -115,6 +125,20 @@ public sealed partial class ClienteWeb(HttpClient http)
         using var pagina = await http.GetAsync(ruta);
         var filtro = solicitud.Filtro(Opciones(await pagina.Content.ReadAsStringAsync(), "Filtro_ClaveEspecialidad"));
         var busqueda = await http.GetAsync(QueryHelpers.AddQueryString(ruta, filtro!));
+        return await EnviarFormularioAsync(ruta, busqueda, "Filtro.Curp", elegidos);
+    }
+
+    /// <summary>
+    /// Envía el formulario de la página de búsqueda con los campos ocultos que renderiza (la búsqueda
+    /// y el token) más los elegidos. Si la página no ofrece el formulario, el que lleva la búsqueda
+    /// en el campo oculto indicado, regresa la búsqueda.
+    /// </summary>
+    private async Task<HttpResponseMessage> EnviarFormularioAsync(
+        string ruta,
+        HttpResponseMessage busqueda,
+        string campoBusqueda,
+        Dictionary<string, string> elegidos)
+    {
         var campos = new Dictionary<string, string>();
         foreach (var oculto in CampoOculto().Matches(await busqueda.Content.ReadAsStringAsync()).Select(campo => campo.Value))
         {
@@ -123,7 +147,7 @@ public sealed partial class ClienteWeb(HttpClient http)
         }
 
         // Solo el formulario de la cita lleva la búsqueda en campos ocultos.
-        if (!campos.ContainsKey("Filtro.Curp"))
+        if (!campos.ContainsKey(campoBusqueda))
         {
             return busqueda;
         }

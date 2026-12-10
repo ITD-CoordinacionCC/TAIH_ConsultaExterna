@@ -8,6 +8,7 @@ namespace ConsultaExterna.Web.Services;
 public sealed class CitasService(HttpClient http) : ICitasService
 {
     public const string ParametroPaciente = "clavePaciente";
+    public const string ParametroSoloHoy = "soloHoy";
 
     public async Task<ResultadoApi<CitaModel>> AgendarAsync(AgendarCitaModel cita, CancellationToken cancellationToken)
     {
@@ -15,9 +16,16 @@ public sealed class CitasService(HttpClient http) : ICitasService
         return await LectorRespuestas.LeerAsync<CitaModel>(respuesta, cancellationToken);
     }
 
-    public async Task<ResultadoApi<List<CitaModel>>> ListarDePacienteAsync(Guid clavePaciente, CancellationToken cancellationToken)
+    public async Task<ResultadoApi<List<CitaModel>>> ListarDePacienteAsync(
+        Guid clavePaciente,
+        bool soloHoy,
+        CancellationToken cancellationToken)
     {
-        var ruta = QueryHelpers.AddQueryString(RutasApi.Citas, ParametroPaciente, clavePaciente.ToString());
+        var ruta = QueryHelpers.AddQueryString(RutasApi.Citas, new Dictionary<string, string?>
+        {
+            [ParametroPaciente] = clavePaciente.ToString(),
+            [ParametroSoloHoy] = soloHoy.ToString(),
+        });
         using var respuesta = await http.GetAsync(ruta, cancellationToken);
         return await LectorRespuestas.LeerListaAsync<CitaModel>(respuesta, cancellationToken);
     }
@@ -27,5 +35,11 @@ public sealed class CitasService(HttpClient http) : ICitasService
         using var respuesta = await http.PostAsJsonAsync(
             RutasApi.Reprogramacion(claveCita), new ReprogramarCitaModel { ClaveEspacio = claveEspacio }, cancellationToken);
         return await LectorRespuestas.LeerAsync<CitaModel>(respuesta, cancellationToken);
+    }
+
+    public async Task<ResultadoApi<LlegadaCitaModel>> RegistrarLlegadaAsync(Guid claveCita, CancellationToken cancellationToken)
+    {
+        using var respuesta = await http.PostAsync(RutasApi.Llegada(claveCita), null, cancellationToken);
+        return await LectorRespuestas.LeerAsync<LlegadaCitaModel>(respuesta, cancellationToken);
     }
 }
