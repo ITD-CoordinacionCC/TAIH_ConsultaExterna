@@ -66,6 +66,9 @@ public static class UsuariosPrueba
     public const string MedicoHoja = "medico.hoja";
     public const string RecepcionHoja = "recepcion.hoja";
     public const string RecepcionWebHoja = "recepcion.web.hoja";
+    public const string MedicoReceta = "medico.receta";
+    public const string RecepcionReceta = "recepcion.receta";
+    public const string RecepcionWebReceta = "recepcion.web.receta";
     public const string RecepcionMedicamentos = "recepcion.medicamentos";
 
     public const string RecepcionWeb = "recepcion.web";
@@ -115,6 +118,8 @@ public static class UsuariosPrueba
     public const string MedicoDeCancelaciones = "Sergio Treviño Ugalde";
     public const string MedicoDelCierre = "Gerardo Luna Ibarra";
     public const string MedicaDeLaHoja = "Irene Ocampo Pineda";
+    public const string MedicoDeLaReceta = "Hugo Prieto Salas";
+    public const string CedulaMedicoReceta = "1000022";
 
     private static readonly List<(string Usuario, string Rol, string Nombre)> Usuarios =
     [
@@ -202,6 +207,9 @@ public static class UsuariosPrueba
         (MedicoHoja, Roles.Medico, MedicaDeLaHoja),
         (RecepcionHoja, Roles.Recepcion, "Abril Cortés Duarte"),
         (RecepcionWebHoja, Roles.Recepcion, "Bruno Delgado Esquivel"),
+        (MedicoReceta, Roles.Medico, MedicoDeLaReceta),
+        (RecepcionReceta, Roles.Recepcion, "Carmen Esparza Fierro"),
+        (RecepcionWebReceta, Roles.Recepcion, "Daniel Fuentes Galindo"),
         (RecepcionMedicamentos, Roles.Recepcion, "Fátima Lugo Ríos"),
         (MedicoWebMedicamentos, Roles.Medico, "Gael Ponce Vidal"),
         (RecepcionWebMedicamentos, Roles.Recepcion, "Hilda Cano Ruiz"),
@@ -230,6 +238,7 @@ public static class UsuariosPrueba
         (MedicoCancelaciones, "1000019", "Medicina General"),
         (MedicoCierre, "1000020", "Medicina General"),
         (MedicoHoja, "1000021", "Cardiología"),
+        (MedicoReceta, CedulaMedicoReceta, "Medicina General"),
     ];
 
     public static async Task InsertarAsync(NpgsqlConnection conexion)

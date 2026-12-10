@@ -24,6 +24,8 @@ public static class Rutas
 
     public static string Cierre(Guid claveConsulta) => $"{Consultas}/{claveConsulta}/cierre";
 
+    public static string Receta(Guid claveConsulta) => $"{Consultas}/{claveConsulta}/receta";
+
     public static string HojaIndicaciones(Guid claveConsulta) => $"{Consultas}/{claveConsulta}/hoja-indicaciones";
 
     /// <summary>Historial del paciente en la página indicada, tal cual llega; sin página, la ruta no la lleva.</summary>
