@@ -670,6 +670,10 @@ Aplican a todas las peticiones de abajo, salvo que el otro equipo acuerde algo d
     - En su código, la respuesta sale sin `data`/`attributes` y con `fecha` en lugar de
       `fechaSolicitud`.
     - Los médicos de Consulta Externa no tienen hoy un `personalUuid`.
+    - Mientras se resuelven, Consulta Externa manda el diagnóstico como "código descripción"
+      (`K80.1 Cálculo de la vesícula biliar con colecistitis`), la clave pública del médico en
+      `personalUuid`, `URGENTE` para lo urgente y `NORMAL` para lo ordinario y lo preferente, y lee
+      la respuesta con `data` y `attributes`.
 
 ## ENV-011 · Cuenta de servicio de Consulta Externa en Seguridad Informática
 
