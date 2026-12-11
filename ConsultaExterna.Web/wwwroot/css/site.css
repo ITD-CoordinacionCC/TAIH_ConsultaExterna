@@ -1,3 +1,183 @@
+/*
+ * Tema de Consulta Externa sobre Bootstrap 5.3: el verde institucional (#1E5B4F) toma el lugar
+ * del azul primario. Solo se cambian variables y reglas de Bootstrap; las páginas usan sus clases.
+ */
+:root {
+    --ce-verde: #1E5B4F;
+    --ce-verde-hover: #184A40;
+    --ce-verde-activo: #143E36;
+    --ce-verde-oscuro: #123A32;
+    --ce-verde-claro: #E6F0EE;
+    --ce-verde-borde: #B4CFC8;
+    --ce-fondo: #F3F6F5;
+
+    --bs-primary: #1E5B4F;
+    --bs-primary-rgb: 30, 91, 79;
+    --bs-primary-text-emphasis: #123A32;
+    --bs-primary-bg-subtle: #E6F0EE;
+    --bs-primary-border-subtle: #B4CFC8;
+    --bs-link-color: #1E5B4F;
+    --bs-link-color-rgb: 30, 91, 79;
+    --bs-link-hover-color: #143E36;
+    --bs-link-hover-color-rgb: 20, 62, 54;
+    --bs-focus-ring-color: rgba(30, 91, 79, 0.25);
+}
+
+body {
+    background-color: var(--ce-fondo);
+}
+
+/* Botones */
+.btn-primary {
+    --bs-btn-bg: var(--ce-verde);
+    --bs-btn-border-color: var(--ce-verde);
+    --bs-btn-hover-bg: var(--ce-verde-hover);
+    --bs-btn-hover-border-color: var(--ce-verde-hover);
+    --bs-btn-active-bg: var(--ce-verde-activo);
+    --bs-btn-active-border-color: var(--ce-verde-activo);
+    --bs-btn-disabled-bg: var(--ce-verde);
+    --bs-btn-disabled-border-color: var(--ce-verde);
+    --bs-btn-focus-shadow-rgb: 30, 91, 79;
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--ce-verde);
+    --bs-btn-border-color: var(--ce-verde);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--ce-verde);
+    --bs-btn-hover-border-color: var(--ce-verde);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--ce-verde-activo);
+    --bs-btn-active-border-color: var(--ce-verde-activo);
+    --bs-btn-disabled-color: var(--ce-verde);
+    --bs-btn-disabled-border-color: var(--ce-verde);
+    --bs-btn-focus-shadow-rgb: 30, 91, 79;
+}
+
+.btn {
+    --bs-btn-font-weight: 500;
+}
+
+/*
+ * Formularios: foco verde e íconos servidos desde wwwroot, porque la CSP ('self') bloquea los data:.
+ * Las rutas son absolutas porque una url() dentro de una variable se resuelve desde bootstrap.min.css.
+ */
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+    border-color: var(--ce-verde-borde);
+    box-shadow: 0 0 0 0.25rem rgba(30, 91, 79, 0.25);
+}
+
+.form-select {
+    --bs-form-select-bg-img: url("/img/flecha-lista.svg");
+}
+
+.form-check-input:checked {
+    background-color: var(--ce-verde);
+    border-color: var(--ce-verde);
+}
+
+.form-check-input:checked[type="radio"] {
+    --bs-form-check-bg-image: url("/img/opcion-marcada.svg");
+}
+
+.form-check-input:checked[type="checkbox"] {
+    --bs-form-check-bg-image: url("/img/casilla-marcada.svg");
+}
+
+.form-label {
+    font-weight: 500;
+}
+
+/* Barra de navegación */
+.ce-encabezado {
+    box-shadow: 0 2px 6px rgba(18, 58, 50, 0.25);
+}
+
+.ce-navbar {
+    background-color: var(--ce-verde);
+}
+
+.ce-navbar .navbar-brand {
+    font-weight: 600;
+    letter-spacing: 0.01em;
+}
+
+/* Menú del rol: segunda franja, para que quepan las seis opciones de recepción */
+.ce-menu {
+    background-color: var(--ce-verde-hover);
+}
+
+.ce-menu .nav-link {
+    --bs-nav-link-color: rgba(255, 255, 255, 0.85);
+    --bs-nav-link-hover-color: #fff;
+    border-bottom: 3px solid transparent;
+    padding: 0.6rem 0.9rem;
+}
+
+.ce-menu .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+    border-bottom-color: rgba(255, 255, 255, 0.6);
+}
+
+/* Contenido: cada página va en un panel blanco sobre el fondo gris verdoso */
+.ce-panel {
+    background-color: #fff;
+    border: 1px solid #E2E9E7;
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 3px rgba(18, 58, 50, 0.08);
+    padding: 2rem;
+}
+
+.ce-panel > h1:first-child,
+.ce-panel > .row:first-child h1 {
+    color: var(--ce-verde-oscuro);
+    border-bottom: 2px solid var(--ce-verde-claro);
+    padding-bottom: 0.75rem;
+}
+
+h2, .h5, .h6 {
+    color: var(--ce-verde-oscuro);
+}
+
+/* Tablas */
+.table {
+    --bs-table-striped-bg: rgba(30, 91, 79, 0.035);
+    --bs-table-hover-bg: rgba(30, 91, 79, 0.07);
+}
+
+.table > thead > tr > th {
+    --bs-table-bg: var(--ce-verde-claro);
+    color: var(--ce-verde-oscuro);
+    font-weight: 600;
+    border-bottom: 2px solid var(--ce-verde-borde);
+}
+
+/* Avisos y tarjetas */
+.alert {
+    border-left-width: 4px;
+}
+
+.card {
+    border-color: #E2E9E7;
+}
+
+/* Inicio de sesión */
+.ce-acceso {
+    margin-top: 6vh;
+}
+
+.ce-acceso .card-header {
+    background-color: var(--ce-verde);
+    color: #fff;
+    border-bottom: 0;
+}
+
+.ce-pie {
+    color: #6c7f7a;
+}
+
 .validation-summary-valid {
     display: none;
 }
@@ -5,4 +185,16 @@
 /* Texto capturado en varias líneas, como el plan de manejo de la hoja de indicaciones. */
 .texto-libre {
     white-space: pre-line;
+}
+
+@media print {
+    body {
+        background-color: #fff;
+    }
+
+    .ce-panel {
+        border: 0;
+        box-shadow: none;
+        padding: 0;
+    }
 }
