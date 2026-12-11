@@ -65,6 +65,9 @@ Los puertos se cambian en `.env` para que varios módulos convivan en la misma m
   `{ "errors": [ "..." ] }`.
 - Las fechas van en UTC con `Z`, y los valores de catálogo como texto en MAYÚSCULAS.
 - Swagger publica dos documentos: `interna` y `externa-v1`.
+- La API externa expone solo lo acordado en `peticiones-modulos-recibidas.md`: las citas de un
+  paciente para Trabajo Social (REC-001), en `GET api/externa/v1/pacientes/{clavePaciente}/citas`,
+  con el token de una cuenta de servicio.
 - El socket de disponibilidad (SignalR) está en `/hubs/disponibilidad`. Exige el token de un
   usuario del módulo en el parámetro `access_token` del query string o en el encabezado
   `Authorization`, y solo emite `DisponibilidadAgendaCambiada`.

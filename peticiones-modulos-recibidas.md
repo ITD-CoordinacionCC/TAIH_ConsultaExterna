@@ -60,21 +60,43 @@ Copiar esta plantilla para cada petición nueva:
     asistió.
   - La llave es el UUID del paciente de Expediente Clínico.
   - Piden la URL base y el formato JSON.
-- **Estado:** En análisis
+- **Estado:** Aceptada
 - **Fecha de recepción:** 2026-12-10
-- **Decisión del equipo y motivo:** pendiente. Antes de aceptarla hay que resolver:
-  - Qué significa "asistió". Los estados de la cita son Agendada, EnEspera, EnConsulta, Atendida
-    y Cancelada; no hay un estado de "no se presentó".
-  - Si el UUID de Expediente es la misma clave que Trabajo Social entrega a Consulta Externa en
-    ENV-001.
-  - La ruta: la API externa de Consulta Externa vive en `/api/externa/v1/`, y el contrato de
-    integración usa `/api/<recurso>`.
-  - El formato de errores que se expone a otros módulos.
-  - La URL base sería `http://localhost:5103`, el puerto de Consulta Externa en el contrato de
-    integración.
+- **Decisión del equipo y motivo:** aceptada el 2026-12-10, con estas respuestas a lo pendiente:
+  - "Asistió" es `true` si recepción registró la llegada del paciente (CU-07); además se manda el
+    estado de la cita, para que Trabajo Social distinga una cita cancelada de una que aún no ocurre.
+  - La clave es la del paciente en Trabajo Social, la misma que Trabajo Social entrega en ENV-001:
+    Consulta Externa no guarda el UUID de Expediente Clínico.
+  - La ruta sigue la API externa versionada del módulo, `/api/externa/v1/`.
+  - Los errores usan el formato de todo el módulo, `{ "errors": [ "..." ] }`.
+  - La URL base es la del contrato de integración, `http://localhost:5103`.
 - **Contrato acordado:**
-  - Endpoint:
-- **Issue:** #
+  - Endpoint: `GET /api/externa/v1/pacientes/{clavePaciente}/citas`, con el token de una cuenta de
+    servicio (rol `SERVICIO`) en `Authorization: Bearer`.
+  - Request: `clavePaciente` (UUID) en la ruta; sin cuerpo.
+  - Response 200, todas las citas del paciente en orden de fecha y hora (lista vacía si no tiene):
+    ```json
+    {
+      "data": [
+        {
+          "type": "cita",
+          "attributes": {
+            "clave": "019b...",
+            "fecha": "2026-12-10",
+            "horaInicio": "08:00:00",
+            "especialidad": "Medicina General",
+            "estado": "ATENDIDA",
+            "asistio": true
+          }
+        }
+      ]
+    }
+    ```
+    `estado`: `AGENDADA`, `EN_ESPERA`, `EN_CONSULTA`, `ATENDIDA` o `CANCELADA`. La fecha y la hora
+    son las locales del hospital.
+  - Errores: 401 sin token o con un token inválido; 403 si el token no es de una cuenta de servicio;
+    404 si la clave no es un UUID.
+- **Issue:** #54
 - **PR:** #
 
 ## REC-002 · Solicitudes de material e insumos
