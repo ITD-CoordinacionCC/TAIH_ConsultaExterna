@@ -499,7 +499,9 @@ frecuencia, duración en días y cantidad.
 apoyo social.
 
 **Entradas.** Clave de la consulta, servicio destino (Quirófano, Piso Hospitalario, Urgencias o
-Trabajo Social), motivo, diagnóstico que la justifica, prioridad.
+Trabajo Social), motivo, diagnóstico que la justifica, prioridad. Para Quirófano, además, el
+procedimiento de su catálogo, el tipo de cirugía y si requiere sangre, con su componente y sus
+unidades.
 
 **Flujo principal.**
 1. El médico elige el servicio destino y captura el motivo.
@@ -508,8 +510,8 @@ Trabajo Social), motivo, diagnóstico que la justifica, prioridad.
 
 **Criterios de aceptación.**
 - [ ] 201 con la clave de la referencia y el folio del servicio destino.
-- [ ] 400 si la consulta está cerrada, si falta el motivo o si el diagnóstico no pertenece a la
-  consulta.
+- [ ] 400 si la consulta está cerrada, si falta el motivo, si el diagnóstico no pertenece a la
+  consulta o si van a Quirófano sin los datos de la cirugía.
 - [ ] 404 si la consulta no existe.
 - [ ] 503 si el módulo destino no responde. Se prueba con cada destino.
 
@@ -854,13 +856,20 @@ Se registran en `peticiones-modulos-enviadas.md` con su contrato propuesto.
   destino. Si el destino la rechaza (400), responde 400 con su motivo; si no responde, se pasa del
   tiempo de espera o falla de otra forma, 503 con el mensaje de ese destino. En esos casos no se
   guarda nada; el número de folio tomado queda sin usar.
-- Quirófano (ENV-008), Piso Hospitalario (ENV-009) y Trabajo Social (ENV-002) reciben el mismo
-  cuerpo propuesto: la clave, el paciente, el servicio de origen, el motivo, el diagnóstico con su
-  código y su descripción, la prioridad, el médico con su nombre y su cédula, y la fecha en UTC.
+- Quirófano sigue el contrato acordado de ENV-008: la solicitud de cirugía va en `data.attributes`
+  con el folio y la clave de la referencia (`claveOrigen`, para que un reenvío no la duplique), el
+  paciente, el procedimiento, el diagnóstico, el tipo de cirugía y la sangre; sus rechazos traen
+  cada motivo en `detail`. `GET api/interna/procedimientos-quirurgicos` (médicos) le pregunta su
+  catálogo cada vez, sin guardarlo, y responde 503 si Quirófano no responde.
+- Piso Hospitalario (ENV-009) y Trabajo Social (ENV-002) reciben el mismo cuerpo propuesto: la
+  clave, el paciente, el servicio de origen, el motivo, el diagnóstico con su código y su
+  descripción, la prioridad, el médico con su nombre y su cédula, y la fecha en UTC.
   Urgencias sigue el contrato acordado de ENV-010 con valores provisionales mientras se resuelven
   sus pendientes: el folio de Consulta Externa, el diagnóstico como "código descripción", la
   prioridad `URGENTE` o, para ordinaria y preferente, `NORMAL`, el médico con su clave pública como
   `personalUuid`, y la respuesta leída con `data` y `attributes`.
 - Toda cita en consulta tiene el botón "Referir paciente". La página pide el destino, el código
-  CIE-10, la prioridad y el motivo; muestra el folio del destino y el de Consulta Externa de cada
-  referencia, y deja el formulario vacío para la siguiente.
+  CIE-10, la prioridad y el motivo, y para Quirófano el procedimiento (lista del catálogo de
+  Quirófano), el tipo de cirugía y la sangre; si el catálogo no carga, lo avisa sin impedir referir
+  a otro destino. Muestra el folio del destino y el de Consulta Externa de cada referencia, y deja
+  el formulario vacío para la siguiente.

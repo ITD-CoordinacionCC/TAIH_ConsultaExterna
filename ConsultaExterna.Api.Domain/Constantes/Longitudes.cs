@@ -41,5 +41,8 @@ public static class Longitudes
     public const int JustificacionClinica = 500;
     public const int ServicioDestino = 20;
     public const int MotivoReferencia = 500;
+
+    /// <summary>Clave de un procedimiento del catálogo de Quirófano (ENV-008).</summary>
+    public const int ClaveProcedimiento = 15;
     public const int PrioridadReferencia = 15;
 }

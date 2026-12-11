@@ -6,7 +6,7 @@ using ConsultaExterna.Api.Domain.POCOS;
 namespace ConsultaExterna.Api.Domain.dtos.requests;
 
 /// <summary>Referencia a otro servicio: destino, motivo, código CIE-10 del diagnóstico de la consulta que la justifica y prioridad.</summary>
-public sealed class ReferirPacienteRequest
+public sealed class ReferirPacienteRequest : IValidatableObject
 {
     public const string Quirofano = "QUIROFANO";
     public const string PisoHospitalario = "PISO_HOSPITALARIO";
@@ -40,10 +40,23 @@ public sealed class ReferirPacienteRequest
     [AllowedValues(null, Ordinaria, Preferente, Urgente, ErrorMessage = MensajesError.ValorNoPermitido)]
     public string? Prioridad { get; init; }
 
+    /// <summary>Datos de la cirugía; obligatorios solo si el destino es Quirófano, y para los demás se ignoran.</summary>
+    [Display(Name = "cirugia")]
+    public DatosCirugiaRequest? Cirugia { get; init; }
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        if (ServicioDestino == Quirofano && Cirugia is null)
+        {
+            yield return new ValidationResult(MensajesError.CirugiaRequerida, [nameof(Cirugia)]);
+        }
+    }
+
     /// <summary>La referencia ya validada, con el motivo y el código sin espacios a los lados.</summary>
     public NuevaReferencia AReferencia() => new(
         Enum.Parse<Enums.ServicioDestino>(ServicioDestino!.Replace("_", string.Empty, StringComparison.Ordinal), ignoreCase: true),
         Motivo!.Trim(),
         CodigoCie10!.Trim(),
-        Enum.Parse<PrioridadReferencia>(Prioridad!, ignoreCase: true));
+        Enum.Parse<PrioridadReferencia>(Prioridad!, ignoreCase: true),
+        ServicioDestino == Quirofano ? Cirugia!.ADatos() : null);
 }

@@ -90,6 +90,8 @@ builder.Services.AddHttpClient<IMedicamentosService, MedicamentosService>(Config
     .AddHttpMessageHandler<TokenApiHandler>();
 builder.Services.AddHttpClient<IConsultasService, ConsultasService>(ConfigurarClienteApi).AddHttpMessageHandler<TokenApiHandler>();
 builder.Services.AddHttpClient<ICie10Service, Cie10Service>(ConfigurarClienteApi).AddHttpMessageHandler<TokenApiHandler>();
+builder.Services.AddHttpClient<IProcedimientosQuirurgicosService, ProcedimientosQuirurgicosService>(ConfigurarClienteApi)
+    .AddHttpMessageHandler<TokenApiHandler>();
 builder.Services.AgregarProxySocket();
 builder.Services.AddHealthChecks();
 

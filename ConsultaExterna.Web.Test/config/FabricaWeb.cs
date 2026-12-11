@@ -1,4 +1,5 @@
 using System.Net;
+using ConsultaExterna.Api.Test.Helpers;
 using ConsultaExterna.Web.Pages;
 using ConsultaExterna.Web.Test.Helpers;
 using Microsoft.AspNetCore.Hosting;
@@ -21,6 +22,9 @@ public sealed class FabricaWeb : WebApplicationFactory<IndexModel>, IAsyncLifeti
     public Task InitializeAsync() => api.InitializeAsync();
 
     async Task IAsyncLifetime.DisposeAsync() => await api.DisposeAsync();
+
+    /// <summary>Cómo responde el catálogo de Quirófano a la API de pruebas.</summary>
+    public CatalogoQuirofano CatalogoQuirofano => api.CatalogoQuirofano;
 
     /// <summary>Cadena de la base de la API de pruebas, para revisar qué se guardó.</summary>
     public string CadenaConexion => api.CadenaConexion;

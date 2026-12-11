@@ -23,4 +23,5 @@ public static class TiposRecurso
     public const string SolicitudEstudio = "solicitudEstudio";
     public const string ResultadoEstudio = "resultadoEstudio";
     public const string Referencia = "referencia";
+    public const string ProcedimientoQuirurgico = "procedimientoQuirurgico";
 }

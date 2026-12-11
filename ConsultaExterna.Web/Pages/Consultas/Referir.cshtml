@@ -50,6 +50,47 @@
         </div>
     </div>
 
+    <fieldset class="border rounded p-3 mt-4">
+        <legend class="float-none w-auto px-2 fs-6">Datos de la cirugía (solo si el destino es Quirófano)</legend>
+        @if (Model.AvisoProcedimientos is not null)
+        {
+            <div class="alert alert-warning" role="status">@Model.AvisoProcedimientos</div>
+        }
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="Entrada.ClaveProcedimiento" class="form-label"></label>
+                <select asp-for="Entrada.ClaveProcedimiento" asp-items="Model.Procedimientos" class="form-select">
+                    <option value="">Elige…</option>
+                </select>
+                <span asp-validation-for="Entrada.ClaveProcedimiento" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Entrada.TipoCirugia" class="form-label"></label>
+                <select asp-for="Entrada.TipoCirugia" asp-items="Model.TiposCirugia" class="form-select">
+                    <option value="">Elige…</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <div class="form-check mt-md-4">
+                    <input asp-for="Entrada.RequiereSangre" class="form-check-input" />
+                    <label asp-for="Entrada.RequiereSangre" class="form-check-label"></label>
+                </div>
+            </div>
+            <div class="col-md-5">
+                <label asp-for="Entrada.ComponenteSangre" class="form-label"></label>
+                <select asp-for="Entrada.ComponenteSangre" asp-items="Model.ComponentesSangre" class="form-select">
+                    <option value="">Ninguno</option>
+                </select>
+                <span asp-validation-for="Entrada.ComponenteSangre" class="text-danger small"></span>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="Entrada.UnidadesSangre" class="form-label"></label>
+                <input asp-for="Entrada.UnidadesSangre" class="form-control" min="1" max="@EntradaReferencia.UnidadesMaximas" />
+                <span asp-validation-for="Entrada.UnidadesSangre" class="text-danger small"></span>
+            </div>
+        </div>
+    </fieldset>
+
     <div class="mt-4 d-flex gap-2">
         <button type="submit" class="btn btn-primary">Referir paciente</button>
         <a class="btn btn-outline-secondary" asp-page="/Agenda/Index">Volver a mi agenda</a>
