@@ -512,7 +512,17 @@ Aplican a todas las peticiones de abajo, salvo que el otro equipo acuerde algo d
   - Errores: 400 si faltan datos o el tipo de estudio no existe.
 - **Estado:** Borrador
 - **Fecha de envío:**
-- **Respuesta del otro equipo:**
+- **Respuesta del otro equipo:** (2026-12-11) Imagenología implementó una API distinta a la
+  propuesta, y Consulta Externa la sigue tal cual, probada con el módulo real:
+  - `POST api/solicitudes`, sin token, con
+    `{ "data": { "type": "solicitudEstudio", "attributes": { "moduloOrigen": "CE", "claveOrigen",
+    "folioReferencia", "pacienteUuid", "estudio", "prioridad", "medicoSolicitanteUuid",
+    "indicaciones" } } }`. `claveOrigen` es la clave de la solicitud (evita duplicados) y también va
+    como `folioReferencia`; `estudio` es `RADIOGRAFIA`, `ULTRASONIDO`, `TOMOGRAFIA` o `RESONANCIA`;
+    la prioridad `ORDINARIA` va como `NORMAL` y la `PREFERENTE` como `URGENTE`; la región, la
+    justificación, el nombre del médico y su cédula van en `indicaciones`.
+  - Responde 201 con `folioSolicitud` (`IMG-2026-000001`), 200 con el mismo folio si ya tenía la
+    clave, y 400 con `{ "error": "..." }`.
 - **Contrato acordado:**
 
 ## ENV-007 · Consultar el estado y el resultado de un estudio
@@ -550,7 +560,12 @@ Aplican a todas las peticiones de abajo, salvo que el otro equipo acuerde algo d
   - Errores: 404 si el folio no existe.
 - **Estado:** Borrador
 - **Fecha de envío:**
-- **Respuesta del otro equipo:**
+- **Respuesta del otro equipo:** (2026-12-11) Imagenología implementó `GET api/solicitudes/{folio}`,
+  sin token. Regresa `estado` (`SOLICITADA`, `RECHAZADA`, `PROGRAMADA`, `EN_SALA`, `REALIZADA`,
+  `INFORMADA` o `CANCELADA`), `programacion.inicio`, `realizacion.realizadoEn` e `informe` con
+  `texto`, `conclusion` y `fechaInforme`; no informa el nombre ni la cédula del radiólogo, así que
+  Consulta Externa ya no los muestra. `INFORMADA` se muestra como interpretado. Con el módulo real,
+  un estudio pasó de `SOLICITADA` a `PROGRAMADA` y a `INFORMADA` con su informe.
 - **Contrato acordado:**
 
 ## ENV-008 · Recibir una solicitud de cirugía

@@ -822,18 +822,19 @@ Se registran en `peticiones-modulos-enviadas.md` con su contrato propuesto.
   se envía y, solo si Imagenología la acepta, se guarda con su folio (script
   `018-solicitudes-estudio.sql`). Si Imagenología la rechaza (400), responde 400 con su motivo; si no
   responde, se pasa del tiempo de espera o falla de otra forma, 503. En esos casos no se guarda nada.
-- La solicitud sigue el contrato propuesto de ENV-006, que todavía está en borrador; mientras
-  Imagenología no exista, la URL apunta a su simulador. El médico viaja con su nombre y su cédula.
+- La solicitud sigue la API que implementó Imagenología (ver ENV-006): la clave viaja como
+  `claveOrigen`, la prioridad preferente como `URGENTE`, y la región, la justificación, el médico y
+  su cédula en las indicaciones.
 - Toda cita en consulta tiene el botón "Solicitar estudio". La página muestra el folio de cada
   solicitud y deja el formulario vacío para el siguiente estudio.
 - El resultado de un estudio (CU-15) es `GET api/interna/estudios/{clave}`. Como el historial, lo
   consulta cualquier médico. Responde 200 con los datos guardados del estudio (clave, tipo, región,
   prioridad y folio de Imagenología) más lo que informa Imagenología: el estado (`SOLICITADA`,
-  `PROGRAMADA`, `REALIZADA`, `INTERPRETADA` o `CANCELADA`), la fecha programada, la de realización
-  y el informe (hallazgos, conclusión, nombre y cédula del radiólogo y fecha de interpretación), con
+  `PROGRAMADA`, `EN_SALA`, `REALIZADA`, `INTERPRETADA`, `RECHAZADA` o `CANCELADA`), la fecha
+  programada, la de realización y el informe (hallazgos, conclusión y fecha de interpretación), con
   las fechas en UTC y lo que aún no existe en `null`. 404 si el estudio no existe.
 - El estado y el informe no se guardan: se consultan a Imagenología por el folio en cada lectura,
-  según el contrato propuesto de ENV-007, que todavía está en borrador. Si Imagenología no responde,
+  con la API que implementó Imagenología (ver ENV-007). Si Imagenología no responde,
   falla, se pasa del tiempo de espera o no encuentra un folio que ella misma dio (404), responde 503.
   La consulta lee de la réplica.
 - El historial (CU-13) y la hoja de indicaciones (CU-20) llevan los estudios de cada consulta con su

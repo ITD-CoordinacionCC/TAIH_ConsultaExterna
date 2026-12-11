@@ -130,9 +130,10 @@ Consulta Externa consume las API externas de otros módulos según los contratos
   Consulta Externa con el contrato acordado de ENV-003 y responde 201 con el folio
   `EXP-<folioReferencia>`.
 - El simulador de Imagenología (`http://simulador-imagenologia:8080/`) acepta toda solicitud de
-  estudio de Consulta Externa con el contrato propuesto de ENV-006 y responde 201 con un folio
-  `IMG-SOL-` de seis dígitos al azar. Al consultar cualquier folio (ENV-007) responde que el estudio
-  está interpretado, con un informe de ejemplo. Imagenología aún no recibe ni acepta las peticiones.
+  estudio de Consulta Externa como la API que implementó Imagenología (ENV-006) y responde 201 con
+  un folio `IMG-SOL-` de seis dígitos al azar. Al consultar cualquier folio (ENV-007) responde que
+  el estudio está informado, con un informe de ejemplo. Para usar Imagenología real en la misma
+  máquina, `IMAGENOLOGIA_URL=http://host.docker.internal:5027/` en `.env`.
 - El simulador de Quirófano (`http://simulador-quirofano:8080/`) sigue el contrato acordado de
   ENV-008: publica un catálogo de dos procedimientos (`PRC-001` y `PRC-002`) y acepta toda solicitud
   de cirugía de Consulta Externa con un folio `QX-SOL-` de seis dígitos al azar. Para probar con el
