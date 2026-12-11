@@ -244,6 +244,20 @@ public static class ConsultasPrueba
         return await comando.ExecuteScalarAsync() as string ?? "sin referencias";
     }
 
+    /// <summary>El folio de Consulta Externa y el del destino de la última referencia de la consulta, o nulo si no tiene.</summary>
+    public static async Task<(string Folio, string FolioDestino)?> UltimaReferenciaAsync(string cadena, Guid claveConsulta)
+    {
+        await using var conexion = new NpgsqlConnection(cadena);
+        await conexion.OpenAsync();
+        await using var comando = new NpgsqlCommand(
+            "SELECT r.folio, r.folio_destino FROM referencias r JOIN consultas co ON co.id = r.consulta_id " +
+            "WHERE co.clave = @clave ORDER BY r.id DESC LIMIT 1",
+            conexion);
+        comando.Parameters.AddWithValue("clave", claveConsulta);
+        await using var lector = await comando.ExecuteReaderAsync();
+        return await lector.ReadAsync() ? (lector.GetString(0), lector.GetString(1)) : null;
+    }
+
     /// <summary>Clave del estudio con ese folio de Imagenología, o una nueva (que no existe) si no hay ninguno.</summary>
     public static async Task<Guid> ClaveEstudioAsync(string cadena, string folio)
     {

@@ -16,7 +16,8 @@ public sealed class ConsultarHojaIndicacionesTests(FabricaWeb fabrica) : IClassF
     private const string Encabezado = H.Paciente + " · " + UsuariosPrueba.MedicaDeLaHoja + " · Cardiología · 10/12/2026 08:55 · ";
     private const string Pendientes = " · " + IndicacionesModel.SinEstudios + " · " + IndicacionesModel.SinReferencias + " · ";
     private const string Estudios = " · Ultrasonido de Abdomen superior (ordinaria), folio " + EstudioPrueba.FolioSembrado + " " + Resultado +
-        " Radiografía de Tórax (preferente), folio " + EstudioPrueba.FolioRadiografia + " " + Resultado + " · " + IndicacionesModel.SinReferencias + " · ";
+        " Radiografía de Tórax (preferente), folio " + EstudioPrueba.FolioRadiografia + " " + Resultado +
+        " · Quirófano (preferente): " + ReferenciaPrueba.MotivoSembrado + ", folio " + ReferenciaPrueba.FolioDestinoSembrado + " · ";
 
     /// <summary>Cada estudio enlaza a su resultado (CU-15).</summary>
     private const string Resultado = "Ver resultado";

@@ -22,4 +22,6 @@ public sealed class HojaIndicacionesModel
     public RecetaModel? Receta { get; init; }
 
     public List<EstudioSolicitadoModel> EstudiosSolicitados { get; init; } = [];
+
+    public List<ReferenciaHojaModel> Referencias { get; init; } = [];
 }

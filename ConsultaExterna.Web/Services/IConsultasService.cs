@@ -30,6 +30,11 @@ public interface IConsultasService
         SolicitarEstudioModel estudio,
         CancellationToken cancellationToken);
 
+    Task<ResultadoApi<ReferenciaModel>> ReferirPacienteAsync(
+        Guid claveConsulta,
+        ReferirPacienteModel referencia,
+        CancellationToken cancellationToken);
+
     Task<ResultadoApi<HojaIndicacionesModel>> ConsultarHojaIndicacionesAsync(Guid claveConsulta, CancellationToken cancellationToken);
 
     Task<ResultadoApi<List<ConsultaHistorialModel>>> ConsultarHistorialAsync(

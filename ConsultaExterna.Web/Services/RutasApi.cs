@@ -32,6 +32,8 @@ public static class RutasApi
 
     public static string Estudios(Guid claveConsulta) => $"{Consultas}/{claveConsulta}/estudios";
 
+    public static string Referencias(Guid claveConsulta) => $"{Consultas}/{claveConsulta}/referencias";
+
     public static string ResultadoEstudio(Guid claveEstudio) => $"api/interna/estudios/{claveEstudio}";
 
     public static string HojaIndicaciones(Guid claveConsulta) => $"{Consultas}/{claveConsulta}/hoja-indicaciones";
