@@ -30,6 +30,9 @@ public sealed class CitasRepositoryConFallaAlCambiarEstado : ICitasRepository
         CancellationToken cancellationToken) =>
         real.ListarAgendadasAsync(conexion, clavePaciente, fecha, cancellationToken);
 
+    public Task<List<CitaDePaciente>> ListarDePacienteAsync(DbConnection conexion, Guid clavePaciente, CancellationToken cancellationToken) =>
+        real.ListarDePacienteAsync(conexion, clavePaciente, cancellationToken);
+
     public Task<List<CitaAgenda>> ListarAgendaAsync(
         DbConnection conexion,
         Guid claveUsuario,

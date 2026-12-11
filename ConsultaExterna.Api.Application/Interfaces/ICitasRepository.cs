@@ -14,6 +14,9 @@ public interface ICitasRepository : IRepository<Cita>
         DateOnly? fecha,
         CancellationToken cancellationToken);
 
+    /// <summary>Todas las citas del paciente, en cualquier estado, ordenadas por fecha y hora.</summary>
+    Task<List<CitaDePaciente>> ListarDePacienteAsync(DbConnection conexion, Guid clavePaciente, CancellationToken cancellationToken);
+
     /// <summary>Citas no canceladas del médico que es el usuario indicado en esa fecha, ordenadas por hora.</summary>
     Task<List<CitaAgenda>> ListarAgendaAsync(
         DbConnection conexion,

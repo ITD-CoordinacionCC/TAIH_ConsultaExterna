@@ -81,6 +81,8 @@ public static class UsuariosPrueba
     public const string MedicoReferencia = "medico.referencia";
     public const string RecepcionReferencia = "recepcion.referencia";
     public const string RecepcionWebReferencia = "recepcion.web.referencia";
+    public const string ServicioCitasPaciente = "servicio.citas.paciente";
+    public const string RecepcionCitasPaciente = "recepcion.citas.paciente";
     public const string RecepcionMedicamentos = "recepcion.medicamentos";
 
     public const string RecepcionWeb = "recepcion.web";
@@ -240,6 +242,8 @@ public static class UsuariosPrueba
         (MedicoReferencia, Roles.Medico, MedicoDeLaReferencia),
         (RecepcionReferencia, Roles.Recepcion, "Gerardo Ibáñez Juárez"),
         (RecepcionWebReferencia, Roles.Recepcion, "Helena Jiménez Kuri"),
+        (ServicioCitasPaciente, Roles.Servicio, "Trabajo Social"),
+        (RecepcionCitasPaciente, Roles.Recepcion, "Irma Lozano Peña"),
         (RecepcionMedicamentos, Roles.Recepcion, "Fátima Lugo Ríos"),
         (MedicoWebMedicamentos, Roles.Medico, "Gael Ponce Vidal"),
         (RecepcionWebMedicamentos, Roles.Recepcion, "Hilda Cano Ruiz"),
