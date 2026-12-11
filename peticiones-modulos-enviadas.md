@@ -156,7 +156,17 @@ Aplican a todas las peticiones de abajo, salvo que el otro equipo acuerde algo d
   - Errores: 400 si faltan datos; 404 si el paciente no existe.
 - **Estado:** Borrador
 - **Fecha de envío:**
-- **Respuesta del otro equipo:**
+- **Respuesta del otro equipo:** 2026-12-11. Trabajo Social implementó
+  `POST api/externa/v1/canalizaciones` con el cuerpo de esta petición, sin pedir token, pero con
+  dos diferencias:
+  - La respuesta 201 trae como `folioSolicitud` un UUID de 36 caracteres, y la columna
+    `folio_destino` de Consulta Externa admite 30.
+  - Espera en `clavePaciente` la clave del paciente de Expediente Clínico, y Consulta Externa
+    manda la de Trabajo Social (ENV-001).
+
+  El equipo decidió el 2026-12-11 mantener el simulador de Trabajo Social y no integrar el módulo
+  real, para no arriesgar las integraciones que ya funcionan. Por eso la petición sigue en
+  Borrador, y el cliente y el simulador siguen el contrato propuesto.
 - **Contrato acordado:**
 
 ## ENV-003 · Recibir la nota de una consulta externa
@@ -710,7 +720,16 @@ Aplican a todas las peticiones de abajo, salvo que el otro equipo acuerde algo d
   - Errores: 400 si faltan datos.
 - **Estado:** Borrador
 - **Fecha de envío:**
-- **Respuesta del otro equipo:**
+- **Respuesta del otro equipo:** 2026-12-11. Piso Hospitalario no implementó este endpoint. En su
+  lugar ofrece PH-1, `POST api/reservas-cama`, para que Urgencias, Consulta Externa y Quirófano
+  pidan una cama, con otro contrato: `moduloOrigen`, `claveOrigen`, `folioReferencia` (máximo 30
+  caracteres), `pacienteUuid`, `servicio` (`HOSPITALIZACION`, `RECUPERACION_QUIRURGICA` o
+  `TERAPIA_INTENSIVA`), `fechaIngresoEstimada`, `medicoSolicitanteUuid`, `diagnosticoIngreso`,
+  `motivo` y `prioridad` (`NORMAL` o `URGENTE`). Exige el token de una cuenta de servicio.
+
+  El equipo decidió el 2026-12-11 mantener el simulador de Piso Hospitalario y no integrar el
+  módulo real, para no arriesgar las integraciones que ya funcionan. Por eso la petición sigue en
+  Borrador, y el cliente y el simulador siguen el contrato propuesto.
 - **Contrato acordado:**
 
 ## ENV-010 · Recibir la referencia de un paciente
