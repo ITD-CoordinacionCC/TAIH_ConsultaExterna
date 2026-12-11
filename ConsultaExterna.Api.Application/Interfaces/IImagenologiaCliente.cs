@@ -3,7 +3,7 @@ using ConsultaExterna.Api.Domain.POCOS;
 
 namespace ConsultaExterna.Api.Application.Interfaces;
 
-/// <summary>API de Imagenología (ENV-006).</summary>
+/// <summary>API de Imagenología (ENV-006 y ENV-007).</summary>
 public interface IImagenologiaCliente
 {
     /// <summary>
@@ -12,4 +12,10 @@ public interface IImagenologiaCliente
     /// responde o falla.
     /// </summary>
     Task<Resultado<string>> SolicitarEstudioAsync(EstudioImagenologia estudio, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// El estado, las fechas y el informe del estudio con ese folio (ENV-007). Falla con
+    /// <c>ServicioExterno</c> si Imagenología no responde, falla o no encuentra el folio que ella dio.
+    /// </summary>
+    Task<Resultado<ResultadoImagenologia>> ConsultarEstudioAsync(string folio, CancellationToken cancellationToken);
 }

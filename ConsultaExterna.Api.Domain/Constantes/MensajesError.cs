@@ -36,6 +36,7 @@ public static class MensajesError
     /// <summary><c>{0}</c> es el motivo que dio Farmacia.</summary>
     public const string RecetaRechazada = "Farmacia rechazó la receta: {0}";
     public const string ImagenologiaNoDisponible = "Imagenología no está disponible. Intenta más tarde.";
+    public const string EstudioNoEncontrado = "El estudio no existe.";
     public const string EstudioRechazado = "Imagenología rechazó la solicitud: {0}";
     public const string ValorNoPermitido = "El campo {0} no tiene un valor permitido.";
     public const string DiastolicaNoMenor = "La tensión arterial diastólica debe ser menor que la sistólica.";

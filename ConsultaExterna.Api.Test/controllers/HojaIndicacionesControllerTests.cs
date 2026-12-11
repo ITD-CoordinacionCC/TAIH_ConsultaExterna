@@ -62,7 +62,7 @@ public sealed class HojaIndicacionesControllerTests(FabricaApi fabrica) : IClass
     }
 
     /// <summary>"TIPO región PRIORIDAD folio" de cada estudio, separados por "; ", o "sin estudios". Revisa que cada uno traiga su clave.</summary>
-    private static string ResumirEstudios(JsonElement estudios) => estudios.GetArrayLength() == 0
+    public static string ResumirEstudios(JsonElement estudios) => estudios.GetArrayLength() == 0
         ? "sin estudios"
         : string.Join("; ", estudios.EnumerateArray().Select(estudio =>
         {

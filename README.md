@@ -88,7 +88,7 @@ Consulta Externa consume las API externas de otros módulos según los contratos
 | Trabajo Social | ENV-001 | `TRABAJO_SOCIAL_URL` | `simuladores/trabajo-social` |
 | Farmacia | ENV-004 | `FARMACIA_URL` | `simuladores/farmacia` |
 | Expediente Clínico | ENV-003 | `EXPEDIENTE_URL` | `simuladores/expediente` |
-| Imagenología | ENV-006 | `IMAGENOLOGIA_URL` | `simuladores/imagenologia` |
+| Imagenología | ENV-006, ENV-007 | `IMAGENOLOGIA_URL` | `simuladores/imagenologia` |
 
 - El tiempo de espera va en `appsettings.json` (`Modulos:<Modulo>:TimeoutSegundos`); la URL, solo
   en variables de entorno.
@@ -116,10 +116,11 @@ Consulta Externa consume las API externas de otros módulos según los contratos
   `EXP-<folioReferencia>`.
 - El simulador de Imagenología (`http://simulador-imagenologia:8080/`) acepta toda solicitud de
   estudio de Consulta Externa con el contrato propuesto de ENV-006 y responde 201 con un folio
-  `IMG-SOL-` de seis dígitos al azar. Imagenología aún no recibe ni acepta la petición.
+  `IMG-SOL-` de seis dígitos al azar. Al consultar cualquier folio (ENV-007) responde que el estudio
+  está interpretado, con un informe de ejemplo. Imagenología aún no recibe ni acepta las peticiones.
 - Las pruebas nunca llaman a otro módulo ni a un simulador: la `WebApplicationFactory` reemplaza
-  el handler de cada cliente por uno falso (`TrabajoSocialFalso.cs`, `FarmaciaFalso.cs` y
-  `ExpedienteFalso.cs`, en
+  el handler de cada cliente por uno falso (`TrabajoSocialFalso.cs`, `FarmaciaFalso.cs`,
+  `ExpedienteFalso.cs` e `ImagenologiaFalso.cs`, en
   `ConsultaExterna.Api.Test/Helpers/`) que responde según el contrato, incluidas las fallas.
 
 ## Pruebas

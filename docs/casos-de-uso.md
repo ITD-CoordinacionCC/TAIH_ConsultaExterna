@@ -608,7 +608,8 @@ Se registran en `peticiones-modulos-enviadas.md` con su contrato propuesto.
 - Los médicos son un catálogo propio: son los usuarios que inician sesión en el módulo.
 - Al agendar (CU-04) se guarda el nombre del paciente que regresa Trabajo Social, para mostrar la
   agenda (CU-08) sin consultarlo por cada cita.
-- El historial (CU-13) se pagina por número de página.
+- El historial (CU-13) se pagina por número de página. Cada consulta lleva sus estudios solicitados
+  (CU-14), para abrir su resultado (CU-15).
 - Al cerrar la consulta (CU-19) primero se envía al Expediente y después se guarda.
 
 **Tomadas por el equipo (2026-12-10):**
@@ -821,3 +822,17 @@ Se registran en `peticiones-modulos-enviadas.md` con su contrato propuesto.
   Imagenología no exista, la URL apunta a su simulador. El médico viaja con su nombre y su cédula.
 - Toda cita en consulta tiene el botón "Solicitar estudio". La página muestra el folio de cada
   solicitud y deja el formulario vacío para el siguiente estudio.
+- El resultado de un estudio (CU-15) es `GET api/interna/estudios/{clave}`. Como el historial, lo
+  consulta cualquier médico. Responde 200 con los datos guardados del estudio (clave, tipo, región,
+  prioridad y folio de Imagenología) más lo que informa Imagenología: el estado (`SOLICITADA`,
+  `PROGRAMADA`, `REALIZADA`, `INTERPRETADA` o `CANCELADA`), la fecha programada, la de realización
+  y el informe (hallazgos, conclusión, nombre y cédula del radiólogo y fecha de interpretación), con
+  las fechas en UTC y lo que aún no existe en `null`. 404 si el estudio no existe.
+- El estado y el informe no se guardan: se consultan a Imagenología por el folio en cada lectura,
+  según el contrato propuesto de ENV-007, que todavía está en borrador. Si Imagenología no responde,
+  falla, se pasa del tiempo de espera o no encuentra un folio que ella misma dio (404), responde 503.
+  La consulta lee de la réplica.
+- El historial (CU-13) y la hoja de indicaciones (CU-20) llevan los estudios de cada consulta con su
+  clave. La página "Resultado de estudio" se abre con "Ver resultado" desde cada estudio de la hoja
+  (el enlace se oculta al imprimir) y del historial; muestra las fechas en hora local y, mientras no
+  haya informe, avisa que aún no está disponible.

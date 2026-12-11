@@ -17,6 +17,8 @@ public sealed class ConsultaHistorialModel
 
     /// <summary>La receta de la consulta; nula si no tiene.</summary>
     public RecetaModel? Receta { get; init; }
+
+    public List<EstudioSolicitadoModel> EstudiosSolicitados { get; init; } = [];
 }
 
 /// <summary>Diagnóstico de una consulta del historial.</summary>

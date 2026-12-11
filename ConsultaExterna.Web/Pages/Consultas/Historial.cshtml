@@ -22,6 +22,7 @@ else
                 <th scope="col">Diagnósticos</th>
                 <th scope="col">Estado</th>
                 <th scope="col">Receta</th>
+                <th scope="col">Estudios</th>
                 <th scope="col"><span class="visually-hidden">Acciones</span></th>
             </tr>
         </thead>
@@ -34,6 +35,19 @@ else
                     <td>@consulta.Diagnosticos</td>
                     <td>@consulta.Estado</td>
                     <td>@consulta.Receta</td>
+                    <td>
+                        @if (consulta.Estudios.Count == 0)
+                        {
+                            @HistorialModel.SinEstudios
+                        }
+                        @foreach (var estudio in consulta.Estudios)
+                        {
+                            <div>
+                                @TextoEstudio.DeCorto(estudio.TipoEstudio, estudio.RegionAnatomica)
+                                <a class="ms-1" asp-page="/Consultas/Resultado" asp-route-ClaveEstudio="@estudio.Clave">Ver resultado</a>
+                            </div>
+                        }
+                    </td>
                     <td>
                         @if (consulta.ClaveHoja is { } claveHoja)
                         {

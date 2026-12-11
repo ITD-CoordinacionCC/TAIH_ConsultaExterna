@@ -6,10 +6,11 @@ using System.Text.Json;
 namespace ConsultaExterna.Api.Test.Helpers;
 
 /// <summary>
-/// Sustituye a Imagenología en las pruebas y responde según el contrato propuesto de ENV-006: la
-/// región anatómica decide la respuesta, incluidas las fallas, y guarda la última solicitud recibida
-/// de cada región para revisar qué se envió. El folio es <see cref="PrefijoFolio"/> con los últimos
-/// doce caracteres de la clave. Sin el token de servicio de Consulta Externa responde 401.
+/// Sustituye a Imagenología en las pruebas y responde según los contratos propuestos de ENV-006 y
+/// ENV-007. Al solicitar un estudio, la región anatómica decide la respuesta, incluidas las fallas, y
+/// guarda la última solicitud recibida de cada región para revisar qué se envió; el folio es
+/// <see cref="PrefijoFolio"/> con los últimos doce caracteres de la clave. Al consultar un estudio, su
+/// folio decide la respuesta. Sin el token de servicio de Consulta Externa responde 401.
 /// </summary>
 public sealed class ImagenologiaFalso : HttpMessageHandler
 {
@@ -29,6 +30,24 @@ public sealed class ImagenologiaFalso : HttpMessageHandler
     public const string FallaInvalida = "FALLA-INVALIDA";
     public const string FallaNula = "FALLA-NULA";
 
+    /// <summary>Al consultarlo, el estudio está interpretado y tiene informe.</summary>
+    public const string FolioInterpretado = "IMG-SOL-INTERPRETADA";
+
+    /// <summary>Al consultarlo, el estudio está programado, sin realizar ni informe.</summary>
+    public const string FolioProgramado = "IMG-SOL-PROGRAMADA";
+
+    /// <summary>Al consultarlo, Imagenología responde 404: no encuentra el folio que ella dio.</summary>
+    public const string FolioPerdido = "IMG-SOL-PERDIDA";
+
+    public const string Hallazgos = "Sin lesiones ocupativas";
+    public const string Conclusion = "Tomografía de cráneo normal";
+    public const string Radiologo = "Luis Herrera Soto";
+    public const string CedulaRadiologo = "87654321";
+
+    /// <summary>Los folios que se pueden consultar, en el orden en que se siembran.</summary>
+    public static readonly List<string> FoliosConsultables =
+        [FolioInterpretado, FolioProgramado, FolioPerdido, FallaConError, FallaSinConexion, FallaLenta, FallaInvalida, FallaNula];
+
     /// <summary>Solicitudes recibidas por región anatómica, en el JSON que llegó.</summary>
     private static readonly ConcurrentDictionary<string, JsonElement> Solicitudes = new();
 
@@ -46,32 +65,71 @@ public sealed class ImagenologiaFalso : HttpMessageHandler
             return new HttpResponseMessage(HttpStatusCode.Unauthorized);
         }
 
+        if (request.Method == HttpMethod.Get)
+        {
+            return await EstudioAsync(Uri.UnescapeDataString(request.RequestUri!.Segments[^1]), cancellationToken);
+        }
+
         using var documento = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(cancellationToken));
         var solicitud = documento.RootElement.Clone();
         var region = solicitud.GetProperty("regionAnatomica").GetString()!;
         Solicitudes[region] = solicitud;
+        return await FallaAsync(region, cancellationToken)
+            ?? (region == RegionRechazada
+                ? new HttpResponseMessage(HttpStatusCode.BadRequest)
+                {
+                    Content = JsonContent.Create(new { errors = new List<string> { MotivoEquipo, MotivoAgenda } }),
+                }
+                : Registrar(solicitud.GetProperty("clave").GetGuid(), solicitud.GetProperty("fechaSolicitud").GetString()!));
+    }
 
-        if (region == FallaSinConexion)
+    /// <summary>ENV-007: el estudio que corresponde al folio, 404 si es el perdido, o la falla.</summary>
+    private static async Task<HttpResponseMessage> EstudioAsync(string folio, CancellationToken cancellationToken) =>
+        await FallaAsync(folio, cancellationToken) ?? folio switch
+        {
+            FolioPerdido => new HttpResponseMessage(HttpStatusCode.NotFound),
+            FolioInterpretado => Estudio(folio, "INTERPRETADA", "2026-12-10T13:20:00Z", new
+            {
+                hallazgos = Hallazgos,
+                conclusion = Conclusion,
+                radiologo = new { nombre = Radiologo, cedulaProfesional = CedulaRadiologo },
+                fechaInterpretacion = "2026-12-10T14:00:00Z",
+            }),
+            _ => Estudio(folio, "PROGRAMADA", null, null),
+        };
+
+    private static HttpResponseMessage Estudio(string folio, string estado, string? fechaRealizacion, object? informe) => new(HttpStatusCode.OK)
+    {
+        Content = JsonContent.Create(new
+        {
+            data = new
+            {
+                type = "solicitudEstudio",
+                attributes = new { folioSolicitud = folio, estado, fechaProgramada = "2026-12-10T13:00:00Z", fechaRealizacion, informe },
+            },
+        }),
+    };
+
+    /// <summary>La respuesta fallida que corresponde al valor, o nula si el valor no es de una falla.</summary>
+    private static async Task<HttpResponseMessage?> FallaAsync(string valor, CancellationToken cancellationToken)
+    {
+        if (valor == FallaSinConexion)
         {
             throw new HttpRequestException("No se pudo conectar con Imagenología.");
         }
 
-        if (region == FallaLenta)
+        if (valor == FallaLenta)
         {
             // Nunca responde: lo corta el tiempo de espera del cliente.
             await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
         }
 
-        return region switch
+        return valor switch
         {
             FallaConError => new HttpResponseMessage(HttpStatusCode.InternalServerError),
-            FallaInvalida => new HttpResponseMessage(HttpStatusCode.Created) { Content = new StringContent("{ \"data\": ") },
-            FallaNula => new HttpResponseMessage(HttpStatusCode.Created) { Content = new StringContent("null") },
-            RegionRechazada => new HttpResponseMessage(HttpStatusCode.BadRequest)
-            {
-                Content = JsonContent.Create(new { errors = new List<string> { MotivoEquipo, MotivoAgenda } }),
-            },
-            _ => Registrar(solicitud.GetProperty("clave").GetGuid(), solicitud.GetProperty("fechaSolicitud").GetString()!),
+            FallaInvalida => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{ \"data\": ") },
+            FallaNula => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("null") },
+            _ => null,
         };
     }
 

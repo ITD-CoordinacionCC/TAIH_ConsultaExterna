@@ -22,3 +22,6 @@ public sealed class FilaHistorial : ConRecetaLeida
 
     public TipoDiagnostico? TipoDiagnostico { get; init; }
 }
+
+/// <summary>Una página del historial: las filas de sus consultas y los estudios solicitados en ellas.</summary>
+public sealed record HistorialLeido(List<FilaHistorial> Filas, List<EstudioDeConsulta> Estudios);

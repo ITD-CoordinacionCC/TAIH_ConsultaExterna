@@ -82,6 +82,7 @@ builder.Services.AddHttpClient<IEspecialidadesService, EspecialidadesService>(Co
 builder.Services.AddHttpClient<IEspaciosService, EspaciosService>(ConfigurarClienteApi).AddHttpMessageHandler<TokenApiHandler>();
 builder.Services.AddHttpClient<IIndicadoresService, IndicadoresService>(ConfigurarClienteApi)
     .AddHttpMessageHandler<TokenApiHandler>();
+builder.Services.AddHttpClient<IEstudiosService, EstudiosService>(ConfigurarClienteApi).AddHttpMessageHandler<TokenApiHandler>();
 builder.Services.AddHttpClient<IPacientesService, PacientesService>(ConfigurarClienteApi).AddHttpMessageHandler<TokenApiHandler>();
 builder.Services.AddHttpClient<ICitasService, CitasService>(ConfigurarClienteApi).AddHttpMessageHandler<TokenApiHandler>();
 builder.Services.AddHttpClient<IAgendaService, AgendaService>(ConfigurarClienteApi).AddHttpMessageHandler<TokenApiHandler>();

@@ -25,7 +25,19 @@
         <dt class="col-sm-3">Receta</dt>
         <dd class="col-sm-9">@IndicacionesModel.Receta(hoja)</dd>
         <dt class="col-sm-3">Estudios solicitados</dt>
-        <dd class="col-sm-9">@IndicacionesModel.Estudios(hoja)</dd>
+        <dd class="col-sm-9">
+            @if (hoja.EstudiosSolicitados.Count == 0)
+            {
+                @IndicacionesModel.SinEstudios
+            }
+            @foreach (var estudio in hoja.EstudiosSolicitados)
+            {
+                <div>
+                    @TextoEstudio.De(estudio)
+                    <a class="ms-2 d-print-none" asp-page="/Consultas/Resultado" asp-route-ClaveEstudio="@estudio.Clave">Ver resultado</a>
+                </div>
+            }
+        </dd>
         <dt class="col-sm-3">Referencias</dt>
         <dd class="col-sm-9">@IndicacionesModel.SinReferencias</dd>
         <dt class="col-sm-3">Fecha sugerida de seguimiento</dt>
