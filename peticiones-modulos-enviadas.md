@@ -335,8 +335,14 @@ Aplican a todas las peticiones de abajo, salvo que el otro equipo acuerde algo d
     (`true` o `false`) y `cantidadDisponible`.
   - Las claves son las del catálogo de Farmacia; por ejemplo, Paracetamol 500 mg es
     `010.000.0104.00` y Metformina 850 mg es `010.000.1042.00`.
-  - **Pendiente por resolver:** Farmacia no ha compartido el JSON de respuesta de FAR-1 ni de
-    FAR-2. Mientras tanto, Consulta Externa programa su cliente y su simulador con este JSON
+  - **Resuelto (2026-12-11), prueba con el módulo real:** FAR-1 responde la lista dentro de un
+    solo recurso, `{ "data": { "type": "medicamentos", "attributes": [ ... ] } }`, y cada
+    medicamento trae `concentracion`, `presentacion` y la lista `viasAdministracion`. Consulta
+    Externa muestra la presentación con su concentración y las vías separadas por coma. FAR-2 y
+    FAR-3 coinciden con lo que sigue. Con el módulo real, la búsqueda respondió 200 y la receta
+    201 con el folio `FAR-REC-261211-E769C92F` en `LISTA_PARA_RECOGER`.
+  - ~~Pendiente por resolver: Farmacia no ha compartido el JSON de respuesta de FAR-1 ni de
+    FAR-2.~~ Antes de la prueba, Consulta Externa programa su cliente y su simulador con este JSON
     supuesto, que sigue las reglas del contrato del hospital (sección 6), y le pide a Farmacia que
     lo confirme o lo corrija:
     - FAR-1, `GET /api/medicamentos?busqueda=paracetamol`, responde 200 (lista vacía si no hay

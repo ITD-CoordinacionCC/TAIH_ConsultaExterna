@@ -124,8 +124,8 @@ Consulta Externa consume las API externas de otros módulos según los contratos
   `MADL011202MDGRZCA3`, `CAOL580330HDGSRS01` y `REMS870719MDGYNF04`. Cualquier otro responde 404.
 - El simulador de Farmacia (`http://simulador-farmacia:8080/`) encuentra Paracetamol (al buscar
   un texto que contenga "parac"), con existencia, y Metformina ("metf"), sin existencia. Cualquier
-  otra búsqueda regresa una lista vacía. Sigue el JSON supuesto de ENV-004, que Farmacia aún no
-  confirma.
+  otra búsqueda regresa una lista vacía. Sigue el JSON que Farmacia implementó (ENV-004). Para usar
+  Farmacia real en la misma máquina, `FARMACIA_URL=http://host.docker.internal:5109/` en `.env`.
 - El simulador de Expediente Clínico (`http://simulador-expediente:8080/`) acepta toda nota de
   Consulta Externa con el contrato acordado de ENV-003 y responde 201 con el folio
   `EXP-<folioReferencia>`.
