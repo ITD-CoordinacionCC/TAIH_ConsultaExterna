@@ -14,10 +14,16 @@ namespace ConsultaExterna.Api.Infrastructure.services;
 /// <summary>Un servicio destino de las referencias (CU-18): su nombre para los mensajes y el error cuando no está disponible.</summary>
 internal sealed record DestinoHttp(string Nombre, string NoDisponible);
 
+/// <summary>La respuesta de un destino que registró la referencia: el folio que le dio.</summary>
+internal interface IFolioDestino
+{
+    string FolioSolicitud { get; }
+}
+
 /// <summary>
 /// Envío de una referencia a su servicio destino, común a ENV-002, ENV-008, ENV-009 y ENV-010: todos
-/// responden 201 con el folio de la solicitud en <c>data.attributes.folioSolicitud</c> (o 200 con el
-/// mismo folio si ya la tenían) y 400 con sus motivos en <c>errors</c>: textos (<c>[ "..." ]</c>) o, con el
+/// responden 201 con el folio de la solicitud (o 200 con el mismo folio si ya la tenían), en
+/// <c>data.attributes.folioSolicitud</c> salvo el destino que indique otra respuesta, y 400 con sus motivos en <c>errors</c>: textos (<c>[ "..." ]</c>) o, con el
 /// formato del contrato del hospital que usa Quirófano, objetos con su <c>detail</c>. Sin
 /// respuesta, con otro código de error, fuera de tiempo o con un cuerpo que no sigue el contrato, el
 /// destino no está disponible.
@@ -35,7 +41,13 @@ internal sealed class EnvioReferencia(HttpClient http, ILogger logger, DestinoHt
         RespectRequiredConstructorParameters = true,
     };
 
-    public async Task<Resultado<string>> EnviarAsync<TCuerpo>(string ruta, TCuerpo cuerpo, string folio, CancellationToken cancellationToken)
+    /// <summary>Envía la referencia y lee el folio del destino en <c>data.attributes.folioSolicitud</c>.</summary>
+    public Task<Resultado<string>> EnviarAsync<TCuerpo>(string ruta, TCuerpo cuerpo, string folio, CancellationToken cancellationToken) =>
+        EnviarAsync<TCuerpo, RespuestaReferencia>(ruta, cuerpo, folio, cancellationToken);
+
+    /// <summary>Envía la referencia y lee el folio del destino con la forma de respuesta <typeparamref name="TRespuesta"/>.</summary>
+    public async Task<Resultado<string>> EnviarAsync<TCuerpo, TRespuesta>(string ruta, TCuerpo cuerpo, string folio, CancellationToken cancellationToken)
+        where TRespuesta : IFolioDestino
     {
         try
         {
@@ -49,8 +61,8 @@ internal sealed class EnvioReferencia(HttpClient http, ILogger logger, DestinoHt
             }
 
             respuesta.EnsureSuccessStatusCode();
-            var registrada = await LeerCuerpoAsync<RespuestaReferencia>(respuesta, cancellationToken);
-            return Resultado<string>.Exito(registrada.Data.Attributes.FolioSolicitud);
+            var registrada = await LeerCuerpoAsync<TRespuesta>(respuesta, cancellationToken);
+            return Resultado<string>.Exito(registrada.FolioSolicitud);
         }
         catch (Exception error) when (error is HttpRequestException or TaskCanceledException or JsonException)
         {
@@ -95,8 +107,11 @@ internal sealed class EnvioReferencia(HttpClient http, ILogger logger, DestinoHt
 
     internal sealed record MedicoQueRefiere(string Nombre, string CedulaProfesional);
 
-    /// <summary>Respuesta 201 o 200; el estado y la fecha no se usan.</summary>
-    private sealed record RespuestaReferencia(RecursoReferencia Data);
+    /// <summary>Respuesta 201 o 200 en <c>data.attributes</c>; el estado y la fecha no se usan.</summary>
+    private sealed record RespuestaReferencia(RecursoReferencia Data) : IFolioDestino
+    {
+        public string FolioSolicitud => Data.Attributes.FolioSolicitud;
+    }
 
     private sealed record RecursoReferencia(string Type, ReferenciaRegistrada Attributes);
 

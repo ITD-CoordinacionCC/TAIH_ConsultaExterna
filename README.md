@@ -142,7 +142,9 @@ Consulta Externa consume las API externas de otros módulos según los contratos
   referencia con el contrato propuesto de ENV-009, y el de Trabajo Social toda canalización con el
   de ENV-002; responden 201 con un folio `PH-SOL-` o `TS-CAN-` de seis dígitos al azar. El de Urgencias
   (`http://simulador-urgencias:8080/`) acepta toda referencia con el contrato acordado de ENV-010 y
-  responde 201 con un folio `URG-REF-`.
+  responde 201 con un folio `URG-REF-`, sin `data` ni `attributes`, como el módulo real. Para probar
+  con Urgencias corriendo en la misma máquina, `URGENCIAS_URL=http://host.docker.internal:<puerto de
+  su nginx>/`, con la llave común en su `Jwt__SigningKey`.
 - Las pruebas nunca llaman a otro módulo ni a un simulador: la `WebApplicationFactory` reemplaza
   el handler de cada cliente por uno falso (`TrabajoSocialFalso.cs`, `FarmaciaFalso.cs`,
   `ExpedienteFalso.cs`, `ImagenologiaFalso.cs`, `QuirofanoFalso.cs` y `ReferenciasFalso.cs`, en

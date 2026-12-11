@@ -733,13 +733,18 @@ Aplican a todas las peticiones de abajo, salvo que el otro equipo acuerde algo d
     - Mandar a Urgencias el cuerpo completo de la petición.
     - En su código, `diagnostico` es texto, mientras que nuestra propuesta lo manda como objeto
       con `codigoCie10` y `descripcion`.
-    - En su código, la respuesta sale sin `data`/`attributes` y con `fecha` en lugar de
-      `fechaSolicitud`.
+    - ~~En su código, la respuesta sale sin `data`/`attributes` y con `fecha` en lugar de
+      `fechaSolicitud`.~~ Resuelto del lado de Consulta Externa: el cliente lee la respuesta como
+      la implementó Urgencias (`folioSolicitud`, `estado` y `fecha` en la raíz).
     - Los médicos de Consulta Externa no tienen hoy un `personalUuid`.
     - Mientras se resuelven, Consulta Externa manda el diagnóstico como "código descripción"
       (`K80.1 Cálculo de la vesícula biliar con colecistitis`), la clave pública del médico en
-      `personalUuid`, `URGENTE` para lo urgente y `NORMAL` para lo ordinario y lo preferente, y lee
-      la respuesta con `data` y `attributes`.
+      `personalUuid`, y `URGENTE` para lo urgente y `NORMAL` para lo ordinario y lo preferente.
+  - **Prueba con el módulo real (2026-12-10):** con el stack de Urgencias en la misma máquina
+    (`URGENCIAS_URL=http://host.docker.internal:5111/`) y la llave común en su `Jwt__SigningKey`,
+    Urgencias recibió la referencia (201, folio `URG-REF-20261210-...`) y su
+    `GET /api/externa/v1/referencias/{folio}` la muestra con el folio, el paciente, el diagnóstico y
+    la prioridad que envió Consulta Externa.
 
 ## ENV-011 · Cuenta de servicio de Consulta Externa en Seguridad Informática
 

@@ -2,28 +2,41 @@
   "request": {
     "method": "POST",
     "urlPath": "/api/externa/v1/referencias",
-    "headers": { "Authorization": { "matches": "Bearer .+" } },
+    "headers": {
+      "Authorization": {
+        "matches": "Bearer .+"
+      }
+    },
     "bodyPatterns": [
-      { "matchesJsonPath": "$[?(@.moduloOrigen == 'CE')]" },
-      { "matchesJsonPath": "$.folioReferencia" },
-      { "matchesJsonPath": "$.pacienteUuid" },
-      { "matchesJsonPath": "$.diagnostico" },
-      { "matchesJsonPath": "$.personalUuid" }
+      {
+        "matchesJsonPath": "$[?(@.moduloOrigen == 'CE')]"
+      },
+      {
+        "matchesJsonPath": "$.folioReferencia"
+      },
+      {
+        "matchesJsonPath": "$.pacienteUuid"
+      },
+      {
+        "matchesJsonPath": "$.diagnostico"
+      },
+      {
+        "matchesJsonPath": "$.personalUuid"
+      }
     ]
   },
   "response": {
     "status": 201,
-    "headers": { "Content-Type": "application/json" },
-    "transformers": ["response-template"],
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "transformers": [
+      "response-template"
+    ],
     "jsonBody": {
-      "data": {
-        "type": "referencia",
-        "attributes": {
-          "folioSolicitud": "URG-REF-{{randomValue length=6 type='NUMERIC'}}",
-          "estado": "SOLICITADA",
-          "fechaSolicitud": "{{now}}"
-        }
-      }
+      "folioSolicitud": "URG-REF-{{randomValue length=6 type='NUMERIC'}}",
+      "estado": "SOLICITADA",
+      "fecha": "{{now format='yyyy-MM-dd\\'T\\'HH:mm:ss'}}"
     }
   }
 }

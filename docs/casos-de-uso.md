@@ -867,7 +867,8 @@ Se registran en `peticiones-modulos-enviadas.md` con su contrato propuesto.
   Urgencias sigue el contrato acordado de ENV-010 con valores provisionales mientras se resuelven
   sus pendientes: el folio de Consulta Externa, el diagnóstico como "código descripción", la
   prioridad `URGENTE` o, para ordinaria y preferente, `NORMAL`, el médico con su clave pública como
-  `personalUuid`, y la respuesta leída con `data` y `attributes`.
+  `personalUuid`. Su respuesta trae `folioSolicitud`, `estado` y `fecha` en la raíz, sin `data`
+  ni `attributes`, como la implementó Urgencias.
 - Toda cita en consulta tiene el botón "Referir paciente". La página pide el destino, el código
   CIE-10, la prioridad y el motivo, y para Quirófano el procedimiento (lista del catálogo de
   Quirófano), el tipo de cirugía y la sangre; si el catálogo no carga, lo avisa sin impedir referir
