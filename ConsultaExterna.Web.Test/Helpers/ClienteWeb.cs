@@ -218,6 +218,11 @@ public sealed partial class ClienteWeb(HttpClient http)
     public static string Datos(string html) => string.Join(" · ", Dato().Matches(html)
         .Select(dato => WebUtility.HtmlDecode(Espacios().Replace(Etiqueta().Replace(dato.Groups[1].Value, " "), " ").Trim())));
 
+    /// <summary>Texto de las opciones con valor de la lista con ese id, separadas por "; ".</summary>
+    public static string TextoOpciones(string html, string id) => string.Join("; ", Opcion().Matches(Lista(id).Match(html).Groups[1].Value)
+        .Where(opcion => opcion.Groups[1].Value.Length > 0)
+        .Select(opcion => WebUtility.HtmlDecode(opcion.Groups[2].Value)));
+
     /// <summary>Mensajes de validación, de estado y del resumen de errores que muestra la página.</summary>
     public static string Mensajes(string html) =>
         string.Join(" ", Mensaje().Matches(html).Select(mensaje => WebUtility.HtmlDecode(mensaje.Groups[1].Value)));
