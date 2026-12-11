@@ -47,6 +47,12 @@ public class FabricaApi : WebApplicationFactory<Program>, IAsyncLifetime
             ["Modulos:Expediente:TimeoutSegundos"] = "1",
             ["Modulos:Imagenologia:Url"] = ImagenologiaFalso.Url,
             ["Modulos:Imagenologia:TimeoutSegundos"] = "1",
+            ["Modulos:Quirofano:Url"] = ReferenciasFalso.UrlQuirofano,
+            ["Modulos:Quirofano:TimeoutSegundos"] = "1",
+            ["Modulos:PisoHospitalario:Url"] = ReferenciasFalso.UrlPisoHospitalario,
+            ["Modulos:PisoHospitalario:TimeoutSegundos"] = "1",
+            ["Modulos:Urgencias:Url"] = ReferenciasFalso.UrlUrgencias,
+            ["Modulos:Urgencias:TimeoutSegundos"] = "1",
         };
         Ajustar(ajustes);
         foreach (var (clave, valor) in ajustes)
@@ -66,6 +72,12 @@ public class FabricaApi : WebApplicationFactory<Program>, IAsyncLifetime
                 .ConfigurePrimaryHttpMessageHandler(() => new ExpedienteFalso());
             servicios.AddHttpClient(nameof(IImagenologiaCliente))
                 .ConfigurePrimaryHttpMessageHandler(() => new ImagenologiaFalso());
+            servicios.AddHttpClient(nameof(IQuirofanoCliente))
+                .ConfigurePrimaryHttpMessageHandler(() => new ReferenciasFalso(ReferenciasFalso.PrefijoQuirofano));
+            servicios.AddHttpClient(nameof(IPisoHospitalarioCliente))
+                .ConfigurePrimaryHttpMessageHandler(() => new ReferenciasFalso(ReferenciasFalso.PrefijoPisoHospitalario));
+            servicios.AddHttpClient(nameof(IUrgenciasCliente))
+                .ConfigurePrimaryHttpMessageHandler(() => new ReferenciasFalso(ReferenciasFalso.PrefijoUrgencias));
             AjustarServicios(servicios);
         });
     }

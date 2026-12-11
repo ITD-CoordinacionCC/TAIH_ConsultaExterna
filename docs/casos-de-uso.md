@@ -752,7 +752,8 @@ Se registran en `peticiones-modulos-enviadas.md` con su contrato propuesto.
 - La nota sigue el contrato acordado de ENV-003. Mientras Trabajo Social no dé el `personalUuid` de
   los médicos, `autorPersonalUuid` lleva la clave pública del médico. La receta viaja con su folio y
   sus partidas, o `null` si la consulta no tiene; los estudios (CU-14) viajan con su folio de
-  Imagenología, su tipo y su región, y las referencias, vacías hasta que exista el CU-18. La fecha de seguimiento no
+  Imagenología, su tipo y su región, y las referencias (CU-18) con el folio del destino, el destino y
+  el motivo, como copia informativa. La fecha de seguimiento no
   viaja en la nota, porque el contrato no la incluye; se guarda para la hoja de indicaciones (CU-20).
 - Si Expediente responde 404 (el paciente no tiene expediente) o 409 (está registrado como
   fallecido), el cierre responde 400 con ese motivo; si no responde, se pasa del tiempo de espera o
@@ -766,7 +767,8 @@ Se registran en `peticiones-modulos-enviadas.md` con su contrato propuesto.
   especialidad y el inicio de la consulta en UTC.
 - La hoja lleva la receta de la consulta (CU-17) con su folio, su folio de Farmacia y su estado, o
   `null` si no tiene. Los estudios solicitados (CU-14) llegan con su clave, tipo, región, prioridad y
-  folio de Imagenología; las referencias, como lista vacía mientras no exista el CU-18.
+  folio de Imagenología; las referencias (CU-18), con su destino, motivo, prioridad y folio del
+  destino.
 - La página de la hoja se abre desde las citas atendidas de la agenda y desde las consultas
   cerradas del historial. El botón "Imprimir" usa `wwwroot/js/imprimir.js`, porque la CSP no
   permite JavaScript en línea, y al imprimir se ocultan el menú y los botones.
@@ -836,3 +838,29 @@ Se registran en `peticiones-modulos-enviadas.md` con su contrato propuesto.
   clave. La página "Resultado de estudio" se abre con "Ver resultado" desde cada estudio de la hoja
   (el enlace se oculta al imprimir) y del historial; muestra las fechas en hora local y, mientras no
   haya informe, avisa que aún no está disponible.
+- La referencia a otro servicio (CU-18) es `POST api/interna/consultas/{clave}/referencias` con
+  `{ servicioDestino, motivo, codigoCie10, prioridad }`, solo para el médico de la consulta y
+  mientras está abierta (404 si no existe; 400 si es de otro médico o está cerrada). Una consulta
+  puede tener varias. Responde 201 con la clave de la referencia, la de la consulta, su folio, el
+  destino y el folio que le dio el destino.
+- El destino es `QUIROFANO`, `PISO_HOSPITALARIO`, `URGENCIAS` o `TRABAJO_SOCIAL`, y la prioridad,
+  `ORDINARIA`, `PREFERENTE` o `URGENTE`. El motivo admite hasta 500 caracteres y se guarda sin
+  espacios a los lados. El diagnóstico se indica con el código CIE-10 de uno registrado en la
+  consulta (CU-10); si la consulta no lo tiene, responde 400.
+- La API genera antes del envío la clave (UUIDv7) y un folio `CE-REF-AAAA-NNNNNN` con el año local
+  y un número de la secuencia `referencias_folio` (script `019-referencias.sql`), porque viajan al
+  destino para que un reintento no duplique la referencia. Se bloquea la consulta, se revisan sus
+  reglas y el diagnóstico, se envía y, solo si el destino la acepta, se guarda con el folio del
+  destino. Si el destino la rechaza (400), responde 400 con su motivo; si no responde, se pasa del
+  tiempo de espera o falla de otra forma, 503 con el mensaje de ese destino. En esos casos no se
+  guarda nada; el número de folio tomado queda sin usar.
+- Quirófano (ENV-008), Piso Hospitalario (ENV-009) y Trabajo Social (ENV-002) reciben el mismo
+  cuerpo propuesto: la clave, el paciente, el servicio de origen, el motivo, el diagnóstico con su
+  código y su descripción, la prioridad, el médico con su nombre y su cédula, y la fecha en UTC.
+  Urgencias sigue el contrato acordado de ENV-010 con valores provisionales mientras se resuelven
+  sus pendientes: el folio de Consulta Externa, el diagnóstico como "código descripción", la
+  prioridad `URGENTE` o, para ordinaria y preferente, `NORMAL`, el médico con su clave pública como
+  `personalUuid`, y la respuesta leída con `data` y `attributes`.
+- Toda cita en consulta tiene el botón "Referir paciente". La página pide el destino, el código
+  CIE-10, la prioridad y el motivo; muestra el folio del destino y el de Consulta Externa de cada
+  referencia, y deja el formulario vacío para la siguiente.

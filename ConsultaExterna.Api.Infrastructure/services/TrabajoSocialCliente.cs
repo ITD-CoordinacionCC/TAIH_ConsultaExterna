@@ -5,6 +5,7 @@ using System.Text.Json.Serialization;
 using ConsultaExterna.Api.Application.Interfaces;
 using ConsultaExterna.Api.Application.Resultados;
 using ConsultaExterna.Api.Domain.Constantes;
+using ConsultaExterna.Api.Domain.Enums;
 using ConsultaExterna.Api.Domain.POCOS;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Logging;
@@ -13,12 +14,16 @@ namespace ConsultaExterna.Api.Infrastructure.services;
 
 /// <summary>
 /// Cliente de la API externa de Trabajo Social, según el contrato de ENV-001: un paciente en
-/// <c>{ "data": { "type", "attributes" } }</c>, o 404 si no lo conoce.
+/// <c>{ "data": { "type", "attributes" } }</c>, o 404 si no lo conoce. Recibe además las
+/// canalizaciones (CU-18), según el contrato propuesto de ENV-002.
 /// </summary>
 public sealed class TrabajoSocialCliente(HttpClient http, ILogger<TrabajoSocialCliente> logger) : ITrabajoSocialCliente
 {
     public const string RutaPacientes = "api/externa/v1/pacientes";
     public const string ParametroCurp = "curp";
+    public const string RutaCanalizaciones = "api/externa/v1/canalizaciones";
+
+    private static readonly DestinoHttp Destino = new("Trabajo Social", MensajesError.TrabajoSocialNoDisponible);
 
     /// <summary>
     /// camelCase, con el sexo como texto en MAYÚSCULAS (<c>HOMBRE</c>, <c>MUJER</c>). Un <c>null</c>
@@ -30,6 +35,11 @@ public sealed class TrabajoSocialCliente(HttpClient http, ILogger<TrabajoSocialC
         RespectNullableAnnotations = true,
         RespectRequiredConstructorParameters = true,
     };
+
+    public ServicioDestino Servicio => ServicioDestino.TrabajoSocial;
+
+    public Task<Resultado<string>> ReferirAsync(ReferenciaEnviada referencia, CancellationToken cancellationToken) =>
+        new EnvioReferencia(http, logger, Destino).EnviarAsync(RutaCanalizaciones, EnvioReferencia.Cuerpo(referencia), referencia.Folio, cancellationToken);
 
     public Task<Resultado<Paciente>> BuscarPorCurpAsync(string curp, CancellationToken cancellationToken) =>
         ObtenerAsync(QueryHelpers.AddQueryString(RutaPacientes, ParametroCurp, curp), MensajesError.PacienteNoEncontrado, cancellationToken);

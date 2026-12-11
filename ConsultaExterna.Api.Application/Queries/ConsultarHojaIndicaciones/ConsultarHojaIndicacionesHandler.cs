@@ -41,6 +41,7 @@ public sealed class ConsultarHojaIndicacionesHandler(IConexionesBaseDatos conexi
         {
             Receta = hoja.AReceta(),
             EstudiosSolicitados = hoja.Estudios.ConvertAll(estudio => estudio.AEstudio()),
+            Referencias = hoja.Referencias.ConvertAll(referencia => referencia.AReferencia()),
         });
     }
 }

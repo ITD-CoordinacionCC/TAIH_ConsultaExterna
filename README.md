@@ -85,10 +85,13 @@ Consulta Externa consume las API externas de otros módulos según los contratos
 
 | Módulo | Petición | Variables de `.env` | Simulador |
 |---|---|---|---|
-| Trabajo Social | ENV-001 | `TRABAJO_SOCIAL_URL` | `simuladores/trabajo-social` |
+| Trabajo Social | ENV-001, ENV-002 | `TRABAJO_SOCIAL_URL` | `simuladores/trabajo-social` |
 | Farmacia | ENV-004 | `FARMACIA_URL` | `simuladores/farmacia` |
 | Expediente Clínico | ENV-003 | `EXPEDIENTE_URL` | `simuladores/expediente` |
 | Imagenología | ENV-006, ENV-007 | `IMAGENOLOGIA_URL` | `simuladores/imagenologia` |
+| Quirófano | ENV-008 | `QUIROFANO_URL` | `simuladores/quirofano` |
+| Piso Hospitalario | ENV-009 | `PISO_HOSPITALARIO_URL` | `simuladores/piso-hospitalario` |
+| Urgencias | ENV-010 | `URGENCIAS_URL` | `simuladores/urgencias` |
 
 - El tiempo de espera va en `appsettings.json` (`Modulos:<Modulo>:TimeoutSegundos`); la URL, solo
   en variables de entorno.
@@ -118,9 +121,15 @@ Consulta Externa consume las API externas de otros módulos según los contratos
   estudio de Consulta Externa con el contrato propuesto de ENV-006 y responde 201 con un folio
   `IMG-SOL-` de seis dígitos al azar. Al consultar cualquier folio (ENV-007) responde que el estudio
   está interpretado, con un informe de ejemplo. Imagenología aún no recibe ni acepta las peticiones.
+- Los simuladores de Quirófano (`http://simulador-quirofano:8080/`) y Piso Hospitalario
+  (`http://simulador-piso-hospitalario:8080/`) aceptan toda referencia con el contrato propuesto de
+  ENV-008 y ENV-009, y el de Trabajo Social toda canalización con el de ENV-002; responden 201 con un
+  folio `QX-SOL-`, `PH-SOL-` o `TS-CAN-` de seis dígitos al azar. El de Urgencias
+  (`http://simulador-urgencias:8080/`) acepta toda referencia con el contrato acordado de ENV-010 y
+  responde 201 con un folio `URG-REF-`.
 - Las pruebas nunca llaman a otro módulo ni a un simulador: la `WebApplicationFactory` reemplaza
   el handler de cada cliente por uno falso (`TrabajoSocialFalso.cs`, `FarmaciaFalso.cs`,
-  `ExpedienteFalso.cs` e `ImagenologiaFalso.cs`, en
+  `ExpedienteFalso.cs`, `ImagenologiaFalso.cs` y `ReferenciasFalso.cs`, en
   `ConsultaExterna.Api.Test/Helpers/`) que responde según el contrato, incluidas las fallas.
 
 ## Pruebas
@@ -150,7 +159,8 @@ El despliegue se omite mientras no exista la variable `DEPLOY_HOST`. Se configur
 
 - **Variables:** `DEPLOY_HOST`, `DEPLOY_PORT`, `DEPLOY_USER`, `DEPLOY_PATH`, `API_PUERTO`,
   `WEB_PUERTO`, `DB_PRINCIPAL_PUERTO`, `DB_REPLICA_PUERTO`, `COMPOSE_PROFILES`,
-  `TRABAJO_SOCIAL_URL`, `FARMACIA_URL`, `EXPEDIENTE_URL` e `IMAGENOLOGIA_URL`.
+  `TRABAJO_SOCIAL_URL`, `FARMACIA_URL`, `EXPEDIENTE_URL`, `IMAGENOLOGIA_URL`, `QUIROFANO_URL`,
+  `PISO_HOSPITALARIO_URL` y `URGENCIAS_URL`.
 - **Secrets:** `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`, `POSTGRES_DB`, `POSTGRES_USER`,
   `POSTGRES_PASSWORD`, `DB_APP_USUARIO`, `DB_APP_CONTRASENA`, `REPLICACION_USUARIO`,
   `REPLICACION_CONTRASENA`, `JWT_LLAVE_FIRMA` y `USUARIOS_INICIALES`.

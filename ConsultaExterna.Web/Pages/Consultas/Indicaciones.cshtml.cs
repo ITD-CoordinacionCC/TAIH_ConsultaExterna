@@ -17,6 +17,9 @@ public sealed class IndicacionesModel(IConsultasService consultas, RelojHospital
     public const string SinReceta = "Sin receta en esta consulta.";
     public const string SinEstudios = "Sin estudios solicitados.";
     public const string SinReferencias = "Sin referencias a otros servicios.";
+
+    /// <summary>Una referencia: <c>{0}</c> es el destino, <c>{1}</c> la prioridad, <c>{2}</c> el motivo y <c>{3}</c> el folio del destino.</summary>
+    public const string Referencia = "{0} ({1}): {2}, folio {3}";
     private const string FormatoFecha = "dd/MM/yyyy";
 
     [BindProperty(SupportsGet = true)]
@@ -38,6 +41,17 @@ public sealed class IndicacionesModel(IConsultasService consultas, RelojHospital
 
     public static string Receta(HojaIndicacionesModel hoja) =>
         hoja.Receta is { } receta ? TextoReceta.De(receta) : SinReceta;
+
+    /// <summary>Cada referencia como "Destino (prioridad): motivo, folio X", separadas por "; ", o <see cref="SinReferencias"/>.</summary>
+    public static string Referencias(HojaIndicacionesModel hoja) => hoja.Referencias.Count == 0
+        ? SinReferencias
+        : string.Join("; ", hoja.Referencias.Select(referencia => string.Format(
+            CultureInfo.InvariantCulture,
+            Referencia,
+            EntradaReferencia.Destinos[referencia.ServicioDestino],
+            EntradaReferencia.Prioridades[referencia.Prioridad].ToLowerInvariant(),
+            referencia.Motivo,
+            referencia.FolioDestino)));
 
     public static string Seguimiento(HojaIndicacionesModel hoja) =>
         hoja.FechaSeguimiento?.ToString(FormatoFecha, CultureInfo.InvariantCulture) ?? SinSeguimiento;

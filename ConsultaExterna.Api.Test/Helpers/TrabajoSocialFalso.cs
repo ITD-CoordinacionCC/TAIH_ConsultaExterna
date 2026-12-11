@@ -22,6 +22,12 @@ public sealed class TrabajoSocialFalso : HttpMessageHandler
             return new HttpResponseMessage(HttpStatusCode.Unauthorized);
         }
 
+        // Las canalizaciones (ENV-002) responden como los demás servicios destino de las referencias.
+        if (request.Method == HttpMethod.Post)
+        {
+            return await ReferenciasFalso.ResponderAsync(request, ReferenciasFalso.PrefijoTrabajoSocial, cancellationToken);
+        }
+
         var curp = Curp(request.RequestUri!);
         switch (curp)
         {

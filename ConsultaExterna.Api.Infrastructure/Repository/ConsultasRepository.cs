@@ -70,7 +70,10 @@ public sealed class ConsultasRepository : Repository<Consulta>, IConsultasReposi
         $"FROM {PartidaReceta.Tabla} p JOIN {Receta.Tabla} r ON r.{Id} = p.{PartidaReceta.Columnas.RecetaId.Nombre} " +
         $"WHERE r.{Receta.Columnas.ConsultaId.Nombre} = @{IdConsulta.Nombre} ORDER BY p.{Id}; " +
         $"SELECT {SolicitudEstudio.Columnas.FolioImagenologia.Nombre} AS {nameof(FilaEstudio.FolioSolicitud)}, {SolicitudEstudio.Columnas.TipoEstudio.Nombre}, {SolicitudEstudio.Columnas.RegionAnatomica.Nombre} " +
-        $"FROM {SolicitudEstudio.Tabla} WHERE {SolicitudEstudio.Columnas.ConsultaId.Nombre} = @{IdConsulta.Nombre} ORDER BY {Id}";
+        $"FROM {SolicitudEstudio.Tabla} WHERE {SolicitudEstudio.Columnas.ConsultaId.Nombre} = @{IdConsulta.Nombre} ORDER BY {Id}; " +
+        $"SELECT {Referencia.Columnas.FolioDestino.Nombre} AS {nameof(ReferenciaNota.FolioSolicitud)}, {Referencia.Columnas.ServicioDestino.Nombre}, " +
+        $"{Referencia.Columnas.Motivo.Nombre} FROM {Referencia.Tabla} " +
+        $"WHERE {Referencia.Columnas.ConsultaId.Nombre} = @{IdConsulta.Nombre} ORDER BY {Id}";
 
     private static readonly string ActualizacionCierre =
         $"UPDATE {Consulta.Tabla} SET {CO.Estado.Nombre} = @{CO.Estado.Nombre}, {CO.PlanManejo.Nombre} = @{CO.PlanManejo.Nombre}, " +
@@ -163,7 +166,10 @@ public sealed class ConsultasRepository : Repository<Consulta>, IConsultasReposi
         $"ORDER BY d.{Diagnostico.Columnas.Tipo.Nombre}, x.{Cie10.Columnas.Codigo.Nombre}; " +
         $"SELECT s.{Clave}, s.{SolicitudEstudio.Columnas.TipoEstudio.Nombre}, s.{SolicitudEstudio.Columnas.RegionAnatomica.Nombre}, s.{SolicitudEstudio.Columnas.Prioridad.Nombre}, " +
         $"s.{SolicitudEstudio.Columnas.FolioImagenologia.Nombre} FROM {SolicitudEstudio.Tabla} s " +
-        $"JOIN {Consulta.Tabla} co ON co.{Id} = s.{SolicitudEstudio.Columnas.ConsultaId.Nombre} WHERE co.{Clave} = @{Clave} ORDER BY s.{Id}";
+        $"JOIN {Consulta.Tabla} co ON co.{Id} = s.{SolicitudEstudio.Columnas.ConsultaId.Nombre} WHERE co.{Clave} = @{Clave} ORDER BY s.{Id}; " +
+        $"SELECT r.{Referencia.Columnas.ServicioDestino.Nombre}, r.{Referencia.Columnas.Motivo.Nombre}, r.{Referencia.Columnas.Prioridad.Nombre}, " +
+        $"r.{Referencia.Columnas.FolioDestino.Nombre} FROM {Referencia.Tabla} r " +
+        $"JOIN {Consulta.Tabla} co ON co.{Id} = r.{Referencia.Columnas.ConsultaId.Nombre} WHERE co.{Clave} = @{Clave} ORDER BY r.{Id}";
 
     public async Task<HojaIndicaciones?> LeerHojaIndicacionesAsync(DbConnection conexion, Guid clave, CancellationToken cancellationToken)
     {
@@ -175,6 +181,7 @@ public sealed class ConsultasRepository : Repository<Consulta>, IConsultasReposi
         {
             hoja.Diagnosticos = [.. await lector.ReadAsync<DiagnosticoHoja>()];
             hoja.Estudios = [.. await lector.ReadAsync<EstudioLeido>()];
+            hoja.Referencias = [.. await lector.ReadAsync<ReferenciaLeida>()];
         }
 
         return hoja;
@@ -211,6 +218,7 @@ public sealed class ConsultasRepository : Repository<Consulta>, IConsultasReposi
         var folioReceta = await lector.ReadSingleOrDefaultAsync<string>();
         var partidas = await lector.ReadAsync<FilaPartida>();
         var estudios = await lector.ReadAsync<FilaEstudio>();
+        var referencias = await lector.ReadAsync<FilaReferencia>();
         return new NotaConsulta
         {
             CitaId = fila.CitaId,
@@ -225,6 +233,7 @@ public sealed class ConsultasRepository : Repository<Consulta>, IConsultasReposi
             AccionesPreventivas = [.. acciones.Select(accion => accion.AAccion())],
             Receta = folioReceta is null ? null : new RecetaNota(folioReceta, [.. partidas.Select(partida => partida.APartida())]),
             Estudios = [.. estudios.Select(estudio => new EstudioNota(estudio.FolioSolicitud, estudio.TipoEstudio, estudio.RegionAnatomica))],
+            Referencias = [.. referencias.Select(referencia => new ReferenciaNota(referencia.FolioSolicitud, referencia.ServicioDestino, referencia.Motivo))],
         };
     }
 
@@ -349,6 +358,15 @@ public sealed class ConsultasRepository : Repository<Consulta>, IConsultasReposi
     }
 
     /// <summary>Estudio de la consulta para su nota; el tipo llega como el nombre de su enum.</summary>
+    private sealed class FilaReferencia
+    {
+        public string FolioSolicitud { get; init; } = string.Empty;
+
+        public ServicioDestino ServicioDestino { get; init; }
+
+        public string Motivo { get; init; } = string.Empty;
+    }
+
     private sealed class FilaEstudio
     {
         public string FolioSolicitud { get; init; } = string.Empty;

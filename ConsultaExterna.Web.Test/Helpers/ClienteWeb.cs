@@ -185,6 +185,11 @@ public sealed partial class ClienteWeb(HttpClient http)
         Dictionary<string, string> campos) =>
         EnviarEnConsultaAsync(RutasWeb.SolicitarEstudio, claveConsulta, campos);
 
+    public Task<(string Pagina, HttpResponseMessage Respuesta)> ReferirPacienteAsync(
+        Guid claveConsulta,
+        Dictionary<string, string> campos) =>
+        EnviarEnConsultaAsync(RutasWeb.ReferirPaciente, claveConsulta, campos);
+
     /// <summary>
     /// Abre la página de la consulta y envía su formulario, con la consulta y el token que renderiza,
     /// más los campos indicados. Regresa el HTML de la página abierta y la respuesta del envío.

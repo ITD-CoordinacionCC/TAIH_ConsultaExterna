@@ -25,7 +25,7 @@ public sealed class ConsultarAgendaTests(FabricaWeb fabrica) : IClassFixture<Fab
     [Theory]
     [InlineData(Sara, null,
         "08:00 a 08:30 · Ana Ruiz Soto · Consultorio 4 · Atendida · 07:55 · Historial Hoja de indicaciones; " +
-        "08:30 a 09:00 · Beto Lara Gil · Consultorio 4 · En consulta · 08:25 · Historial Registrar diagnóstico Acción preventiva Nota de evolución Emitir receta Solicitar estudio Cerrar consulta; " +
+        "08:30 a 09:00 · Beto Lara Gil · Consultorio 4 · En consulta · 08:25 · Historial Registrar diagnóstico Acción preventiva Nota de evolución Emitir receta Solicitar estudio Referir paciente Cerrar consulta; " +
         "09:00 a 09:30 · Carla Mena Paz · Consultorio 4 · En espera · 08:50 · Historial Iniciar consulta; " +
         "09:30 a 10:00 · Darío Vega Ruiz · Consultorio 4 · Agendada · " + AgendaModel.SinLlegada + " · Historial", "")]
     [InlineData(Sara, "2026-12-18", "08:00 a 08:30 · Fabio Cruz Leal · Consultorio 4 · Agendada · " + AgendaModel.SinLlegada + " · Historial", "")]

@@ -3,8 +3,8 @@ using ConsultaExterna.Api.Domain.POCOS;
 
 namespace ConsultaExterna.Api.Application.Interfaces;
 
-/// <summary>API externa de Trabajo Social (ENV-001).</summary>
-public interface ITrabajoSocialCliente
+/// <summary>API externa de Trabajo Social: pacientes (ENV-001) y canalizaciones (ENV-002).</summary>
+public interface ITrabajoSocialCliente : IDestinoReferencia
 {
     /// <summary>
     /// El paciente con esa CURP y su vigencia de derechos. Falla con <c>NoEncontrado</c> si Trabajo

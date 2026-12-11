@@ -2,6 +2,7 @@ using System.Security.Claims;
 using ConsultaExterna.Api.Application.Commands.CerrarConsulta;
 using ConsultaExterna.Api.Application.Commands.EmitirReceta;
 using ConsultaExterna.Api.Application.Commands.IniciarConsulta;
+using ConsultaExterna.Api.Application.Commands.ReferirPaciente;
 using ConsultaExterna.Api.Application.Commands.RegistrarAccionPreventiva;
 using ConsultaExterna.Api.Application.Commands.RegistrarDiagnostico;
 using ConsultaExterna.Api.Application.Commands.RegistrarNotaEvolucion;
@@ -146,6 +147,24 @@ public sealed class ConsultasController(ISender sender) : ControllerBase
     {
         var resultado = await sender.Send(new SolicitarEstudioCommand(clave, ClaveUsuario(), request.AEstudio()), cancellationToken);
         return resultado.ARespuesta(TiposRecurso.SolicitudEstudio, StatusCodes.Status201Created);
+    }
+
+    /// <summary>
+    /// CU-18: el médico refiere al paciente de su consulta abierta a Quirófano, Piso Hospitalario,
+    /// Urgencias o Trabajo Social, con un diagnóstico de la consulta que la justifica. Una consulta
+    /// puede tener varias referencias.
+    /// </summary>
+    [HttpPost("{clave:guid}/referencias")]
+    [ProducesResponseType<Respuesta<ReferenciaResponse>>(StatusCodes.Status201Created)]
+    [ProducesResponseType<RespuestaErrores>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<RespuestaErrores>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<RespuestaErrores>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<RespuestaErrores>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<RespuestaErrores>(StatusCodes.Status503ServiceUnavailable)]
+    public async Task<IActionResult> ReferirPaciente(Guid clave, ReferirPacienteRequest request, CancellationToken cancellationToken)
+    {
+        var resultado = await sender.Send(new ReferirPacienteCommand(clave, ClaveUsuario(), request.AReferencia()), cancellationToken);
+        return resultado.ARespuesta(TiposRecurso.Referencia, StatusCodes.Status201Created);
     }
 
     /// <summary>

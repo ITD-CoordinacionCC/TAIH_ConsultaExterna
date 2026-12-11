@@ -34,6 +34,7 @@ public static class DependencyContainer
         services.AddScoped<INotasEvolucionRepository, NotasEvolucionRepository>();
         services.AddScoped<IRecetasRepository, RecetasRepository>();
         services.AddScoped<ISolicitudesEstudioRepository, SolicitudesEstudioRepository>();
+        services.AddScoped<IReferenciasRepository, ReferenciasRepository>();
 
         services.AddOptions<OpcionesJwt>()
             .BindConfiguration(OpcionesJwt.Seccion)
@@ -56,6 +57,15 @@ public static class DependencyContainer
         services.AgregarModuloExterno<IFarmaciaCliente, FarmaciaCliente>(OpcionesModuloExterno.Farmacia);
         services.AgregarModuloExterno<IExpedienteCliente, ExpedienteCliente>(OpcionesModuloExterno.Expediente);
         services.AgregarModuloExterno<IImagenologiaCliente, ImagenologiaCliente>(OpcionesModuloExterno.Imagenologia);
+        services.AgregarModuloExterno<IQuirofanoCliente, QuirofanoCliente>(OpcionesModuloExterno.Quirofano);
+        services.AgregarModuloExterno<IPisoHospitalarioCliente, PisoHospitalarioCliente>(OpcionesModuloExterno.PisoHospitalario);
+        services.AgregarModuloExterno<IUrgenciasCliente, UrgenciasCliente>(OpcionesModuloExterno.Urgencias);
+
+        // Los servicios destino de las referencias (CU-18) son los mismos clientes tipados.
+        services.AddTransient<IDestinoReferencia>(proveedor => proveedor.GetRequiredService<ITrabajoSocialCliente>());
+        services.AddTransient<IDestinoReferencia>(proveedor => proveedor.GetRequiredService<IQuirofanoCliente>());
+        services.AddTransient<IDestinoReferencia>(proveedor => proveedor.GetRequiredService<IPisoHospitalarioCliente>());
+        services.AddTransient<IDestinoReferencia>(proveedor => proveedor.GetRequiredService<IUrgenciasCliente>());
 
         return services;
     }

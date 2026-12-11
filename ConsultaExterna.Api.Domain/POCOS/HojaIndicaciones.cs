@@ -27,6 +27,8 @@ public sealed class HojaIndicaciones : ConRecetaLeida
 
     /// <summary>Los estudios solicitados en la consulta (CU-14), en el orden en que se solicitaron.</summary>
     public List<EstudioLeido> Estudios { get; set; } = [];
+
+    public List<ReferenciaLeida> Referencias { get; set; } = [];
 }
 
 /// <summary>Diagnóstico de la hoja de indicaciones.</summary>

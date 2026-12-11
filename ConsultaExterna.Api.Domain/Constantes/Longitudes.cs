@@ -39,4 +39,7 @@ public static class Longitudes
     public const int PrioridadEstudio = 15;
     public const int RegionAnatomica = 100;
     public const int JustificacionClinica = 500;
+    public const int ServicioDestino = 20;
+    public const int MotivoReferencia = 500;
+    public const int PrioridadReferencia = 15;
 }

@@ -38,6 +38,9 @@ public static class PacientesPrueba
     /// <summary>Paciente de las solicitudes de estudio (CU-14).</summary>
     public const string ClaveEstudio = "019b0a3c-f200-7b11-8e26-d3e4f5a6b7cb";
 
+    /// <summary>Paciente de las referencias a otros servicios (CU-18).</summary>
+    public const string ClaveReferencia = "019b0a3c-f300-7b11-8e26-d3e4f5a6b7cc";
+
     /// <summary>Paciente de la hoja de indicaciones (CU-20).</summary>
     public const string ClaveHoja = "019b0a3c-e100-7b11-8e26-d3e4f5a6b7c9";
     public const string ClaveSinExpediente = "019b0a3c-d211-7c22-9f37-e4f5a6b7c8d9";

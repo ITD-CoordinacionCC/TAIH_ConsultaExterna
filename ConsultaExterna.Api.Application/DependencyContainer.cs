@@ -3,6 +3,7 @@ using ConsultaExterna.Api.Application.Commands.CerrarConsulta;
 using ConsultaExterna.Api.Application.Commands.EmitirReceta;
 using ConsultaExterna.Api.Application.Commands.IniciarConsulta;
 using ConsultaExterna.Api.Application.Commands.ProgramarHorario;
+using ConsultaExterna.Api.Application.Commands.ReferirPaciente;
 using ConsultaExterna.Api.Application.Commands.RegistrarAccionPreventiva;
 using ConsultaExterna.Api.Application.Commands.RegistrarDiagnostico;
 using ConsultaExterna.Api.Application.Commands.RegistrarNotaEvolucion;
@@ -24,5 +25,6 @@ public static class DependencyContainer
             .AddScoped<DatosAccionPreventiva>()
             .AddScoped<DatosCierre>()
             .AddScoped<DatosReceta>()
-            .AddScoped<DatosEstudio>();
+            .AddScoped<DatosEstudio>()
+            .AddScoped<DatosReferencia>();
 }

@@ -72,6 +72,9 @@ services:
       Modulos__Farmacia__Url: ${FARMACIA_URL:?Define FARMACIA_URL en .env}
       Modulos__Expediente__Url: ${EXPEDIENTE_URL:?Define EXPEDIENTE_URL en .env}
       Modulos__Imagenologia__Url: ${IMAGENOLOGIA_URL:?Define IMAGENOLOGIA_URL en .env}
+      Modulos__Quirofano__Url: ${QUIROFANO_URL:?Define QUIROFANO_URL en .env}
+      Modulos__PisoHospitalario__Url: ${PISO_HOSPITALARIO_URL:?Define PISO_HOSPITALARIO_URL en .env}
+      Modulos__Urgencias__Url: ${URGENCIAS_URL:?Define URGENCIAS_URL en .env}
     ports:
       - "${API_PUERTO:-5080}:8080"
     depends_on:
@@ -142,6 +145,45 @@ services:
     profiles: ["simuladores"]
     volumes:
       - ./simuladores/imagenologia:/home/wiremock:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://127.0.0.1:8080/__admin/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    restart: unless-stopped
+
+  simulador-quirofano:
+    image: wiremock/wiremock:3.13.2
+    profiles: ["simuladores"]
+    volumes:
+      - ./simuladores/quirofano:/home/wiremock:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://127.0.0.1:8080/__admin/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    restart: unless-stopped
+
+  simulador-piso-hospitalario:
+    image: wiremock/wiremock:3.13.2
+    profiles: ["simuladores"]
+    volumes:
+      - ./simuladores/piso-hospitalario:/home/wiremock:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://127.0.0.1:8080/__admin/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    restart: unless-stopped
+
+  simulador-urgencias:
+    image: wiremock/wiremock:3.13.2
+    profiles: ["simuladores"]
+    volumes:
+      - ./simuladores/urgencias:/home/wiremock:ro
     healthcheck:
       test: ["CMD", "curl", "-fs", "http://127.0.0.1:8080/__admin/health"]
       interval: 10s
