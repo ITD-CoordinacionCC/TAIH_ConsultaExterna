@@ -510,10 +510,12 @@ Aplican a todas las peticiones de abajo, salvo que el otro equipo acuerde algo d
     }
     ```
   - Errores: 400 si faltan datos o el tipo de estudio no existe.
-- **Estado:** Borrador
+- **Estado:** Aceptada
 - **Fecha de envío:**
 - **Respuesta del otro equipo:** (2026-12-11) Imagenología implementó una API distinta a la
-  propuesta, y Consulta Externa la sigue tal cual, probada con el módulo real:
+  propuesta. Consulta Externa la adopta tal cual como contrato acordado (PR #67), probada con el
+  módulo real.
+- **Contrato acordado:**
   - `POST api/solicitudes`, sin token, con
     `{ "data": { "type": "solicitudEstudio", "attributes": { "moduloOrigen": "CE", "claveOrigen",
     "folioReferencia", "pacienteUuid", "estudio", "prioridad", "medicoSolicitanteUuid",
@@ -523,7 +525,6 @@ Aplican a todas las peticiones de abajo, salvo que el otro equipo acuerde algo d
     justificación, el nombre del médico y su cédula van en `indicaciones`.
   - Responde 201 con `folioSolicitud` (`IMG-2026-000001`), 200 con el mismo folio si ya tenía la
     clave, y 400 con `{ "error": "..." }`.
-- **Contrato acordado:**
 
 ## ENV-007 · Consultar el estado y el resultado de un estudio
 
@@ -558,15 +559,20 @@ Aplican a todas las peticiones de abajo, salvo que el otro equipo acuerde algo d
     - Valores de `estado`: `SOLICITADA`, `PROGRAMADA`, `REALIZADA`, `INTERPRETADA` o `CANCELADA`.
     - Mientras no esté interpretado, `informe` es `null`.
   - Errores: 404 si el folio no existe.
-- **Estado:** Borrador
+- **Estado:** Aceptada
 - **Fecha de envío:**
-- **Respuesta del otro equipo:** (2026-12-11) Imagenología implementó `GET api/solicitudes/{folio}`,
-  sin token. Regresa `estado` (`SOLICITADA`, `RECHAZADA`, `PROGRAMADA`, `EN_SALA`, `REALIZADA`,
-  `INFORMADA` o `CANCELADA`), `programacion.inicio`, `realizacion.realizadoEn` e `informe` con
-  `texto`, `conclusion` y `fechaInforme`; no informa el nombre ni la cédula del radiólogo, así que
-  Consulta Externa ya no los muestra. `INFORMADA` se muestra como interpretado. Con el módulo real,
-  un estudio pasó de `SOLICITADA` a `PROGRAMADA` y a `INFORMADA` con su informe.
+- **Respuesta del otro equipo:** (2026-12-11) Imagenología implementó la consulta con su propia
+  forma. Consulta Externa la adopta tal cual como contrato acordado (PR #67), probada con el módulo
+  real.
 - **Contrato acordado:**
+  - `GET api/solicitudes/{folio}`, sin token. Regresa `estado` (`SOLICITADA`, `RECHAZADA`,
+    `PROGRAMADA`, `EN_SALA`, `REALIZADA`, `INFORMADA` o `CANCELADA`), `programacion.inicio`,
+    `realizacion.realizadoEn` e `informe` con `texto`, `conclusion` y `fechaInforme`; no informa el
+    nombre ni la cédula del radiólogo, así que Consulta Externa ya no los muestra. `INFORMADA` se
+    muestra como interpretado.
+  - 404 si no existe el folio.
+  - **Prueba con el módulo real (2026-12-11):** un estudio pasó de `SOLICITADA` a `PROGRAMADA` y a
+    `INFORMADA` con su informe.
 
 ## ENV-008 · Recibir una solicitud de cirugía
 
