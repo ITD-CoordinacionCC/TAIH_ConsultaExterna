@@ -14,13 +14,13 @@
         "attributes": {
           "folioSolicitud": "{{request.pathSegments.[4]}}",
           "estado": "INTERPRETADA",
-          "fechaProgramada": "{{now offset='-2 hours' format=\"yyyy-MM-dd'T'HH:mm:ss'Z'\"}}",
-          "fechaRealizacion": "{{now offset='-1 hours' format=\"yyyy-MM-dd'T'HH:mm:ss'Z'\"}}",
+          "fechaProgramada": "{{now offset='-2 hours'}}",
+          "fechaRealizacion": "{{now offset='-1 hours'}}",
           "informe": {
             "hallazgos": "Sin consolidaciones ni derrame pleural",
             "conclusion": "Estudio sin alteraciones",
             "radiologo": { "nombre": "Luis Herrera Soto", "cedulaProfesional": "87654321" },
-            "fechaInterpretacion": "{{now format=\"yyyy-MM-dd'T'HH:mm:ss'Z'\"}}"
+            "fechaInterpretacion": "{{now}}"
           }
         }
       }
