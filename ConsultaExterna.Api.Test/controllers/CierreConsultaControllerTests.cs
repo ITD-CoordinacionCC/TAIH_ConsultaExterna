@@ -33,11 +33,12 @@ public sealed class CierreConsultaControllerTests(FabricaApi fabrica) : IClassFi
         "CERRADA EXP-" + Folio + " 2026-12-10T15:00:00Z",
         "Cerrada · " + Plan + " · 2027-01-10 · EXP-" + Folio + " · 2026-12-10T15:00:00Z · Atendida",
         Nota + "SUBSECUENTE · " + Valoracion + " · E11.9 PRINCIPAL DEFINITIVO, I10 SECUNDARIO PRESUNTIVO · SIN_CAMBIOS · ORIENTACION · " + Plan +
-        " · " + RecetaPrueba.FolioCierre + ": 010.000.1042.00 850 mg ORAL Cada 12 horas 30d x2; 010.000.0429.00 100 mcg INHALADA Cada hora 1d x1")]
+        " · " + RecetaPrueba.FolioCierre + ": 010.000.1042.00 850 mg ORAL Cada 12 horas 30d x2; 010.000.0429.00 100 mcg INHALADA Cada hora 1d x1 · " +
+        EstudioPrueba.FolioSembrado + " ULTRASONIDO Abdomen superior; " + EstudioPrueba.FolioRadiografia + " RADIOGRAFIA Tórax")]
     [InlineData(Medico, C.PrimeraVez, "Reposo", null, HttpStatusCode.OK,
         "CERRADA EXP-" + Folio + " 2026-12-10T15:00:00Z",
         "Cerrada · Reposo · - · EXP-" + Folio + " · 2026-12-10T15:00:00Z · Atendida",
-        Nota + "PRIMERA_VEZ · " + Valoracion + " · E11.9 PRINCIPAL DEFINITIVO · sin nota · sin acciones · Reposo · sin receta")]
+        Nota + "PRIMERA_VEZ · " + Valoracion + " · E11.9 PRINCIPAL DEFINITIVO · sin nota · sin acciones · Reposo · sin receta · sin estudios")]
     [InlineData(Medico, C.SinPrincipal, Plan, null, HttpStatusCode.BadRequest, MensajesError.SinDiagnosticoPrincipal, Abierta, NoEnviada)]
     [InlineData(Medico, C.SinPrincipal, " ", null, HttpStatusCode.BadRequest, "El campo planManejo es obligatorio.", Abierta, NoEnviada)]
     [InlineData(Medico, C.Cerrada, Plan, null, HttpStatusCode.BadRequest, MensajesError.ConsultaCerrada,
@@ -106,7 +107,7 @@ public sealed class CierreConsultaControllerTests(FabricaApi fabrica) : IClassFi
 
     /// <summary>
     /// Lo esencial de la nota que recibió Expediente con ese folio, o "no enviada". Revisa además que
-    /// lleve al paciente del cierre, al médico como autor y sin estudios ni referencias.
+    /// lleve al paciente del cierre, al médico como autor y sin referencias.
     /// </summary>
     private async Task<string> ResumirNotaAsync(string folio)
     {
@@ -120,7 +121,7 @@ public sealed class CierreConsultaControllerTests(FabricaApi fabrica) : IClassFi
             await ConsultasPrueba.ClaveMedicoAsync(fabrica.CadenaConexion, UsuariosPrueba.MedicoDelCierre),
             nota.GetProperty("autorPersonalUuid").GetGuid());
         var contenido = nota.GetProperty("contenido");
-        Assert.Equal(0, contenido.GetProperty("estudiosSolicitados").GetArrayLength() + contenido.GetProperty("referencias").GetArrayLength());
+        Assert.Equal(0, contenido.GetProperty("referencias").GetArrayLength());
 
         var signos = contenido.GetProperty("signosVitales");
         var diagnosticos = contenido.GetProperty("diagnosticos").EnumerateArray().Select(diagnostico =>
@@ -142,8 +143,16 @@ public sealed class CierreConsultaControllerTests(FabricaApi fabrica) : IClassFi
             evolucion.ValueKind == JsonValueKind.Null ? "sin nota" : evolucion.GetProperty("respuestaTratamiento").GetString(),
             acciones.Count == 0 ? "sin acciones" : string.Join(", ", acciones),
             contenido.GetProperty("planManejo").GetString(),
-            ResumirReceta(contenido.GetProperty("receta")));
+            ResumirReceta(contenido.GetProperty("receta")),
+            ResumirEstudios(contenido.GetProperty("estudiosSolicitados")));
     }
+
+    /// <summary>"folio TIPO región" de cada estudio de la nota, separados por "; ", o "sin estudios".</summary>
+    private static string ResumirEstudios(JsonElement estudios) => estudios.GetArrayLength() == 0
+        ? "sin estudios"
+        : string.Join("; ", estudios.EnumerateArray().Select(estudio =>
+            $"{estudio.GetProperty("folioSolicitud").GetString()} {estudio.GetProperty("tipoEstudio").GetString()} " +
+            estudio.GetProperty("regionAnatomica").GetString()));
 
     /// <summary>"folio: partidas" de la receta de la nota, cada partida como "clave dosis VÍA frecuencia Nd xN", o "sin receta".</summary>
     private static string ResumirReceta(JsonElement receta) => receta.ValueKind == JsonValueKind.Null

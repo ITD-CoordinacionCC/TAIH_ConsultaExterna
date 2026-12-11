@@ -5,6 +5,7 @@ using ConsultaExterna.Api.Application.Commands.IniciarConsulta;
 using ConsultaExterna.Api.Application.Commands.RegistrarAccionPreventiva;
 using ConsultaExterna.Api.Application.Commands.RegistrarDiagnostico;
 using ConsultaExterna.Api.Application.Commands.RegistrarNotaEvolucion;
+using ConsultaExterna.Api.Application.Commands.SolicitarEstudio;
 using ConsultaExterna.Api.Application.Queries.ConsultarHojaIndicaciones;
 using ConsultaExterna.Api.Configuracion;
 using ConsultaExterna.Api.Domain.Constantes;
@@ -112,7 +113,6 @@ public sealed class ConsultasController(ISender sender) : ControllerBase
         return resultado.ARespuesta(TiposRecurso.Consulta);
     }
 
-    /// <summary>El médico es el usuario del token: el claim sub lleva la clave del usuario.</summary>
     /// <summary>
     /// CU-17: el médico emite la receta de su consulta abierta, con una a cinco partidas, y la envía a
     /// Farmacia. Una consulta tiene a lo más una receta.
@@ -132,6 +132,23 @@ public sealed class ConsultasController(ISender sender) : ControllerBase
     }
 
     /// <summary>
+    /// CU-14: el médico solicita un estudio de imagen en su consulta abierta y lo envía a
+    /// Imagenología. Una consulta puede tener varios estudios.
+    /// </summary>
+    [HttpPost("{clave:guid}/estudios")]
+    [ProducesResponseType<Respuesta<SolicitudEstudioResponse>>(StatusCodes.Status201Created)]
+    [ProducesResponseType<RespuestaErrores>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<RespuestaErrores>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<RespuestaErrores>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<RespuestaErrores>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<RespuestaErrores>(StatusCodes.Status503ServiceUnavailable)]
+    public async Task<IActionResult> SolicitarEstudio(Guid clave, SolicitarEstudioRequest request, CancellationToken cancellationToken)
+    {
+        var resultado = await sender.Send(new SolicitarEstudioCommand(clave, ClaveUsuario(), request.AEstudio()), cancellationToken);
+        return resultado.ARespuesta(TiposRecurso.SolicitudEstudio, StatusCodes.Status201Created);
+    }
+
+    /// <summary>
     /// CU-20: la hoja de indicaciones de una consulta cerrada, para entregarla al paciente y su
     /// familia. Cualquier médico la puede consultar.
     /// </summary>
@@ -147,5 +164,6 @@ public sealed class ConsultasController(ISender sender) : ControllerBase
         return resultado.ARespuesta(TiposRecurso.HojaIndicaciones);
     }
 
+    /// <summary>El médico es el usuario del token: el claim sub lleva la clave del usuario.</summary>
     private Guid ClaveUsuario() => Guid.Parse(User.FindFirstValue(ClaimsToken.Sujeto)!);
 }

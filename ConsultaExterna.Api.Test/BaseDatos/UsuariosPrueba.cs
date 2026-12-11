@@ -75,6 +75,9 @@ public static class UsuariosPrueba
     public const string MedicoReceta = "medico.receta";
     public const string RecepcionReceta = "recepcion.receta";
     public const string RecepcionWebReceta = "recepcion.web.receta";
+    public const string MedicoEstudio = "medico.estudio";
+    public const string RecepcionEstudio = "recepcion.estudio";
+    public const string RecepcionWebEstudio = "recepcion.web.estudio";
     public const string RecepcionMedicamentos = "recepcion.medicamentos";
 
     public const string RecepcionWeb = "recepcion.web";
@@ -128,6 +131,8 @@ public static class UsuariosPrueba
     public const string MedicoIndicadoresTraumaNombre = "Jorge Salas Ugalde";
     public const string MedicoDeLaReceta = "Hugo Prieto Salas";
     public const string CedulaMedicoReceta = "1000022";
+    public const string MedicoDelEstudio = "Iván Quintero Rojas";
+    public const string CedulaMedicoEstudio = "1000025";
 
     private static readonly List<(string Usuario, string Rol, string Nombre)> Usuarios =
     [
@@ -224,6 +229,9 @@ public static class UsuariosPrueba
         (MedicoReceta, Roles.Medico, MedicoDeLaReceta),
         (RecepcionReceta, Roles.Recepcion, "Carmen Esparza Fierro"),
         (RecepcionWebReceta, Roles.Recepcion, "Daniel Fuentes Galindo"),
+        (MedicoEstudio, Roles.Medico, MedicoDelEstudio),
+        (RecepcionEstudio, Roles.Recepcion, "Ernesto Gálvez Hinojosa"),
+        (RecepcionWebEstudio, Roles.Recepcion, "Fernanda Hurtado Ibarra"),
         (RecepcionMedicamentos, Roles.Recepcion, "Fátima Lugo Ríos"),
         (MedicoWebMedicamentos, Roles.Medico, "Gael Ponce Vidal"),
         (RecepcionWebMedicamentos, Roles.Recepcion, "Hilda Cano Ruiz"),
@@ -255,6 +263,7 @@ public static class UsuariosPrueba
         (MedicoIndicadoresPediatria, "1000023", "Pediatría"),
         (MedicoIndicadoresTrauma, "1000024", "Traumatología y Ortopedia"),
         (MedicoReceta, CedulaMedicoReceta, "Medicina General"),
+        (MedicoEstudio, CedulaMedicoEstudio, "Medicina General"),
     ];
 
     public static async Task InsertarAsync(NpgsqlConnection conexion)

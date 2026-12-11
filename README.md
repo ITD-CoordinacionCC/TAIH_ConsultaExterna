@@ -88,6 +88,7 @@ Consulta Externa consume las API externas de otros módulos según los contratos
 | Trabajo Social | ENV-001 | `TRABAJO_SOCIAL_URL` | `simuladores/trabajo-social` |
 | Farmacia | ENV-004 | `FARMACIA_URL` | `simuladores/farmacia` |
 | Expediente Clínico | ENV-003 | `EXPEDIENTE_URL` | `simuladores/expediente` |
+| Imagenología | ENV-006 | `IMAGENOLOGIA_URL` | `simuladores/imagenologia` |
 
 - El tiempo de espera va en `appsettings.json` (`Modulos:<Modulo>:TimeoutSegundos`); la URL, solo
   en variables de entorno.
@@ -113,6 +114,9 @@ Consulta Externa consume las API externas de otros módulos según los contratos
 - El simulador de Expediente Clínico (`http://simulador-expediente:8080/`) acepta toda nota de
   Consulta Externa con el contrato acordado de ENV-003 y responde 201 con el folio
   `EXP-<folioReferencia>`.
+- El simulador de Imagenología (`http://simulador-imagenologia:8080/`) acepta toda solicitud de
+  estudio de Consulta Externa con el contrato propuesto de ENV-006 y responde 201 con un folio
+  `IMG-SOL-` de seis dígitos al azar. Imagenología aún no recibe ni acepta la petición.
 - Las pruebas nunca llaman a otro módulo ni a un simulador: la `WebApplicationFactory` reemplaza
   el handler de cada cliente por uno falso (`TrabajoSocialFalso.cs`, `FarmaciaFalso.cs` y
   `ExpedienteFalso.cs`, en
@@ -145,7 +149,7 @@ El despliegue se omite mientras no exista la variable `DEPLOY_HOST`. Se configur
 
 - **Variables:** `DEPLOY_HOST`, `DEPLOY_PORT`, `DEPLOY_USER`, `DEPLOY_PATH`, `API_PUERTO`,
   `WEB_PUERTO`, `DB_PRINCIPAL_PUERTO`, `DB_REPLICA_PUERTO`, `COMPOSE_PROFILES`,
-  `TRABAJO_SOCIAL_URL`, `FARMACIA_URL` y `EXPEDIENTE_URL`.
+  `TRABAJO_SOCIAL_URL`, `FARMACIA_URL`, `EXPEDIENTE_URL` e `IMAGENOLOGIA_URL`.
 - **Secrets:** `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`, `POSTGRES_DB`, `POSTGRES_USER`,
   `POSTGRES_PASSWORD`, `DB_APP_USUARIO`, `DB_APP_CONTRASENA`, `REPLICACION_USUARIO`,
   `REPLICACION_CONTRASENA`, `JWT_LLAVE_FIRMA` y `USUARIOS_INICIALES`.

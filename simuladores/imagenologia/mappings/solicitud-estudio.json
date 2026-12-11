@@ -1,0 +1,29 @@
+{
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/externa/v1/solicitudes-estudio",
+    "headers": { "Authorization": { "matches": "Bearer .+" } },
+    "bodyPatterns": [
+      { "matchesJsonPath": "$[?(@.servicioOrigen == 'CONSULTA_EXTERNA')]" },
+      { "matchesJsonPath": "$.clave" },
+      { "matchesJsonPath": "$.clavePaciente" },
+      { "matchesJsonPath": "$.tipoEstudio" },
+      { "matchesJsonPath": "$.medico.cedulaProfesional" }
+    ]
+  },
+  "response": {
+    "status": 201,
+    "headers": { "Content-Type": "application/json" },
+    "transformers": ["response-template"],
+    "jsonBody": {
+      "data": {
+        "type": "solicitudEstudio",
+        "attributes": {
+          "folioSolicitud": "IMG-SOL-{{randomValue length=6 type='NUMERIC'}}",
+          "estado": "SOLICITADA",
+          "fechaSolicitud": "{{jsonPath request.body '$.fechaSolicitud'}}"
+        }
+      }
+    }
+  }
+}

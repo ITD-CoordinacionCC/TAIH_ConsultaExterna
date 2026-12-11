@@ -15,6 +15,8 @@ public sealed class ConsultarHojaIndicacionesTests(FabricaWeb fabrica) : IClassF
     private const string Medica = UsuariosPrueba.MedicoHoja;
     private const string Encabezado = H.Paciente + " · " + UsuariosPrueba.MedicaDeLaHoja + " · Cardiología · 10/12/2026 08:55 · ";
     private const string Pendientes = " · " + IndicacionesModel.SinEstudios + " · " + IndicacionesModel.SinReferencias + " · ";
+    private const string Estudios = " · Ultrasonido de Abdomen superior (ordinaria), folio " + EstudioPrueba.FolioSembrado +
+        "; Radiografía de Tórax (preferente), folio " + EstudioPrueba.FolioRadiografia + " · " + IndicacionesModel.SinReferencias + " · ";
 
     /// <summary>
     /// CU-20 desde la página. La consulta se indica por la hora de su cita de hoy con la médica de la
@@ -26,7 +28,7 @@ public sealed class ConsultarHojaIndicacionesTests(FabricaWeb fabrica) : IClassF
     [InlineData(Medica, H.Completa,
         Encabezado + "I10 Hipertensión esencial (primaria) (principal), E11.9 Diabetes mellitus tipo 2 sin complicaciones (secundario) · " +
         H.PlanCompleta + " · " + RecetaPrueba.FolioHoja + " · Farmacia " + RecetaPrueba.FolioFarmaciaSembrado + " · lista para recoger" +
-        Pendientes + "10/01/2027", "", true)]
+        Estudios + "10/01/2027", "", true)]
     [InlineData(UsuariosPrueba.MedicoCierre, H.SinSeguimiento,
         Encabezado + "E11.9 Diabetes mellitus tipo 2 sin complicaciones (principal) · " + H.PlanSinSeguimiento + " · " + IndicacionesModel.SinReceta + Pendientes +
         IndicacionesModel.SinSeguimiento, "", true)]

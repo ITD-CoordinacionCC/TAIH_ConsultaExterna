@@ -32,6 +32,9 @@ public sealed class NotaConsulta
     /// <summary>La receta de la consulta (CU-17); nula si no tiene.</summary>
     public RecetaNota? Receta { get; init; }
 
+    /// <summary>Los estudios solicitados en la consulta (CU-14), en el orden en que se solicitaron.</summary>
+    public List<EstudioNota> Estudios { get; init; } = [];
+
     public bool TienePrincipal => Diagnosticos.Exists(diagnostico => diagnostico.Tipo == TipoDiagnostico.Principal);
 }
 
@@ -42,3 +45,6 @@ public sealed record EvolucionNota(string Evolucion, RespuestaTratamiento Respue
 public sealed record AccionPreventivaNota(TipoAccionPreventiva Tipo, string Descripcion, string? Resultado);
 
 public sealed record RecetaNota(string Folio, List<NuevaPartida> Partidas);
+
+/// <summary>Estudio de la nota como lo pide ENV-003: el folio que le dio Imagenología, el tipo y la región.</summary>
+public sealed record EstudioNota(string FolioSolicitud, TipoEstudio TipoEstudio, string RegionAnatomica);

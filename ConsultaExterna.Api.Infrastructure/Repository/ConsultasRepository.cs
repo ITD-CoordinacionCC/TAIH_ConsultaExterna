@@ -68,7 +68,9 @@ public sealed class ConsultasRepository : Repository<Consulta>, IConsultasReposi
         $"p.{PartidaReceta.Columnas.ViaAdministracion.Nombre}, p.{PartidaReceta.Columnas.FrecuenciaHoras.Nombre}, " +
         $"p.{PartidaReceta.Columnas.DuracionDias.Nombre}, p.{PartidaReceta.Columnas.Cantidad.Nombre} " +
         $"FROM {PartidaReceta.Tabla} p JOIN {Receta.Tabla} r ON r.{Id} = p.{PartidaReceta.Columnas.RecetaId.Nombre} " +
-        $"WHERE r.{Receta.Columnas.ConsultaId.Nombre} = @{IdConsulta.Nombre} ORDER BY p.{Id}";
+        $"WHERE r.{Receta.Columnas.ConsultaId.Nombre} = @{IdConsulta.Nombre} ORDER BY p.{Id}; " +
+        $"SELECT {SolicitudEstudio.Columnas.FolioImagenologia.Nombre} AS {nameof(FilaEstudio.FolioSolicitud)}, {SolicitudEstudio.Columnas.TipoEstudio.Nombre}, {SolicitudEstudio.Columnas.RegionAnatomica.Nombre} " +
+        $"FROM {SolicitudEstudio.Tabla} WHERE {SolicitudEstudio.Columnas.ConsultaId.Nombre} = @{IdConsulta.Nombre} ORDER BY {Id}";
 
     private static readonly string ActualizacionCierre =
         $"UPDATE {Consulta.Tabla} SET {CO.Estado.Nombre} = @{CO.Estado.Nombre}, {CO.PlanManejo.Nombre} = @{CO.PlanManejo.Nombre}, " +
@@ -146,7 +148,10 @@ public sealed class ConsultasRepository : Repository<Consulta>, IConsultasReposi
         $"FROM {Diagnostico.Tabla} d JOIN {Cie10.Tabla} x ON x.{Id} = d.{Diagnostico.Columnas.Cie10Id.Nombre} " +
         $"JOIN {Consulta.Tabla} co ON co.{Id} = d.{Diagnostico.Columnas.ConsultaId.Nombre} " +
         $"WHERE co.{Clave} = @{Clave} " +
-        $"ORDER BY d.{Diagnostico.Columnas.Tipo.Nombre}, x.{Cie10.Columnas.Codigo.Nombre}";
+        $"ORDER BY d.{Diagnostico.Columnas.Tipo.Nombre}, x.{Cie10.Columnas.Codigo.Nombre}; " +
+        $"SELECT s.{Clave}, s.{SolicitudEstudio.Columnas.TipoEstudio.Nombre}, s.{SolicitudEstudio.Columnas.RegionAnatomica.Nombre}, s.{SolicitudEstudio.Columnas.Prioridad.Nombre}, " +
+        $"s.{SolicitudEstudio.Columnas.FolioImagenologia.Nombre} FROM {SolicitudEstudio.Tabla} s " +
+        $"JOIN {Consulta.Tabla} co ON co.{Id} = s.{SolicitudEstudio.Columnas.ConsultaId.Nombre} WHERE co.{Clave} = @{Clave} ORDER BY s.{Id}";
 
     public async Task<HojaIndicaciones?> LeerHojaIndicacionesAsync(DbConnection conexion, Guid clave, CancellationToken cancellationToken)
     {
@@ -157,6 +162,7 @@ public sealed class ConsultasRepository : Repository<Consulta>, IConsultasReposi
         if (hoja is not null)
         {
             hoja.Diagnosticos = [.. await lector.ReadAsync<DiagnosticoHoja>()];
+            hoja.Estudios = [.. await lector.ReadAsync<EstudioHoja>()];
         }
 
         return hoja;
@@ -192,6 +198,7 @@ public sealed class ConsultasRepository : Repository<Consulta>, IConsultasReposi
         var acciones = await lector.ReadAsync<FilaAccion>();
         var folioReceta = await lector.ReadSingleOrDefaultAsync<string>();
         var partidas = await lector.ReadAsync<FilaPartida>();
+        var estudios = await lector.ReadAsync<FilaEstudio>();
         return new NotaConsulta
         {
             CitaId = fila.CitaId,
@@ -205,6 +212,7 @@ public sealed class ConsultasRepository : Repository<Consulta>, IConsultasReposi
             NotaEvolucion = evolucion?.AEvolucion(),
             AccionesPreventivas = [.. acciones.Select(accion => accion.AAccion())],
             Receta = folioReceta is null ? null : new RecetaNota(folioReceta, [.. partidas.Select(partida => partida.APartida())]),
+            Estudios = [.. estudios.Select(estudio => new EstudioNota(estudio.FolioSolicitud, estudio.TipoEstudio, estudio.RegionAnatomica))],
         };
     }
 
@@ -326,5 +334,15 @@ public sealed class ConsultasRepository : Repository<Consulta>, IConsultasReposi
 
         public NuevaPartida APartida() => new(
             ClaveMedicamento, Dosis, Enum.Parse<Domain.Enums.ViaAdministracion>(ViaAdministracion), FrecuenciaHoras, DuracionDias, Cantidad);
+    }
+
+    /// <summary>Estudio de la consulta para su nota; el tipo llega como el nombre de su enum.</summary>
+    private sealed class FilaEstudio
+    {
+        public string FolioSolicitud { get; init; } = string.Empty;
+
+        public Domain.Enums.TipoEstudio TipoEstudio { get; init; }
+
+        public string RegionAnatomica { get; init; } = string.Empty;
     }
 }

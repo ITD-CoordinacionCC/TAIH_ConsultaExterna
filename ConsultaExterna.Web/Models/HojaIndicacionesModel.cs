@@ -20,4 +20,6 @@ public sealed class HojaIndicacionesModel
 
     /// <summary>La receta de la consulta; nula si no tiene.</summary>
     public RecetaModel? Receta { get; init; }
+
+    public List<EstudioSolicitadoModel> EstudiosSolicitados { get; init; } = [];
 }

@@ -209,6 +209,36 @@ public static class ConsultasPrueba
         return await comando.ExecuteScalarAsync() as string ?? "sin receta";
     }
 
+    /// <summary>
+    /// "tipo · región · justificación · prioridad · folio de Imagenología · solicitud en UTC" de cada
+    /// estudio de la consulta, en orden de registro y separados por "; ", o "sin estudios".
+    /// </summary>
+    public static async Task<string> EstudiosAsync(string cadena, Guid claveConsulta)
+    {
+        await using var conexion = new NpgsqlConnection(cadena);
+        await conexion.OpenAsync();
+        await using var comando = new NpgsqlCommand(
+            "SELECT string_agg(concat_ws(' · ', s.tipo_estudio, s.region_anatomica, s.justificacion_clinica, s.prioridad, " +
+            "s.folio_imagenologia, to_char(s.solicitada_en AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"')), '; ' ORDER BY s.id) " +
+            "FROM solicitudes_estudio s JOIN consultas co ON co.id = s.consulta_id WHERE co.clave = @clave",
+            conexion);
+        comando.Parameters.AddWithValue("clave", claveConsulta);
+        return await comando.ExecuteScalarAsync() as string ?? "sin estudios";
+    }
+
+    /// <summary>Folio de Imagenología del último estudio solicitado en la consulta, o nulo si no tiene.</summary>
+    public static async Task<string?> UltimoFolioEstudioAsync(string cadena, Guid claveConsulta)
+    {
+        await using var conexion = new NpgsqlConnection(cadena);
+        await conexion.OpenAsync();
+        await using var comando = new NpgsqlCommand(
+            "SELECT s.folio_imagenologia FROM solicitudes_estudio s JOIN consultas co ON co.id = s.consulta_id " +
+            "WHERE co.clave = @clave ORDER BY s.id DESC LIMIT 1",
+            conexion);
+        comando.Parameters.AddWithValue("clave", claveConsulta);
+        return await comando.ExecuteScalarAsync() as string;
+    }
+
     /// <summary>Folio de la nota de la consulta, o nulo si no existe.</summary>
     public static async Task<string?> FolioNotaAsync(string cadena, Guid claveConsulta)
     {
