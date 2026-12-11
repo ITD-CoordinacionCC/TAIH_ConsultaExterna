@@ -112,7 +112,7 @@ public sealed class FarmaciaFalso : HttpMessageHandler
     private static async Task<HttpResponseMessage> BuscarAsync(string busqueda, CancellationToken cancellationToken)
     {
         var falla = await FallaAsync(busqueda, BusquedaConError, BusquedaSinConexion, BusquedaSinRespuesta, BusquedaRespuestaInvalida, BusquedaCuerpoNulo, cancellationToken);
-        return falla ?? Ok(new { data = Busquedas.GetValueOrDefault(busqueda, []) });
+        return falla ?? Ok(new { data = new { type = "medicamentos", attributes = Busquedas.GetValueOrDefault(busqueda, []) } });
     }
 
     private static async Task<HttpResponseMessage> ExistenciaAsync(string clave, CancellationToken cancellationToken)
@@ -195,9 +195,9 @@ public sealed class FarmaciaFalso : HttpMessageHandler
 
     private static HttpResponseMessage Ok(object cuerpo) => new(HttpStatusCode.OK) { Content = JsonContent.Create(cuerpo) };
 
+    /// <summary>Medicamento como lo regresa Farmacia; la concentración ya viene en la presentación del falso.</summary>
     private static object Medicamento(string clave, string nombre, string presentacion) => new
     {
-        type = "medicamento",
-        attributes = new { claveMedicamento = clave, nombreGenerico = nombre, presentacion, viaAdministracion = "ORAL" },
+        claveMedicamento = clave, nombreGenerico = nombre, concentracion = string.Empty, presentacion, viasAdministracion = new List<string> { "ORAL" },
     };
 }

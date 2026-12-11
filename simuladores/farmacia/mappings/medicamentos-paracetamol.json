@@ -3,23 +3,32 @@
   "request": {
     "method": "GET",
     "urlPath": "/api/medicamentos",
-    "queryParameters": { "busqueda": { "matches": "(?i).*parac.*" } }
+    "queryParameters": {
+      "busqueda": {
+        "matches": "(?i).*parac.*"
+      }
+    }
   },
   "response": {
     "status": 200,
-    "headers": { "Content-Type": "application/json" },
+    "headers": {
+      "Content-Type": "application/json"
+    },
     "jsonBody": {
-      "data": [
-        {
-          "type": "medicamento",
-          "attributes": {
+      "data": {
+        "type": "medicamentos",
+        "attributes": [
+          {
             "claveMedicamento": "010.000.0104.00",
             "nombreGenerico": "Paracetamol",
+            "concentracion": "",
             "presentacion": "Tabletas 500 mg, caja con 10",
-            "viaAdministracion": "ORAL"
+            "viasAdministracion": [
+              "ORAL"
+            ]
           }
-        }
-      ]
+        ]
+      }
     }
   }
 }

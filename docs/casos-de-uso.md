@@ -643,8 +643,8 @@ Se registran en `peticiones-modulos-enviadas.md` con su contrato propuesto.
 - Si Farmacia no responde la búsqueda (FAR-1), el CU-16 responde 503. Si solo falla la existencia
   de un medicamento (FAR-2), la búsqueda sigue y su `hayExistencia` queda nula ("no disponible"),
   como pide la sección 7 del contrato del hospital.
-- Mientras Farmacia no comparta el JSON de FAR-1 y FAR-2, el cliente y su simulador siguen el JSON
-  supuesto registrado en ENV-004. La clave del medicamento se llama `claveMedicamento`, igual que
+- El cliente y su simulador siguen el JSON que Farmacia implementó (ENV-004): FAR-1 trae la lista
+  en `data.attributes`, con la concentración y la lista de vías de cada medicamento. La clave del medicamento se llama `claveMedicamento`, igual que
   el parámetro de FAR-2.
 - Iniciar consulta (CU-09) es `POST api/interna/consultas`, solo para médicos, con `claveCita` en
   el cuerpo. Responde 201 con la clave de la consulta, la de su cita, su estado (`ABIERTA`) e
