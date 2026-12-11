@@ -21,4 +21,5 @@ public static class TiposRecurso
     public const string HojaIndicaciones = "hojaIndicaciones";
     public const string Receta = "receta";
     public const string SolicitudEstudio = "solicitudEstudio";
+    public const string ResultadoEstudio = "resultadoEstudio";
 }

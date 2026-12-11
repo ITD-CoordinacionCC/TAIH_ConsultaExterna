@@ -25,6 +25,17 @@ public sealed class SolicitudesEstudioRepository : Repository<SolicitudEstudio>,
         $"JOIN {Usuario.Tabla} u ON u.{Id} = m.{Medico.Columnas.UsuarioId.Nombre} " +
         $"WHERE co.{Id} = @{IdConsulta.Nombre}";
 
+    private static readonly string Estudio =
+        $"SELECT {ColumnasComunes.Clave.Nombre}, {SolicitudEstudio.Columnas.TipoEstudio.Nombre}, {SolicitudEstudio.Columnas.RegionAnatomica.Nombre}, " +
+        $"{SolicitudEstudio.Columnas.Prioridad.Nombre}, {SolicitudEstudio.Columnas.FolioImagenologia.Nombre} FROM {SolicitudEstudio.Tabla} " +
+        $"WHERE {ColumnasComunes.Clave.Nombre} = @{ColumnasComunes.Clave.Nombre}";
+
+    public async Task<EstudioLeido?> LeerAsync(DbConnection conexion, Guid clave, CancellationToken cancellationToken)
+    {
+        var comando = new CommandDefinition(Estudio, Parametros((ColumnasComunes.Clave, clave)), cancellationToken: cancellationToken);
+        return await conexion.QuerySingleOrDefaultAsync<EstudioLeido>(comando);
+    }
+
     public async Task<ConsultaParaEstudio> LeerConsultaAsync(DbTransaction transaccion, long consultaId, CancellationToken cancellationToken)
     {
         var comando = new CommandDefinition(

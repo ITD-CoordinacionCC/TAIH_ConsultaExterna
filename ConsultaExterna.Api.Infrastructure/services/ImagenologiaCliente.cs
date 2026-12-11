@@ -13,10 +13,11 @@ using Microsoft.Extensions.Logging;
 namespace ConsultaExterna.Api.Infrastructure.services;
 
 /// <summary>
-/// Cliente de la API de Imagenología, según el contrato propuesto de ENV-006: la solicitud viaja con
-/// la clave que genera Consulta Externa, los catálogos en mayúsculas con guion bajo y la fecha en UTC
-/// con <c>Z</c>. Responde 201 con el folio de la solicitud, o 200 con el mismo folio si ya tenía la
-/// clave; 400 con <c>{ "errors": [ "..." ] }</c> si la rechaza.
+/// Cliente de la API de Imagenología, según los contratos propuestos de ENV-006 y ENV-007. La
+/// solicitud viaja con la clave que genera Consulta Externa, los catálogos en mayúsculas con guion
+/// bajo y la fecha en UTC con <c>Z</c>; responde 201 con el folio de la solicitud, o 200 con el mismo
+/// folio si ya tenía la clave, y 400 con <c>{ "errors": [ "..." ] }</c> si la rechaza. La consulta por
+/// folio regresa el estado, las fechas y el informe del estudio.
 /// </summary>
 public sealed class ImagenologiaCliente(HttpClient http, ILogger<ImagenologiaCliente> logger) : IImagenologiaCliente
 {
@@ -58,6 +59,30 @@ public sealed class ImagenologiaCliente(HttpClient http, ILogger<ImagenologiaCli
         }
     }
 
+    public async Task<Resultado<ResultadoImagenologia>> ConsultarEstudioAsync(string folio, CancellationToken cancellationToken)
+    {
+        try
+        {
+            using var respuesta = await http.GetAsync($"{RutaSolicitudes}/{Uri.EscapeDataString(folio)}", cancellationToken);
+            respuesta.EnsureSuccessStatusCode();
+            var estudio = (await LeerCuerpoAsync<RespuestaEstudio>(respuesta, cancellationToken)).Data.Attributes;
+            return Resultado<ResultadoImagenologia>.Exito(new ResultadoImagenologia(
+                estudio.Estado,
+                estudio.FechaProgramada,
+                estudio.FechaRealizacion,
+                estudio.Informe is { } informe
+                    ? new InformeEstudio(
+                        informe.Hallazgos, informe.Conclusion, informe.Radiologo.Nombre, informe.Radiologo.CedulaProfesional, informe.FechaInterpretacion)
+                    : null));
+        }
+        // Sin respuesta, con un código de error (también 404: el folio lo dio Imagenología), fuera de tiempo o con un cuerpo que no sigue el contrato.
+        catch (Exception error) when (error is HttpRequestException or TaskCanceledException or JsonException)
+        {
+            logger.LogWarning(error, "Imagenología no informó el estudio {Folio}.", folio);
+            return Resultado<ResultadoImagenologia>.Fallo(TipoFalla.ServicioExterno, [MensajesError.ImagenologiaNoDisponible]);
+        }
+    }
+
     /// <summary>La fecha va como <see cref="DateTime"/> UTC para que se escriba con <c>Z</c>.</summary>
     private static SolicitudEnviada Solicitud(EstudioImagenologia solicitud) => new(
         solicitud.Clave,
@@ -94,6 +119,21 @@ public sealed class ImagenologiaCliente(HttpClient http, ILogger<ImagenologiaCli
     private sealed record RecursoSolicitud(string Type, SolicitudRegistrada Attributes);
 
     private sealed record SolicitudRegistrada(string FolioSolicitud);
+
+    /// <summary>Respuesta 200 de ENV-007; el folio no se usa.</summary>
+    private sealed record RespuestaEstudio(RecursoEstudio Data);
+
+    private sealed record RecursoEstudio(string Type, EstudioDeImagenologia Attributes);
+
+    private sealed record EstudioDeImagenologia(
+        EstadoEstudio Estado,
+        DateTimeOffset? FechaProgramada,
+        DateTimeOffset? FechaRealizacion,
+        InformeDeImagenologia? Informe);
+
+    private sealed record InformeDeImagenologia(string Hallazgos, string Conclusion, Radiologo Radiologo, DateTimeOffset FechaInterpretacion);
+
+    private sealed record Radiologo(string Nombre, string CedulaProfesional);
 
     /// <summary>Errores de ENV-006 cuando rechaza la solicitud, con el formato común.</summary>
     private sealed record RespuestaErrores(List<string> Errors);

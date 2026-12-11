@@ -162,7 +162,7 @@ public sealed class ConsultasRepository : Repository<Consulta>, IConsultasReposi
         if (hoja is not null)
         {
             hoja.Diagnosticos = [.. await lector.ReadAsync<DiagnosticoHoja>()];
-            hoja.Estudios = [.. await lector.ReadAsync<EstudioHoja>()];
+            hoja.Estudios = [.. await lector.ReadAsync<EstudioLeido>()];
         }
 
         return hoja;

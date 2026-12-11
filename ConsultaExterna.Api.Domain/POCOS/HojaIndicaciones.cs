@@ -26,21 +26,7 @@ public sealed class HojaIndicaciones : ConRecetaLeida
     public List<DiagnosticoHoja> Diagnosticos { get; set; } = [];
 
     /// <summary>Los estudios solicitados en la consulta (CU-14), en el orden en que se solicitaron.</summary>
-    public List<EstudioHoja> Estudios { get; set; } = [];
-}
-
-/// <summary>Estudio de la hoja de indicaciones, con su clave para consultar su resultado.</summary>
-public sealed class EstudioHoja
-{
-    public Guid Clave { get; init; }
-
-    public TipoEstudio TipoEstudio { get; init; }
-
-    public string RegionAnatomica { get; init; } = string.Empty;
-
-    public PrioridadEstudio Prioridad { get; init; }
-
-    public string FolioImagenologia { get; init; } = string.Empty;
+    public List<EstudioLeido> Estudios { get; set; } = [];
 }
 
 /// <summary>Diagnóstico de la hoja de indicaciones.</summary>
