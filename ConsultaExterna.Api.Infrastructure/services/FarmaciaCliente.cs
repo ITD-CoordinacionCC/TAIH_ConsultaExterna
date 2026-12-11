@@ -14,10 +14,11 @@ using Microsoft.Extensions.Logging;
 namespace ConsultaExterna.Api.Infrastructure.services;
 
 /// <summary>
-/// Cliente de la API de Farmacia, según ENV-004: FAR-1 regresa los medicamentos en
-/// <c>{ "data": [ { "type", "attributes" } ] }</c> y FAR-2 la existencia de uno en
-/// <c>{ "data": { "type", "attributes" } }</c>. Farmacia no ha compartido su JSON: este es el
-/// supuesto registrado en ENV-004. FAR-3 recibe la receta con el contrato acordado de ENV-005.
+/// Cliente de la API de Farmacia (ENV-004 y ENV-005), con las respuestas que Farmacia implementó:
+/// FAR-1 regresa la lista de medicamentos dentro de un solo recurso,
+/// <c>{ "data": { "type": "medicamentos", "attributes": [ ... ] } }</c>, con su concentración y
+/// sus vías de administración; FAR-2 regresa la existencia de uno en
+/// <c>{ "data": { "type", "attributes" } }</c> y FAR-3 recibe la receta.
 /// </summary>
 public sealed class FarmaciaCliente(HttpClient http, ILogger<FarmaciaCliente> logger) : IFarmaciaCliente
 {
@@ -37,6 +38,9 @@ public sealed class FarmaciaCliente(HttpClient http, ILogger<FarmaciaCliente> lo
     /// <summary>Separa los motivos cuando Farmacia rechaza la receta por más de uno.</summary>
     private const string SeparadorMotivos = "; ";
 
+    /// <summary>Separa las vías de administración autorizadas de un medicamento.</summary>
+    private const string SeparadorVias = ", ";
+
     /// <summary>camelCase, catálogos como <c>LISTA_PARA_RECOGER</c> y fechas sin zona. Un <c>null</c> donde el contrato no lo permite, o un campo que falta, es un cuerpo inválido.</summary>
     private static readonly JsonSerializerOptions Opciones = new(JsonSerializerDefaults.Web)
     {
@@ -51,7 +55,7 @@ public sealed class FarmaciaCliente(HttpClient http, ILogger<FarmaciaCliente> lo
         {
             var cuerpo = await LeerAsync<RespuestaMedicamentos>(
                 QueryHelpers.AddQueryString(RutaMedicamentos, ParametroBusqueda, busqueda), cancellationToken);
-            return Resultado<List<Medicamento>>.Exito(cuerpo.Data.ConvertAll(recurso => recurso.Attributes));
+            return Resultado<List<Medicamento>>.Exito(cuerpo.Data.Attributes.ConvertAll(Convertir));
         }
         // Sin respuesta, con un código de error, fuera de tiempo o con un cuerpo que no sigue el contrato.
         catch (Exception error) when (error is HttpRequestException or TaskCanceledException or JsonException)
@@ -101,6 +105,13 @@ public sealed class FarmaciaCliente(HttpClient http, ILogger<FarmaciaCliente> lo
         }
     }
 
+    /// <summary>La presentación lleva la concentración y las vías autorizadas van separadas por coma.</summary>
+    private static Medicamento Convertir(MedicamentoDeFarmacia medicamento) => new(
+        medicamento.ClaveMedicamento,
+        medicamento.NombreGenerico,
+        $"{medicamento.Presentacion} {medicamento.Concentracion}".Trim(),
+        string.Join(SeparadorVias, medicamento.ViasAdministracion));
+
     private static SolicitudReceta Solicitud(RecetaFarmacia receta) => new(new RecursoReceta(TipoReceta, new RecetaEnviada
     {
         ModuloOrigen = ModuloHospital.Codigo,
@@ -127,9 +138,12 @@ public sealed class FarmaciaCliente(HttpClient http, ILogger<FarmaciaCliente> lo
             ?? throw new JsonException("Farmacia respondió con un cuerpo nulo.");
 
     /// <summary>Respuesta de FAR-1. Sus tipos no son genéricos, para que se respete la nulabilidad.</summary>
-    private sealed record RespuestaMedicamentos(List<RecursoMedicamento> Data);
+    private sealed record RespuestaMedicamentos(RecursoMedicamentos Data);
 
-    private sealed record RecursoMedicamento(string Type, Medicamento Attributes);
+    private sealed record RecursoMedicamentos(string Type, List<MedicamentoDeFarmacia> Attributes);
+
+    private sealed record MedicamentoDeFarmacia(
+        string ClaveMedicamento, string NombreGenerico, string Concentracion, string Presentacion, List<string> ViasAdministracion);
 
     /// <summary>Respuesta de FAR-2.</summary>
     private sealed record RespuestaExistencia(RecursoExistencia Data);
