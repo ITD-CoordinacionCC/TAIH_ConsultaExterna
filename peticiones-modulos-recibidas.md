@@ -60,7 +60,7 @@ Copiar esta plantilla para cada petición nueva:
     asistió.
   - La llave es el UUID del paciente de Expediente Clínico.
   - Piden la URL base y el formato JSON.
-- **Estado:** Aceptada
+- **Estado:** Implementada
 - **Fecha de recepción:** 2026-12-10
 - **Decisión del equipo y motivo:** aceptada el 2026-12-10, con estas respuestas a lo pendiente:
   - "Asistió" es `true` si recepción registró la llegada del paciente (CU-07); además se manda el
@@ -97,7 +97,7 @@ Copiar esta plantilla para cada petición nueva:
   - Errores: 401 sin token o con un token inválido; 403 si el token no es de una cuenta de servicio;
     404 si la clave no es un UUID.
 - **Issue:** #54
-- **PR:** #
+- **PR:** #55
 
 ## REC-002 · Solicitudes de material e insumos
 
