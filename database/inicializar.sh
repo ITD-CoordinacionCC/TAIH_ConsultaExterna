@@ -45,3 +45,8 @@ VALUES (
 SQL
     fi
 done
+
+# 5. Datos de demostración, solo en desarrollo y solo si se piden (DATOS_DEMO=true).
+if [[ "${DATOS_DEMO:-false}" == "true" ]]; then
+    ejecutar_sql -f /database/demo/datos-demo.sql
+fi

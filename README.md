@@ -31,7 +31,11 @@ Tiene su propia API, su propia base de datos (principal y réplica) y su propia 
 1. Copia `.env.example` como `.env` y llena cada valor. Las contraseñas no deben llevar `;` ni
    `|`. Los usuarios de `USUARIOS_INICIALES` se crean solo la primera vez, con el volumen vacío;
    los médicos llevan además su cédula profesional y su especialidad. Las especialidades y los
-   consultorios los carga `database/scripts/003-catalogos.sql`. Con `COMPOSE_PROFILES=simuladores`
+   consultorios los carga `database/scripts/003-catalogos.sql`. Con `DATOS_DEMO=true`, la base
+   arranca además con datos de demostración (`database/demo/datos-demo.sql`): horarios de hoy y
+   mañana para cada médico, y citas del paciente vigente del simulador de Trabajo Social, una en
+   espera y otra agendada hoy y otra agendada mañana. Sirven solo para probar la interfaz en
+   desarrollo. Con `COMPOSE_PROFILES=simuladores`
    se levantan también los simuladores de los otros módulos (ver [Otros módulos](#otros-módulos-y-simuladores)).
 2. Publica y levanta los contenedores:
 
