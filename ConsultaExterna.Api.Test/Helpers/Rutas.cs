@@ -39,6 +39,9 @@ public static class Rutas
     public static string Historial(Guid clavePaciente, string? pagina) =>
         $"{Pacientes}/{clavePaciente}/consultas" + (pagina is null ? string.Empty : $"?pagina={Uri.EscapeDataString(pagina)}");
 
+    /// <summary>REC-001: citas del paciente en la API externa, con la clave tal cual llega.</summary>
+    public static string CitasPacienteExterna(string clavePaciente) => $"/api/externa/v1/pacientes/{clavePaciente}/citas";
+
     public static string Reprogramacion(Guid claveCita) => $"{Citas}/{claveCita}/reprogramacion";
     public static string Llegada(Guid claveCita) => $"{Citas}/{claveCita}/llegada";
 

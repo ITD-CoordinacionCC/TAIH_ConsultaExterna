@@ -45,6 +45,13 @@ public sealed class CitasRepository : Repository<Cita>, ICitasRepository
     private static readonly string ConsultaAgendadasDelDia =
         $"{SeleccionAgendadas}AND h.{H.Fecha.Nombre} = @{H.Fecha.Nombre} {OrdenAgendadas}";
 
+    private static readonly string ConsultaDePaciente =
+        $"SELECT ci.{Clave}, h.{H.Fecha.Nombre}, e.{E.HoraInicio.Nombre}, " +
+        $"s.{Especialidad.Columnas.Nombre.Nombre} AS {nameof(CitaDePaciente.Especialidad)}, " +
+        $"ci.{C.Estado.Nombre}, ci.{C.LlegadaEn.Nombre} " +
+        $"FROM {Cita.Tabla} ci JOIN {UnionesEspacio.Tablas} ON e.{Id} = ci.{C.EspacioId.Nombre} " +
+        $"WHERE ci.{C.ClavePaciente.Nombre} = @{C.ClavePaciente.Nombre} {OrdenAgendadas}";
+
     private static readonly string ConsultaAgenda =
         $"SELECT ci.{Clave}, e.{E.HoraInicio.Nombre}, e.{E.HoraFin.Nombre}, ci.{C.NombrePaciente.Nombre}, " +
         $"ci.{C.ClavePaciente.Nombre}, " +
@@ -99,6 +106,18 @@ public sealed class CitasRepository : Repository<Cita>, ICitasRepository
             Parametros((C.ClavePaciente, clavePaciente), (C.Estado, nameof(EstadoCita.Agendada)), (H.Fecha, fecha)),
             cancellationToken: cancellationToken);
         return (await conexion.QueryAsync<CitaDetalle>(comando)).AsList();
+    }
+
+    public async Task<List<CitaDePaciente>> ListarDePacienteAsync(
+        DbConnection conexion,
+        Guid clavePaciente,
+        CancellationToken cancellationToken)
+    {
+        var comando = new CommandDefinition(
+            ConsultaDePaciente,
+            Parametros((C.ClavePaciente, clavePaciente)),
+            cancellationToken: cancellationToken);
+        return (await conexion.QueryAsync<CitaDePaciente>(comando)).AsList();
     }
 
     public async Task<List<CitaAgenda>> ListarAgendaAsync(

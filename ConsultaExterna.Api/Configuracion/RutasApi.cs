@@ -25,6 +25,9 @@ public static class RutasApi
     public const string Cie10 = Interna + "/cie10";
     public const string HistorialPaciente = Pacientes + "/{clavePaciente:guid}/consultas";
 
+    /// <summary>REC-001: citas de un paciente para Trabajo Social.</summary>
+    public const string CitasPacienteExterna = ExternaV1 + "/pacientes/{clavePaciente:guid}/citas";
+
     public const string Hubs = "/hubs";
     public const string HubDisponibilidad = Hubs + "/disponibilidad";
 
