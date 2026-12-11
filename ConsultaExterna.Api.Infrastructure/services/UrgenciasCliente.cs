@@ -11,8 +11,9 @@ namespace ConsultaExterna.Api.Infrastructure.services;
 /// Cliente de la API de Urgencias, según el contrato acordado de ENV-010: la referencia viaja con el
 /// folio de Consulta Externa (con el mismo folio, Urgencias responde 200 con el mismo folio suyo), el
 /// paciente, el motivo, el diagnóstico como texto, la prioridad (<c>NORMAL</c> o <c>URGENTE</c>) y el
-/// médico. Mientras sus pendientes no se resuelvan, el diagnóstico va como "código descripción", el
-/// médico con su clave pública y la respuesta se lee con <c>data</c> y <c>attributes</c>.
+/// médico. Como lo implementó Urgencias, la respuesta trae <c>folioSolicitud</c>, <c>estado</c> y
+/// <c>fecha</c> en la raíz, sin <c>data</c> ni <c>attributes</c>. Mientras sus pendientes no se
+/// resuelvan, el diagnóstico va como "código descripción" y el médico con su clave pública.
 /// </summary>
 public sealed class UrgenciasCliente(HttpClient http, ILogger<UrgenciasCliente> logger) : IUrgenciasCliente
 {
@@ -23,7 +24,8 @@ public sealed class UrgenciasCliente(HttpClient http, ILogger<UrgenciasCliente> 
     public ServicioDestino Servicio => ServicioDestino.Urgencias;
 
     public Task<Resultado<string>> ReferirAsync(ReferenciaEnviada referencia, CancellationToken cancellationToken) =>
-        new EnvioReferencia(http, logger, Destino).EnviarAsync(Ruta, Cuerpo(referencia), referencia.Folio, cancellationToken);
+        new EnvioReferencia(http, logger, Destino)
+            .EnviarAsync<CuerpoUrgencias, RespuestaUrgencias>(Ruta, Cuerpo(referencia), referencia.Folio, cancellationToken);
 
     /// <summary>Urgencias solo distingue lo urgente: las prioridades ordinaria y preferente son normales.</summary>
     private static CuerpoUrgencias Cuerpo(ReferenciaEnviada referencia) => new(
@@ -40,6 +42,9 @@ public sealed class UrgenciasCliente(HttpClient http, ILogger<UrgenciasCliente> 
         Normal,
         Urgente,
     }
+
+    /// <summary>Respuesta 201 o 200; el estado y la fecha no se usan.</summary>
+    private sealed record RespuestaUrgencias(string FolioSolicitud) : IFolioDestino;
 
     private sealed record CuerpoUrgencias(
         string ModuloOrigen,
