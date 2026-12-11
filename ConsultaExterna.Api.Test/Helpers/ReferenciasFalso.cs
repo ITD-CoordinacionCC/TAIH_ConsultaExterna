@@ -11,8 +11,8 @@ namespace ConsultaExterna.Api.Test.Helpers;
 /// <see cref="TrabajoSocialFalso"/>). Quirófano tiene su propio falso (<see cref="QuirofanoFalso"/>). El motivo decide la respuesta, incluidas las fallas, y se guarda la
 /// última referencia recibida por cada destino y motivo para revisar qué se envió. El folio es el
 /// prefijo del destino con los últimos doce caracteres de la clave (o, en Urgencias, del folio de
-/// Consulta Externa) sin guiones; Urgencias responde sin <c>data</c> ni <c>attributes</c>. Sin el token
-/// de servicio de Consulta Externa responde 401.
+/// Consulta Externa) sin guiones. Urgencias recibe la referencia dentro de <c>data.attributes</c>. Sin el
+/// token de servicio de Consulta Externa responde 401.
 /// </summary>
 public sealed class ReferenciasFalso(string prefijo) : HttpMessageHandler
 {
@@ -51,7 +51,9 @@ public sealed class ReferenciasFalso(string prefijo) : HttpMessageHandler
     public static async Task<HttpResponseMessage> ResponderAsync(HttpRequestMessage request, string prefijoDestino, CancellationToken cancellationToken)
     {
         using var documento = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(cancellationToken));
-        var referencia = documento.RootElement.Clone();
+        var referencia = (documento.RootElement.TryGetProperty("data", out var recurso)
+            ? recurso.GetProperty("attributes")
+            : documento.RootElement).Clone();
         var motivo = referencia.GetProperty("motivo").GetString()!;
         Recibidas[prefijoDestino + motivo] = referencia;
         return await FallaAsync(motivo, cancellationToken)
@@ -93,15 +95,7 @@ public sealed class ReferenciasFalso(string prefijo) : HttpMessageHandler
 
     private static HttpResponseMessage Registrar(string prefijoDestino, JsonElement referencia)
     {
-        if (prefijoDestino == PrefijoUrgencias)
-        {
-            var folioUrgencias = Folio(prefijoDestino, referencia.GetProperty("folioReferencia").GetString()!);
-            return new HttpResponseMessage(HttpStatusCode.Created)
-            {
-                Content = JsonContent.Create(new { folioSolicitud = folioUrgencias, estado = "SOLICITADA", fecha = "2026-12-10T09:00:02" }),
-            };
-        }
-
+        var identificador = referencia.TryGetProperty("clave", out var clave) ? clave.GetString()! : referencia.GetProperty("folioReferencia").GetString()!;
         return new HttpResponseMessage(HttpStatusCode.Created)
         {
             Content = JsonContent.Create(new
@@ -111,7 +105,7 @@ public sealed class ReferenciasFalso(string prefijo) : HttpMessageHandler
                     type = "referencia",
                     attributes = new
                     {
-                        folioSolicitud = Folio(prefijoDestino, referencia.GetProperty("clave").GetString()!),
+                        folioSolicitud = Folio(prefijoDestino, identificador),
                         estado = "SOLICITADA",
                         fechaSolicitud = "2026-12-10T15:00:02Z",
                     },

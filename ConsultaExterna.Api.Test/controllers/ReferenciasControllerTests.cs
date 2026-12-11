@@ -220,7 +220,8 @@ public sealed class ReferenciasControllerTests(FabricaApi fabrica) : IClassFixtu
                 await ConsultasPrueba.ClaveMedicoAsync(fabrica.CadenaConexion, UsuariosPrueba.MedicoDeLaReferencia),
                 recibida.GetProperty("personalUuid").GetGuid());
             Assert.True(emitida is null || emitida.Folio == recibida.GetProperty("folioReferencia").GetString());
-            return $"{prioridad} · {recibida.GetProperty("diagnostico").GetString()}";
+            var diagnosticoUrgencias = recibida.GetProperty("diagnostico");
+            return $"{prioridad} · {diagnosticoUrgencias.GetProperty("codigoCie10").GetString()} {diagnosticoUrgencias.GetProperty("descripcion").GetString()}";
         }
 
         Assert.Equal(ModuloHospital.ServicioOrigen, recibida.GetProperty("servicioOrigen").GetString());
