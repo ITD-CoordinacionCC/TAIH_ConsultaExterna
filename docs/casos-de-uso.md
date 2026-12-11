@@ -750,8 +750,8 @@ Se registran en `peticiones-modulos-enviadas.md` con su contrato propuesto.
   la cita a `Atendida`, en una sola transacción.
 - La nota sigue el contrato acordado de ENV-003. Mientras Trabajo Social no dé el `personalUuid` de
   los médicos, `autorPersonalUuid` lleva la clave pública del médico. La receta viaja con su folio y
-  sus partidas, o `null` si la consulta no tiene; los estudios y las referencias viajan vacíos hasta
-  que existan los CU-14 y CU-18. La fecha de seguimiento no
+  sus partidas, o `null` si la consulta no tiene; los estudios (CU-14) viajan con su folio de
+  Imagenología, su tipo y su región, y las referencias, vacías hasta que exista el CU-18. La fecha de seguimiento no
   viaja en la nota, porque el contrato no la incluye; se guarda para la hoja de indicaciones (CU-20).
 - Si Expediente responde 404 (el paciente no tiene expediente) o 409 (está registrado como
   fallecido), el cierre responde 400 con ese motivo; si no responde, se pasa del tiempo de espera o
@@ -764,8 +764,8 @@ Se registran en `peticiones-modulos-enviadas.md` con su contrato propuesto.
   piden los criterios, lleva un encabezado para identificarla impresa: el paciente, el médico, su
   especialidad y el inicio de la consulta en UTC.
 - La hoja lleva la receta de la consulta (CU-17) con su folio, su folio de Farmacia y su estado, o
-  `null` si no tiene. Los estudios solicitados y las referencias llegan como listas vacías mientras
-  no existan los CU-14 y CU-18; cada uno agrega su parte a la hoja.
+  `null` si no tiene. Los estudios solicitados (CU-14) llegan con su clave, tipo, región, prioridad y
+  folio de Imagenología; las referencias, como lista vacía mientras no exista el CU-18.
 - La página de la hoja se abre desde las citas atendidas de la agenda y desde las consultas
   cerradas del historial. El botón "Imprimir" usa `wwwroot/js/imprimir.js`, porque la CSP no
   permite JavaScript en línea, y al imprimir se ocultan el menú y los botones.
@@ -804,3 +804,20 @@ Se registran en `peticiones-modulos-enviadas.md` con su contrato propuesto.
   hay con qué calcularlos. La consulta lee de la réplica.
 - La página "Indicadores de oportunidad" está en el menú del jefe de servicio, con las fechas y la
   especialidad como filtros de un formulario GET; un promedio sin datos se muestra con una raya.
+- La solicitud de estudio (CU-14) es `POST api/interna/consultas/{clave}/estudios` con
+  `{ tipoEstudio, regionAnatomica, justificacionClinica, prioridad }`, solo para el médico de la
+  consulta y mientras está abierta (404 si no existe; 400 si es de otro médico o está cerrada). Una
+  consulta puede tener varios estudios. Responde 201 con la clave de la solicitud, la de la consulta y
+  el folio de Imagenología.
+- El tipo es `RADIOGRAFIA`, `ULTRASONIDO`, `TOMOGRAFIA` o `RESONANCIA`, y la prioridad, `ORDINARIA` o
+  `PREFERENTE`; la región admite hasta 100 caracteres y la justificación hasta 500, y se guardan sin
+  espacios a los lados.
+- La API genera la clave de la solicitud (UUIDv7) antes del envío y la manda a Imagenología, para
+  que un reintento con la misma clave no la duplique. Se bloquea la consulta, se revisan sus reglas,
+  se envía y, solo si Imagenología la acepta, se guarda con su folio (script
+  `018-solicitudes-estudio.sql`). Si Imagenología la rechaza (400), responde 400 con su motivo; si no
+  responde, se pasa del tiempo de espera o falla de otra forma, 503. En esos casos no se guarda nada.
+- La solicitud sigue el contrato propuesto de ENV-006, que todavía está en borrador; mientras
+  Imagenología no exista, la URL apunta a su simulador. El médico viaja con su nombre y su cédula.
+- Toda cita en consulta tiene el botón "Solicitar estudio". La página muestra el folio de cada
+  solicitud y deja el formulario vacío para el siguiente estudio.
