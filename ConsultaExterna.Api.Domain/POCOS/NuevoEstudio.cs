@@ -5,10 +5,12 @@ namespace ConsultaExterna.Api.Domain.POCOS;
 /// <summary>Estudio de imagen que el médico solicita en la consulta (CU-14).</summary>
 public sealed record NuevoEstudio(TipoEstudio TipoEstudio, string RegionAnatomica, string JustificacionClinica, PrioridadEstudio Prioridad);
 
-/// <summary>Lo que la solicitud de estudio necesita de su consulta (CU-14): el paciente, el nombre del médico y su cédula.</summary>
+/// <summary>Lo que la solicitud de estudio necesita de su consulta (CU-14): el paciente, el médico, su nombre y su cédula.</summary>
 public sealed class ConsultaParaEstudio
 {
     public Guid ClavePaciente { get; init; }
+
+    public Guid ClaveMedico { get; init; }
 
     public string NombreMedico { get; init; } = string.Empty;
 

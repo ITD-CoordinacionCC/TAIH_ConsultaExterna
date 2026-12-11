@@ -9,10 +9,8 @@ public sealed record ResultadoImagenologia(
     DateTimeOffset? FechaRealizacion,
     InformeEstudio? Informe);
 
-/// <summary>Informe del radiólogo: hallazgos, conclusión, quién lo interpretó y cuándo (UTC).</summary>
+/// <summary>Informe del radiólogo: hallazgos, conclusión y cuándo se interpretó (UTC). Imagenología no informa quién lo interpretó.</summary>
 public sealed record InformeEstudio(
     string Hallazgos,
     string Conclusion,
-    string NombreRadiologo,
-    string CedulaRadiologo,
     DateTimeOffset FechaInterpretacion);

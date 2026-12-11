@@ -23,7 +23,7 @@ public sealed class ConsultarResultadoEstudioTests(FabricaWeb fabrica) : IClassF
     [Theory]
     [InlineData(Medico, I.FolioInterpretado,
         "Tomografía de Cráneo (preferente), folio " + I.FolioInterpretado + " · Interpretado · 10/12/2026 07:00 · 10/12/2026 07:20 · " +
-        I.Hallazgos + " · " + I.Conclusion + " · " + I.Radiologo + ", cédula " + I.CedulaRadiologo + " · 10/12/2026 08:00", "")]
+        I.Hallazgos + " · " + I.Conclusion + " · 10/12/2026 08:00", "")]
     [InlineData(UsuariosPrueba.MedicoHistorial, I.FolioProgramado,
         "Radiografía de Tórax (ordinaria), folio " + I.FolioProgramado + " · Programado · 10/12/2026 07:00 · " + ResultadoModel.SinFecha,
         ResultadoModel.InformePendiente)]

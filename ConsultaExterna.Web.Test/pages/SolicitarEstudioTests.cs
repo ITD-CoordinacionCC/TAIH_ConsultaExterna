@@ -32,7 +32,7 @@ public sealed class SolicitarEstudioTests(FabricaWeb fabrica) : IClassFixture<Fa
     [InlineData(Medico, E.Validacion, EntradaEstudio.Ultrasonido + "||Dolor abdominal|" + EntradaEstudio.Ordinaria,
         "Paciente del estudio · 12:30 a 13:00 · Consultorio 1", "Captura la región anatómica.", Sin)]
     [InlineData(Medico, E.Rechazada, EntradaEstudio.Tomografia + "|" + I.RegionRechazada + "|Sospecha de masa|" + EntradaEstudio.Preferente,
-        "Paciente del estudio · 13:00 a 13:30 · Consultorio 1", "Imagenología rechazó la solicitud: " + I.MotivoEquipo + "; " + I.MotivoAgenda, Sin)]
+        "Paciente del estudio · 13:00 a 13:30 · Consultorio 1", "Imagenología rechazó la solicitud: " + I.MotivoEquipo, Sin)]
     [InlineData(Medico, E.Fallas, EntradaEstudio.Radiografia + "|" + I.FallaConError + "|Fractura|" + EntradaEstudio.Ordinaria,
         "Paciente del estudio · 13:30 a 14:00 · Consultorio 1", MensajesError.ImagenologiaNoDisponible, Sin)]
     [InlineData(Medico, E.Cerrada, EntradaEstudio.Radiografia + "|Rodilla izquierda|Gonalgia|" + EntradaEstudio.Ordinaria,

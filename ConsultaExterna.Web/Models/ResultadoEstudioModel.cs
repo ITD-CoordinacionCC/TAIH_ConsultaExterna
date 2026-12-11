@@ -2,7 +2,7 @@ namespace ConsultaExterna.Web.Models;
 
 /// <summary>
 /// Respuesta de <c>GET api/interna/estudios/{clave}</c> (CU-15): el estudio, su estado en Imagenología
-/// (<c>SOLICITADA</c>, <c>PROGRAMADA</c>, <c>REALIZADA</c>, <c>INTERPRETADA</c> o <c>CANCELADA</c>), sus
+/// (<c>SOLICITADA</c>, <c>PROGRAMADA</c>, <c>EN_SALA</c>, <c>REALIZADA</c>, <c>INTERPRETADA</c>, <c>RECHAZADA</c> o <c>CANCELADA</c>), sus
 /// fechas con su desfase (UTC) y su informe, nulo mientras no esté interpretado.
 /// </summary>
 public sealed class ResultadoEstudioModel
@@ -30,10 +30,6 @@ public sealed class InformeEstudioModel
     public string Hallazgos { get; init; } = string.Empty;
 
     public string Conclusion { get; init; } = string.Empty;
-
-    public string NombreRadiologo { get; init; } = string.Empty;
-
-    public string CedulaRadiologo { get; init; } = string.Empty;
 
     public DateTimeOffset FechaInterpretacion { get; init; }
 }
