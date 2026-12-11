@@ -1,0 +1,43 @@
+@page
+@model ConsultaExterna.Web.Pages.Consultas.ResultadoModel
+@{
+    ViewData["Title"] = "Resultado de estudio";
+}
+
+<h1 class="h3 mb-4">Resultado de estudio</h1>
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+@if (Model.Resultado is { } resultado)
+{
+    <dl class="row">
+        <dt class="col-sm-3">Estudio</dt>
+        <dd class="col-sm-9">@ResultadoModel.Estudio(resultado)</dd>
+        <dt class="col-sm-3">Estado</dt>
+        <dd class="col-sm-9">@ResultadoModel.Estado(resultado)</dd>
+        <dt class="col-sm-3">Programado</dt>
+        <dd class="col-sm-9">@Model.Fecha(resultado.FechaProgramada)</dd>
+        <dt class="col-sm-3">Realizado</dt>
+        <dd class="col-sm-9">@Model.Fecha(resultado.FechaRealizacion)</dd>
+    </dl>
+
+    @if (resultado.Informe is { } informe)
+    {
+        <h2 class="h5">Informe</h2>
+        <dl class="row">
+            <dt class="col-sm-3">Hallazgos</dt>
+            <dd class="col-sm-9">@informe.Hallazgos</dd>
+            <dt class="col-sm-3">Conclusión</dt>
+            <dd class="col-sm-9">@informe.Conclusion</dd>
+            <dt class="col-sm-3">Radiólogo</dt>
+            <dd class="col-sm-9">@informe.NombreRadiologo, cédula @informe.CedulaRadiologo</dd>
+            <dt class="col-sm-3">Interpretado</dt>
+            <dd class="col-sm-9">@Model.Fecha(informe.FechaInterpretacion)</dd>
+        </dl>
+    }
+    else
+    {
+        <p class="alert alert-info" role="status">@ResultadoModel.InformePendiente</p>
+    }
+}
+
+<a class="btn btn-outline-secondary" asp-page="/Agenda/Index">Volver a mi agenda</a>

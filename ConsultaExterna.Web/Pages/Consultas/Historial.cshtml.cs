@@ -19,6 +19,7 @@ public sealed class HistorialModel(IConsultasService consultas, RelojHospital re
     public const string SinConsultas = "El paciente no tiene consultas en esta página.";
     public const string SinDiagnosticos = "—";
     public const string SinReceta = "—";
+    public const string SinEstudios = "—";
     private const string FormatoFecha = "dd/MM/yyyy HH:mm";
 
     /// <summary>Texto de cada estado y tipo de diagnóstico que manda la API.</summary>
@@ -60,7 +61,10 @@ public sealed class HistorialModel(IConsultasService consultas, RelojHospital re
         Diagnosticos(consulta.Diagnosticos),
         Texto(consulta.Estado),
         consulta.Receta is { } receta ? TextoReceta.De(receta) : SinReceta,
-        consulta.Estado == Cerrada ? consulta.Clave : null);
+        consulta.Estado == Cerrada ? consulta.Clave : null)
+    {
+        Estudios = consulta.EstudiosSolicitados,
+    };
 
     /// <summary>Los diagnósticos como "código descripción (tipo)", separados por comas, o una raya si no hay.</summary>
     public static string Diagnosticos(List<DiagnosticoHistorialModel> diagnosticos) =>
@@ -72,5 +76,11 @@ public sealed class HistorialModel(IConsultasService consultas, RelojHospital re
     private static string Texto(string valor) => Textos.GetValueOrDefault(valor, valor);
 }
 
-/// <summary>Una consulta del historial lista para mostrarse; solo la cerrada tiene hoja de indicaciones (CU-20).</summary>
-public sealed record FilaHistorial(string Fecha, string Medico, string Diagnosticos, string Estado, string Receta, Guid? ClaveHoja);
+/// <summary>
+/// Una consulta del historial lista para mostrarse; solo la cerrada tiene hoja de indicaciones (CU-20).
+/// Cada estudio enlaza a su resultado (CU-15).
+/// </summary>
+public sealed record FilaHistorial(string Fecha, string Medico, string Diagnosticos, string Estado, string Receta, Guid? ClaveHoja)
+{
+    public List<EstudioSolicitadoModel> Estudios { get; init; } = [];
+}

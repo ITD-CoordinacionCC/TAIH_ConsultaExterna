@@ -26,6 +26,7 @@ public static class RutasWeb
     public const string SolicitarEstudio = "/Consultas/Estudio";
     public const string Historial = "/Consultas/Historial";
     public const string HojaIndicaciones = "/Consultas/Indicaciones";
+    public const string ResultadoEstudio = "/Consultas/Resultado";
     public const string HubDisponibilidad = "/hubs/disponibilidad";
     public const string NegociarHub = HubDisponibilidad + "/negotiate?negotiateVersion=1";
 }
