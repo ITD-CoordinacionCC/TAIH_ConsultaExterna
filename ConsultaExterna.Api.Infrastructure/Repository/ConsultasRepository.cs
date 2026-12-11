@@ -87,7 +87,17 @@ public sealed class ConsultasRepository : Repository<Consulta>, IConsultasReposi
         $"JOIN {Usuario.Tabla} u ON u.{Id} = m.{Medico.Columnas.UsuarioId.Nombre} " +
         $"WHERE co.{Clave} = @{Clave} FOR UPDATE OF co";
 
-    /// <summary>La página se corta antes de unir los diagnósticos, para que cuente consultas y no filas.</summary>
+    /// <summary>Las consultas de una página del historial, alias <c>co</c>.</summary>
+    private static readonly string PaginaHistorial =
+        $"(SELECT co.{Id}, co.{Clave}, co.{CO.InicioEn.Nombre}, co.{CO.Estado.Nombre}, ci.{Cita.Columnas.EspacioId.Nombre} " +
+        $"FROM {Consulta.Tabla} co JOIN {Cita.Tabla} ci ON ci.{Id} = co.{CO.CitaId.Nombre} " +
+        $"WHERE ci.{Cita.Columnas.ClavePaciente.Nombre} = @{Cita.Columnas.ClavePaciente.Nombre} " +
+        $"ORDER BY co.{CO.InicioEn.Nombre} DESC, co.{Id} DESC LIMIT @{Limite.Nombre} OFFSET @{Desplazamiento.Nombre}) co";
+
+    /// <summary>
+    /// Dos lecturas en un solo viaje: las consultas de la página con sus diagnósticos, y sus estudios.
+    /// La página se corta antes de unir los diagnósticos, para que cuente consultas y no filas.
+    /// </summary>
     private static readonly string ConsultaHistorial =
         $"SELECT co.{Clave}, co.{CO.InicioEn.Nombre}, u.{Usuario.Columnas.Nombre.Nombre} AS {nameof(FilaHistorial.NombreMedico)}, " +
         $"co.{CO.Estado.Nombre}, x.{Cie10.Columnas.Codigo.Nombre} AS {nameof(FilaHistorial.CodigoCie10)}, " +
@@ -96,10 +106,7 @@ public sealed class ConsultasRepository : Repository<Consulta>, IConsultasReposi
         $"r.{Receta.Columnas.Folio.Nombre} AS {nameof(ConRecetaLeida.RecetaFolio)}, " +
         $"r.{Receta.Columnas.FolioFarmacia.Nombre} AS {nameof(ConRecetaLeida.RecetaFolioFarmacia)}, " +
         $"r.{Receta.Columnas.Estado.Nombre} AS {nameof(ConRecetaLeida.RecetaEstado)} " +
-        $"FROM (SELECT co.{Id}, co.{Clave}, co.{CO.InicioEn.Nombre}, co.{CO.Estado.Nombre}, ci.{Cita.Columnas.EspacioId.Nombre} " +
-        $"FROM {Consulta.Tabla} co JOIN {Cita.Tabla} ci ON ci.{Id} = co.{CO.CitaId.Nombre} " +
-        $"WHERE ci.{Cita.Columnas.ClavePaciente.Nombre} = @{Cita.Columnas.ClavePaciente.Nombre} " +
-        $"ORDER BY co.{CO.InicioEn.Nombre} DESC, co.{Id} DESC LIMIT @{Limite.Nombre} OFFSET @{Desplazamiento.Nombre}) co " +
+        $"FROM {PaginaHistorial} " +
         $"JOIN {Espacio.Tabla} e ON e.{Id} = co.{Cita.Columnas.EspacioId.Nombre} " +
         $"JOIN {HorarioAtencion.Tabla} h ON h.{Id} = e.{E.HorarioId.Nombre} " +
         $"JOIN {Medico.Tabla} m ON m.{Id} = h.{H.MedicoId.Nombre} " +
@@ -107,9 +114,12 @@ public sealed class ConsultasRepository : Repository<Consulta>, IConsultasReposi
         $"LEFT JOIN {Diagnostico.Tabla} d ON d.{Diagnostico.Columnas.ConsultaId.Nombre} = co.{Id} " +
         $"LEFT JOIN {Cie10.Tabla} x ON x.{Id} = d.{Diagnostico.Columnas.Cie10Id.Nombre} " +
         $"LEFT JOIN {Receta.Tabla} r ON r.{Receta.Columnas.ConsultaId.Nombre} = co.{Id} " +
-        $"ORDER BY co.{CO.InicioEn.Nombre} DESC, co.{Id} DESC, d.{Diagnostico.Columnas.Tipo.Nombre}, x.{Cie10.Columnas.Codigo.Nombre}";
+        $"ORDER BY co.{CO.InicioEn.Nombre} DESC, co.{Id} DESC, d.{Diagnostico.Columnas.Tipo.Nombre}, x.{Cie10.Columnas.Codigo.Nombre}; " +
+        $"SELECT co.{Clave} AS {nameof(EstudioDeConsulta.ClaveConsulta)}, s.{Clave}, s.{SolicitudEstudio.Columnas.TipoEstudio.Nombre}, " +
+        $"s.{SolicitudEstudio.Columnas.RegionAnatomica.Nombre}, s.{SolicitudEstudio.Columnas.Prioridad.Nombre}, s.{SolicitudEstudio.Columnas.FolioImagenologia.Nombre} " +
+        $"FROM {PaginaHistorial} JOIN {SolicitudEstudio.Tabla} s ON s.{SolicitudEstudio.Columnas.ConsultaId.Nombre} = co.{Id} ORDER BY s.{Id}";
 
-    public async Task<List<FilaHistorial>> ListarHistorialAsync(
+    public async Task<HistorialLeido> ListarHistorialAsync(
         DbConnection conexion,
         Guid clavePaciente,
         int pagina,
@@ -122,7 +132,9 @@ public sealed class ConsultasRepository : Repository<Consulta>, IConsultasReposi
                 (Limite, Limites.TamanoPaginaHistorial),
                 (Desplazamiento, (long)(pagina - Limites.PaginaMinima) * Limites.TamanoPaginaHistorial)),
             cancellationToken: cancellationToken);
-        return [.. await conexion.QueryAsync<FilaHistorial>(comando)];
+        await using var lector = await conexion.QueryMultipleAsync(comando);
+        var filas = await lector.ReadAsync<FilaHistorial>();
+        return new HistorialLeido([.. filas], [.. await lector.ReadAsync<EstudioDeConsulta>()]);
     }
 
     /// <summary>Dos lecturas en un solo viaje: la consulta con su paciente, médico y especialidad, y sus diagnósticos, el principal primero.</summary>

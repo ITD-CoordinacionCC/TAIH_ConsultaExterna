@@ -18,3 +18,9 @@ public class EstudioLeido
 
     public EstudioSolicitadoResponse AEstudio() => new(Clave, TipoEstudio, RegionAnatomica, Prioridad, FolioImagenologia);
 }
+
+/// <summary>Estudio leído con la clave de su consulta, para repartirlo en el historial (CU-13).</summary>
+public sealed class EstudioDeConsulta : EstudioLeido
+{
+    public Guid ClaveConsulta { get; init; }
+}

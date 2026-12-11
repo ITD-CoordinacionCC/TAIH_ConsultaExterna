@@ -10,7 +10,7 @@ namespace ConsultaExterna.Api.Test.BaseDatos;
 /// la suya. La de las 14:00 está cerrada y la de las 14:30 ya tiene un estudio sembrado, con un folio
 /// fijo. La de las 15:00 está cerrada y tiene un estudio por cada respuesta de Imagenología que simula
 /// <c>ImagenologiaFalso</c> al consultar su folio. Además siembra dos estudios en la consulta completa del cierre (CU-19) y dos en la completa de
-/// la hoja (CU-20).
+/// la hoja (CU-20), y otros dos en la consulta de las 08:00 del historial (CU-13).
 /// </summary>
 public static class EstudioPrueba
 {
@@ -92,6 +92,7 @@ public static class EstudioPrueba
         await resultados.ExecuteNonQueryAsync();
         await SembrarEstudiosAsync(conexion, (UsuariosPrueba.MedicoDelCierre, HorariosPrueba.FechaDisponibilidad, CierrePrueba.Completa), true);
         await SembrarEstudiosAsync(conexion, (UsuariosPrueba.MedicaDeLaHoja, HorariosPrueba.FechaDisponibilidad, HojaPrueba.Completa), true);
+        await SembrarEstudiosAsync(conexion, (UsuariosPrueba.MedicoDelHistorial, HorariosPrueba.FechaHistorial, "08:00"), true);
     }
 
     /// <summary>Siembra el ultrasonido y, si se piden dos, la radiografía, en la consulta de la cita del médico a esa fecha y hora.</summary>
