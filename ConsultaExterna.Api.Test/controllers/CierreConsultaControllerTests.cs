@@ -34,11 +34,12 @@ public sealed class CierreConsultaControllerTests(FabricaApi fabrica) : IClassFi
         "Cerrada · " + Plan + " · 2027-01-10 · EXP-" + Folio + " · 2026-12-10T15:00:00Z · Atendida",
         Nota + "SUBSECUENTE · " + Valoracion + " · E11.9 PRINCIPAL DEFINITIVO, I10 SECUNDARIO PRESUNTIVO · SIN_CAMBIOS · ORIENTACION · " + Plan +
         " · " + RecetaPrueba.FolioCierre + ": 010.000.1042.00 850 mg ORAL Cada 12 horas 30d x2; 010.000.0429.00 100 mcg INHALADA Cada hora 1d x1 · " +
-        EstudioPrueba.FolioSembrado + " ULTRASONIDO Abdomen superior; " + EstudioPrueba.FolioRadiografia + " RADIOGRAFIA Tórax")]
+        EstudioPrueba.FolioSembrado + " ULTRASONIDO Abdomen superior; " + EstudioPrueba.FolioRadiografia + " RADIOGRAFIA Tórax · " +
+        ReferenciaPrueba.FolioDestinoSembrado + " QUIROFANO " + ReferenciaPrueba.MotivoSembrado)]
     [InlineData(Medico, C.PrimeraVez, "Reposo", null, HttpStatusCode.OK,
         "CERRADA EXP-" + Folio + " 2026-12-10T15:00:00Z",
         "Cerrada · Reposo · - · EXP-" + Folio + " · 2026-12-10T15:00:00Z · Atendida",
-        Nota + "PRIMERA_VEZ · " + Valoracion + " · E11.9 PRINCIPAL DEFINITIVO · sin nota · sin acciones · Reposo · sin receta · sin estudios")]
+        Nota + "PRIMERA_VEZ · " + Valoracion + " · E11.9 PRINCIPAL DEFINITIVO · sin nota · sin acciones · Reposo · sin receta · sin estudios · sin referencias")]
     [InlineData(Medico, C.SinPrincipal, Plan, null, HttpStatusCode.BadRequest, MensajesError.SinDiagnosticoPrincipal, Abierta, NoEnviada)]
     [InlineData(Medico, C.SinPrincipal, " ", null, HttpStatusCode.BadRequest, "El campo planManejo es obligatorio.", Abierta, NoEnviada)]
     [InlineData(Medico, C.Cerrada, Plan, null, HttpStatusCode.BadRequest, MensajesError.ConsultaCerrada,
@@ -107,7 +108,7 @@ public sealed class CierreConsultaControllerTests(FabricaApi fabrica) : IClassFi
 
     /// <summary>
     /// Lo esencial de la nota que recibió Expediente con ese folio, o "no enviada". Revisa además que
-    /// lleve al paciente del cierre, al médico como autor y sin referencias.
+    /// lleve al paciente del cierre y al médico como autor.
     /// </summary>
     private async Task<string> ResumirNotaAsync(string folio)
     {
@@ -121,7 +122,6 @@ public sealed class CierreConsultaControllerTests(FabricaApi fabrica) : IClassFi
             await ConsultasPrueba.ClaveMedicoAsync(fabrica.CadenaConexion, UsuariosPrueba.MedicoDelCierre),
             nota.GetProperty("autorPersonalUuid").GetGuid());
         var contenido = nota.GetProperty("contenido");
-        Assert.Equal(0, contenido.GetProperty("referencias").GetArrayLength());
 
         var signos = contenido.GetProperty("signosVitales");
         var diagnosticos = contenido.GetProperty("diagnosticos").EnumerateArray().Select(diagnostico =>
@@ -144,8 +144,16 @@ public sealed class CierreConsultaControllerTests(FabricaApi fabrica) : IClassFi
             acciones.Count == 0 ? "sin acciones" : string.Join(", ", acciones),
             contenido.GetProperty("planManejo").GetString(),
             ResumirReceta(contenido.GetProperty("receta")),
-            ResumirEstudios(contenido.GetProperty("estudiosSolicitados")));
+            ResumirEstudios(contenido.GetProperty("estudiosSolicitados")),
+            ResumirReferencias(contenido.GetProperty("referencias")));
     }
+
+    /// <summary>"folio DESTINO motivo" de cada referencia de la nota, separadas por "; ", o "sin referencias".</summary>
+    private static string ResumirReferencias(JsonElement referencias) => referencias.GetArrayLength() == 0
+        ? "sin referencias"
+        : string.Join("; ", referencias.EnumerateArray().Select(referencia =>
+            $"{referencia.GetProperty("folioSolicitud").GetString()} {referencia.GetProperty("servicioDestino").GetString()} " +
+            referencia.GetProperty("motivo").GetString()));
 
     /// <summary>"folio TIPO región" de cada estudio de la nota, separados por "; ", o "sin estudios".</summary>
     private static string ResumirEstudios(JsonElement estudios) => estudios.GetArrayLength() == 0

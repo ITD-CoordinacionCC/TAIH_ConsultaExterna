@@ -78,6 +78,9 @@ public static class UsuariosPrueba
     public const string MedicoEstudio = "medico.estudio";
     public const string RecepcionEstudio = "recepcion.estudio";
     public const string RecepcionWebEstudio = "recepcion.web.estudio";
+    public const string MedicoReferencia = "medico.referencia";
+    public const string RecepcionReferencia = "recepcion.referencia";
+    public const string RecepcionWebReferencia = "recepcion.web.referencia";
     public const string RecepcionMedicamentos = "recepcion.medicamentos";
 
     public const string RecepcionWeb = "recepcion.web";
@@ -133,6 +136,8 @@ public static class UsuariosPrueba
     public const string CedulaMedicoReceta = "1000022";
     public const string MedicoDelEstudio = "Iván Quintero Rojas";
     public const string CedulaMedicoEstudio = "1000025";
+    public const string MedicoDeLaReferencia = "Julián Reyes Soto";
+    public const string CedulaMedicoReferencia = "1000026";
 
     private static readonly List<(string Usuario, string Rol, string Nombre)> Usuarios =
     [
@@ -232,6 +237,9 @@ public static class UsuariosPrueba
         (MedicoEstudio, Roles.Medico, MedicoDelEstudio),
         (RecepcionEstudio, Roles.Recepcion, "Ernesto Gálvez Hinojosa"),
         (RecepcionWebEstudio, Roles.Recepcion, "Fernanda Hurtado Ibarra"),
+        (MedicoReferencia, Roles.Medico, MedicoDeLaReferencia),
+        (RecepcionReferencia, Roles.Recepcion, "Gerardo Ibáñez Juárez"),
+        (RecepcionWebReferencia, Roles.Recepcion, "Helena Jiménez Kuri"),
         (RecepcionMedicamentos, Roles.Recepcion, "Fátima Lugo Ríos"),
         (MedicoWebMedicamentos, Roles.Medico, "Gael Ponce Vidal"),
         (RecepcionWebMedicamentos, Roles.Recepcion, "Hilda Cano Ruiz"),
@@ -264,6 +272,7 @@ public static class UsuariosPrueba
         (MedicoIndicadoresTrauma, "1000024", "Traumatología y Ortopedia"),
         (MedicoReceta, CedulaMedicoReceta, "Medicina General"),
         (MedicoEstudio, CedulaMedicoEstudio, "Medicina General"),
+        (MedicoReferencia, CedulaMedicoReferencia, "Medicina General"),
     ];
 
     public static async Task InsertarAsync(NpgsqlConnection conexion)

@@ -35,6 +35,8 @@ public sealed class NotaConsulta
     /// <summary>Los estudios solicitados en la consulta (CU-14), en el orden en que se solicitaron.</summary>
     public List<EstudioNota> Estudios { get; init; } = [];
 
+    public List<ReferenciaNota> Referencias { get; init; } = [];
+
     public bool TienePrincipal => Diagnosticos.Exists(diagnostico => diagnostico.Tipo == TipoDiagnostico.Principal);
 }
 
@@ -48,3 +50,6 @@ public sealed record RecetaNota(string Folio, List<NuevaPartida> Partidas);
 
 /// <summary>Estudio de la nota como lo pide ENV-003: el folio que le dio Imagenología, el tipo y la región.</summary>
 public sealed record EstudioNota(string FolioSolicitud, TipoEstudio TipoEstudio, string RegionAnatomica);
+
+/// <summary>Referencia a otro servicio (CU-18), como copia informativa de la nota: el folio del destino, el destino y el motivo.</summary>
+public sealed record ReferenciaNota(string FolioSolicitud, ServicioDestino ServicioDestino, string Motivo);

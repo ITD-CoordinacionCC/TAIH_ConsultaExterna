@@ -226,6 +226,24 @@ public static class ConsultasPrueba
         return await comando.ExecuteScalarAsync() as string ?? "sin estudios";
     }
 
+    /// <summary>
+    /// Las referencias guardadas de la consulta, como "Destino · motivo · código · Prioridad · folio ·
+    /// folio del destino · referida en UTC", separadas por "; ", o "sin referencias".
+    /// </summary>
+    public static async Task<string> ReferenciasAsync(string cadena, Guid claveConsulta)
+    {
+        await using var conexion = new NpgsqlConnection(cadena);
+        await conexion.OpenAsync();
+        await using var comando = new NpgsqlCommand(
+            "SELECT string_agg(concat_ws(' · ', r.servicio_destino, r.motivo, x.codigo, r.prioridad, r.folio, r.folio_destino, " +
+            "to_char(r.referida_en AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"')), '; ' ORDER BY r.id) " +
+            "FROM referencias r JOIN consultas co ON co.id = r.consulta_id JOIN diagnosticos d ON d.id = r.diagnostico_id " +
+            "JOIN cie10 x ON x.id = d.cie10_id WHERE co.clave = @clave",
+            conexion);
+        comando.Parameters.AddWithValue("clave", claveConsulta);
+        return await comando.ExecuteScalarAsync() as string ?? "sin referencias";
+    }
+
     /// <summary>Clave del estudio con ese folio de Imagenología, o una nueva (que no existe) si no hay ninguno.</summary>
     public static async Task<Guid> ClaveEstudioAsync(string cadena, string folio)
     {

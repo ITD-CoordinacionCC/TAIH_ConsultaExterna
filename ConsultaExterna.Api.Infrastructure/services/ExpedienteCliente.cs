@@ -95,6 +95,7 @@ public sealed class ExpedienteCliente(HttpClient http, ILogger<ExpedienteCliente
                     ? new RecetaContenido(receta.Folio, receta.Partidas.ConvertAll(APartida))
                     : null,
                 EstudiosSolicitados = consulta.Estudios,
+                Referencias = consulta.Referencias,
                 PlanManejo = nota.PlanManejo,
             },
         }));
@@ -174,7 +175,7 @@ public sealed class ExpedienteCliente(HttpClient http, ILogger<ExpedienteCliente
 
         public List<EstudioNota> EstudiosSolicitados { get; init; } = [];
 
-        public List<object> Referencias { get; init; } = [];
+        public List<ReferenciaNota> Referencias { get; init; } = [];
 
         public string PlanManejo { get; init; } = string.Empty;
     }

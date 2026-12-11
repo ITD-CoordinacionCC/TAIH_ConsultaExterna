@@ -38,6 +38,13 @@ public static class MensajesError
     public const string ImagenologiaNoDisponible = "Imagenología no está disponible. Intenta más tarde.";
     public const string EstudioNoEncontrado = "El estudio no existe.";
     public const string EstudioRechazado = "Imagenología rechazó la solicitud: {0}";
+    public const string DiagnosticoAjeno = "El diagnóstico no pertenece a la consulta.";
+    public const string QuirofanoNoDisponible = "Quirófano no está disponible. Intenta más tarde.";
+    public const string PisoHospitalarioNoDisponible = "Piso Hospitalario no está disponible. Intenta más tarde.";
+    public const string UrgenciasNoDisponible = "Urgencias no está disponible. Intenta más tarde.";
+
+    /// <summary><c>{0}</c> es el servicio destino y <c>{1}</c> sus motivos.</summary>
+    public const string ReferenciaRechazada = "{0} rechazó la referencia: {1}";
     public const string ValorNoPermitido = "El campo {0} no tiene un valor permitido.";
     public const string DiastolicaNoMenor = "La tensión arterial diastólica debe ser menor que la sistólica.";
     public const string CitaDeOtroMedico = "La cita es de otro médico.";

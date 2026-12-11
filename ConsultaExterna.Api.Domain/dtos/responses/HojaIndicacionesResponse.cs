@@ -20,6 +20,6 @@ public sealed record HojaIndicacionesResponse(
     /// <summary>Los estudios solicitados (CU-14), en el orden en que se solicitaron.</summary>
     public List<EstudioSolicitadoResponse> EstudiosSolicitados { get; init; } = [];
 
-    /// <summary>Las referencias a otros servicios; las agrega el CU-18, mientras tanto la lista está vacía.</summary>
-    public List<object> Referencias { get; init; } = [];
+    /// <summary>Las referencias a otros servicios (CU-18), en el orden en que se emitieron.</summary>
+    public List<ReferenciaHojaResponse> Referencias { get; init; } = [];
 }

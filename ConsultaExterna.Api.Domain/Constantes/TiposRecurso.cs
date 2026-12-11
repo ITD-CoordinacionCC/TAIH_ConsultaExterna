@@ -22,4 +22,5 @@ public static class TiposRecurso
     public const string Receta = "receta";
     public const string SolicitudEstudio = "solicitudEstudio";
     public const string ResultadoEstudio = "resultadoEstudio";
+    public const string Referencia = "referencia";
 }

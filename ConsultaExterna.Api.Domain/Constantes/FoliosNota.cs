@@ -11,8 +11,16 @@ public static class FoliosNota
     /// <summary>Tipo del folio de la receta (CU-17), como <c>CE-REC-2026-000001</c>.</summary>
     public const string TipoReceta = "REC";
 
-    public static string Crear(int anio, long numero) =>
-        string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{ModuloHospital.Codigo}-{Tipo}-{anio}-{numero:D6}");
+    /// <summary>Tipo del folio de una referencia (CU-18), como <c>CE-REF-2026-000001</c>.</summary>
+    public const string TipoReferencia = "REF";
+
+    public static string Crear(int anio, long numero) => Crear(Tipo, anio, numero);
+
+    /// <summary>Folio de una referencia: su número es de una secuencia propia, porque una consulta puede tener varias.</summary>
+    public static string Referencia(int anio, long numero) => Crear(TipoReferencia, anio, numero);
+
+    private static string Crear(string tipo, int anio, long numero) =>
+        string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{ModuloHospital.Codigo}-{tipo}-{anio}-{numero:D6}");
 
     /// <summary>
     /// Folio de la receta de la consulta: el de su nota con el tipo de receta. Como una consulta tiene

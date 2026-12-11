@@ -13,6 +13,9 @@ public sealed class OpcionesModuloExterno
     public const string Farmacia = "Farmacia";
     public const string Expediente = "Expediente";
     public const string Imagenologia = "Imagenologia";
+    public const string Quirofano = "Quirofano";
+    public const string PisoHospitalario = "PisoHospitalario";
+    public const string Urgencias = "Urgencias";
     public const int MaximoSegundosEspera = 60;
 
     [Required]

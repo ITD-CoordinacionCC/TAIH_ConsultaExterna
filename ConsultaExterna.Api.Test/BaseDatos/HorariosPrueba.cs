@@ -79,6 +79,7 @@ public static class HorariosPrueba
         (UsuariosPrueba.MedicoIndicadoresTraumaNombre, "Consultorio 2", IndicadoresPrueba.SinAtender, new(8, 0), new(9, 0), 30, new(9, 0)),
         (UsuariosPrueba.MedicoDeLaReceta, "Consultorio 10", FechaDisponibilidad, new(10, 0), new(15, 0), 30, new(15, 0)),
         (UsuariosPrueba.MedicoDelEstudio, "Consultorio 1", FechaDisponibilidad, new(12, 0), new(15, 30), 30, new(15, 30)),
+        (UsuariosPrueba.MedicoDeLaReferencia, "Consultorio 2", FechaDisponibilidad, new(12, 0), new(16, 30), 30, new(16, 30)),
     ];
 
     public static async Task InsertarAsync(NpgsqlConnection conexion)
