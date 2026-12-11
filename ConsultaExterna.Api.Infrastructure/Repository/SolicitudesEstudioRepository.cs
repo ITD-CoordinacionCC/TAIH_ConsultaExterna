@@ -16,7 +16,8 @@ public sealed class SolicitudesEstudioRepository : Repository<SolicitudEstudio>,
     private static readonly string Id = ColumnasComunes.Id.Nombre;
 
     private static readonly string ConsultaParaEstudio =
-        $"SELECT ci.{Cita.Columnas.ClavePaciente.Nombre}, u.{Usuario.Columnas.Nombre.Nombre} AS {nameof(Domain.POCOS.ConsultaParaEstudio.NombreMedico)}, " +
+        $"SELECT ci.{Cita.Columnas.ClavePaciente.Nombre}, m.{ColumnasComunes.Clave.Nombre} AS {nameof(Domain.POCOS.ConsultaParaEstudio.ClaveMedico)}, " +
+        $"u.{Usuario.Columnas.Nombre.Nombre} AS {nameof(Domain.POCOS.ConsultaParaEstudio.NombreMedico)}, " +
         $"m.{Medico.Columnas.CedulaProfesional.Nombre} AS {nameof(Domain.POCOS.ConsultaParaEstudio.CedulaMedico)} " +
         $"FROM {Consulta.Tabla} co JOIN {Cita.Tabla} ci ON ci.{Id} = co.{CO.CitaId.Nombre} " +
         $"JOIN {Espacio.Tabla} e ON e.{Id} = ci.{Cita.Columnas.EspacioId.Nombre} " +

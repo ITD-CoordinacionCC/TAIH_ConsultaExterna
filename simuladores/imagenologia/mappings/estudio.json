@@ -1,26 +1,36 @@
 {
   "request": {
     "method": "GET",
-    "urlPathPattern": "/api/externa/v1/solicitudes-estudio/[^/]+",
-    "headers": { "Authorization": { "matches": "Bearer .+" } }
+    "urlPathPattern": "/api/solicitudes/[^/]+"
   },
   "response": {
     "status": 200,
-    "headers": { "Content-Type": "application/json" },
-    "transformers": ["response-template"],
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "transformers": [
+      "response-template"
+    ],
     "jsonBody": {
       "data": {
         "type": "solicitudEstudio",
         "attributes": {
-          "folioSolicitud": "{{request.pathSegments.[4]}}",
-          "estado": "INTERPRETADA",
-          "fechaProgramada": "{{now offset='-2 hours'}}",
-          "fechaRealizacion": "{{now offset='-1 hours'}}",
+          "folioSolicitud": "{{request.pathSegments.[2]}}",
+          "moduloOrigen": "CE",
+          "estado": "INFORMADA",
+          "programacion": {
+            "equipo": "Tomógrafo 1",
+            "sala": "Sala 2",
+            "inicio": "{{now offset='-2 hours'}}"
+          },
+          "realizacion": {
+            "realizadoEn": "{{now offset='-1 hours'}}"
+          },
           "informe": {
-            "hallazgos": "Sin consolidaciones ni derrame pleural",
+            "texto": "Sin consolidaciones ni derrame pleural",
             "conclusion": "Estudio sin alteraciones",
-            "radiologo": { "nombre": "Luis Herrera Soto", "cedulaProfesional": "87654321" },
-            "fechaInterpretacion": "{{now}}"
+            "fechaInforme": "{{now}}",
+            "firmado": true
           }
         }
       }

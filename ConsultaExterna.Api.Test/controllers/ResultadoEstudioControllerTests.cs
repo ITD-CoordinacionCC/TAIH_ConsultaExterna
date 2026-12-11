@@ -20,15 +20,17 @@ public sealed class ResultadoEstudioControllerTests(FabricaApi fabrica) : IClass
     /// de la consulta de los resultados (<see cref="EstudioPrueba"/>), cada uno con la respuesta que
     /// simula <see cref="ImagenologiaFalso"/>, o uno que no existe. Cualquier médico lo consulta. Se
     /// resume como "TIPO región PRIORIDAD folio · ESTADO · programado · realizado · informe", con las
-    /// fechas en UTC y el informe como "hallazgos / conclusión / radiólogo cédula / interpretación".
+    /// fechas en UTC y el informe como "hallazgos / conclusión / interpretación".
     /// Es una consulta: nunca guarda.
     /// </summary>
     [Theory]
     [InlineData(Medico, I.FolioInterpretado, HttpStatusCode.OK,
         "TOMOGRAFIA Cráneo PREFERENTE " + I.FolioInterpretado + " · INTERPRETADA · 2026-12-10T13:00:00Z · 2026-12-10T13:20:00Z · " +
-        I.Hallazgos + " / " + I.Conclusion + " / " + I.Radiologo + " " + I.CedulaRadiologo + " / 2026-12-10T14:00:00Z")]
+        I.Hallazgos + " / " + I.Conclusion + " / 2026-12-10T14:00:00Z")]
     [InlineData(UsuariosPrueba.MedicoReceta, I.FolioProgramado, HttpStatusCode.OK,
         Torax + I.FolioProgramado + " · PROGRAMADA · 2026-12-10T13:00:00Z · sin realizar · sin informe")]
+    [InlineData(Medico, I.FolioRechazado, HttpStatusCode.OK,
+        Torax + I.FolioRechazado + " · RECHAZADA · sin programar · sin realizar · sin informe")]
     [InlineData(Medico, I.FolioPerdido, HttpStatusCode.ServiceUnavailable, MensajesError.ImagenologiaNoDisponible)]
     [InlineData(Medico, I.FallaConError, HttpStatusCode.ServiceUnavailable, MensajesError.ImagenologiaNoDisponible)]
     [InlineData(Medico, I.FallaSinConexion, HttpStatusCode.ServiceUnavailable, MensajesError.ImagenologiaNoDisponible)]
@@ -76,18 +78,18 @@ public sealed class ResultadoEstudioControllerTests(FabricaApi fabrica) : IClass
         Assert.Equal(TiposRecurso.ResultadoEstudio, json.RootElement.GetProperty("data").GetProperty("type").GetString());
         var estudio = ApiCliente.Atributos(json);
         Assert.Equal(claveEstudio, estudio.GetProperty("clave").GetGuid());
+        var programacion = estudio.GetProperty("fechaProgramada");
         var realizacion = estudio.GetProperty("fechaRealizacion");
         var informe = estudio.GetProperty("informe");
         return string.Join(" · ",
             $"{estudio.GetProperty("tipoEstudio").GetString()} {estudio.GetProperty("regionAnatomica").GetString()} " +
             $"{estudio.GetProperty("prioridad").GetString()} {estudio.GetProperty("folioImagenologia").GetString()}",
             estudio.GetProperty("estado").GetString(),
-            Utc(estudio.GetProperty("fechaProgramada")),
+            programacion.ValueKind == JsonValueKind.Null ? "sin programar" : Utc(programacion),
             realizacion.ValueKind == JsonValueKind.Null ? "sin realizar" : Utc(realizacion),
             informe.ValueKind == JsonValueKind.Null
                 ? "sin informe"
                 : $"{informe.GetProperty("hallazgos").GetString()} / {informe.GetProperty("conclusion").GetString()} / " +
-                  $"{informe.GetProperty("nombreRadiologo").GetString()} {informe.GetProperty("cedulaRadiologo").GetString()} / " +
                   Utc(informe.GetProperty("fechaInterpretacion")));
     }
 

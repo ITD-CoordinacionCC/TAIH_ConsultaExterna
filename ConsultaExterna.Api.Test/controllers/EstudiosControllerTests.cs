@@ -33,10 +33,10 @@ public sealed class EstudiosControllerTests(FabricaApi fabrica) : IClassFixture<
     [Theory]
     [InlineData(Medico, E.Completa, Torax, HttpStatusCode.Created, Folio,
         "Radiografia · Tórax · Tos persistente de tres semanas · Preferente · " + Folio + Solicitada,
-        "RADIOGRAFIA · PREFERENTE · Tos persistente de tres semanas" + Solicitada)]
+        "RADIOGRAFIA · URGENTE · Tos persistente de tres semanas")]
     [InlineData(Medico, E.ConEstudio, "TOMOGRAFIA| Cráneo | Cefalea con déficit focal |ORDINARIA", HttpStatusCode.Created, Folio,
         E.EstudioSembrado + "; Tomografia · Cráneo · Cefalea con déficit focal · Ordinaria · " + Folio + Solicitada,
-        "TOMOGRAFIA · ORDINARIA · Cefalea con déficit focal" + Solicitada)]
+        "TOMOGRAFIA · NORMAL · Cefalea con déficit focal")]
     [InlineData(Medico, E.Validacion, "MASTOGRAFIA|Mama izquierda|Nódulo palpable|ORDINARIA", HttpStatusCode.BadRequest,
         "El campo tipoEstudio no tiene un valor permitido.", Sin, NoEnviada)]
     [InlineData(Medico, E.Validacion, "ULTRASONIDO|Cuello|Nódulo tiroideo|URGENTE", HttpStatusCode.BadRequest,
@@ -48,18 +48,18 @@ public sealed class EstudiosControllerTests(FabricaApi fabrica) : IClassFixture<
     [InlineData(Medico, E.Validacion, "|Hombro derecho|Dolor al elevar el brazo|", HttpStatusCode.BadRequest,
         "El campo prioridad es obligatorio. El campo tipoEstudio es obligatorio.", Sin, NoEnviada)]
     [InlineData(Medico, E.Rechazada, "TOMOGRAFIA|" + I.RegionRechazada + "|Sospecha de masa|PREFERENTE", HttpStatusCode.BadRequest,
-        "Imagenología rechazó la solicitud: " + I.MotivoEquipo + "; " + I.MotivoAgenda, Sin,
-        "TOMOGRAFIA · PREFERENTE · Sospecha de masa" + Solicitada)]
+        "Imagenología rechazó la solicitud: " + I.MotivoEquipo, Sin,
+        "TOMOGRAFIA · URGENTE · Sospecha de masa")]
     [InlineData(Medico, E.Fallas, "RADIOGRAFIA|" + I.FallaConError + "|Fractura|ORDINARIA", HttpStatusCode.ServiceUnavailable,
-        MensajesError.ImagenologiaNoDisponible, Sin, "RADIOGRAFIA · ORDINARIA · Fractura" + Solicitada)]
+        MensajesError.ImagenologiaNoDisponible, Sin, "RADIOGRAFIA · NORMAL · Fractura")]
     [InlineData(Medico, E.Fallas, "RADIOGRAFIA|" + I.FallaSinConexion + "|Fractura|ORDINARIA", HttpStatusCode.ServiceUnavailable,
-        MensajesError.ImagenologiaNoDisponible, Sin, "RADIOGRAFIA · ORDINARIA · Fractura" + Solicitada)]
+        MensajesError.ImagenologiaNoDisponible, Sin, "RADIOGRAFIA · NORMAL · Fractura")]
     [InlineData(Medico, E.Fallas, "RADIOGRAFIA|" + I.FallaLenta + "|Fractura|ORDINARIA", HttpStatusCode.ServiceUnavailable,
-        MensajesError.ImagenologiaNoDisponible, Sin, "RADIOGRAFIA · ORDINARIA · Fractura" + Solicitada)]
+        MensajesError.ImagenologiaNoDisponible, Sin, "RADIOGRAFIA · NORMAL · Fractura")]
     [InlineData(Medico, E.Fallas, "RADIOGRAFIA|" + I.FallaInvalida + "|Fractura|ORDINARIA", HttpStatusCode.ServiceUnavailable,
-        MensajesError.ImagenologiaNoDisponible, Sin, "RADIOGRAFIA · ORDINARIA · Fractura" + Solicitada)]
+        MensajesError.ImagenologiaNoDisponible, Sin, "RADIOGRAFIA · NORMAL · Fractura")]
     [InlineData(Medico, E.Fallas, "RADIOGRAFIA|" + I.FallaNula + "|Fractura|ORDINARIA", HttpStatusCode.ServiceUnavailable,
-        MensajesError.ImagenologiaNoDisponible, Sin, "RADIOGRAFIA · ORDINARIA · Fractura" + Solicitada)]
+        MensajesError.ImagenologiaNoDisponible, Sin, "RADIOGRAFIA · NORMAL · Fractura")]
     [InlineData(Medico, E.Cerrada, "RADIOGRAFIA|Rodilla izquierda|Gonalgia|ORDINARIA", HttpStatusCode.BadRequest,
         MensajesError.ConsultaCerrada, Sin, NoEnviada)]
     [InlineData(Medico, ClavesConsulta.DeOtroMedico, "RADIOGRAFIA|Tobillo derecho|Esguince|ORDINARIA", HttpStatusCode.BadRequest,
@@ -129,9 +129,10 @@ public sealed class EstudiosControllerTests(FabricaApi fabrica) : IClassFixture<
     }
 
     /// <summary>
-    /// "TIPO · PRIORIDAD · justificación · solicitud en UTC" de la solicitud que recibió Imagenología con
-    /// esa región, o "no enviada". Revisa además el servicio de origen, el paciente, el médico, su cédula
-    /// y que la clave sea la que respondió la API.
+    /// "ESTUDIO · PRIORIDAD · justificación" de la solicitud que recibió Imagenología con esa región, o
+    /// "no enviada". Revisa además el módulo de origen, el paciente, que haya médico, que las
+    /// indicaciones lleven la región, la justificación, el médico y su cédula, y que la clave de origen
+    /// sea la que respondió la API y también el folio de referencia.
     /// </summary>
     private static string ResumirEnviada(string region, Guid? clave)
     {
@@ -140,14 +141,20 @@ public sealed class EstudiosControllerTests(FabricaApi fabrica) : IClassFixture<
             return NoEnviada;
         }
 
-        Assert.Equal(ModuloHospital.ServicioOrigen, solicitud.GetProperty("servicioOrigen").GetString());
-        Assert.Equal(Guid.Parse(PacientesPrueba.ClaveEstudio), solicitud.GetProperty("clavePaciente").GetGuid());
-        Assert.Equal(UsuariosPrueba.MedicoDelEstudio, solicitud.GetProperty("medico").GetProperty("nombre").GetString());
-        Assert.Equal(UsuariosPrueba.CedulaMedicoEstudio, solicitud.GetProperty("medico").GetProperty("cedulaProfesional").GetString());
-        Assert.True(clave is null || clave == solicitud.GetProperty("clave").GetGuid());
+        var claveOrigen = solicitud.GetProperty("claveOrigen").GetGuid();
+        Assert.Equal(ModuloHospital.Codigo, solicitud.GetProperty("moduloOrigen").GetString());
+        Assert.Equal(Guid.Parse(PacientesPrueba.ClaveEstudio), solicitud.GetProperty("pacienteUuid").GetGuid());
+        Assert.NotEqual(Guid.Empty, solicitud.GetProperty("medicoSolicitanteUuid").GetGuid());
+        Assert.Equal(claveOrigen.ToString(), solicitud.GetProperty("folioReferencia").GetString());
+        Assert.True(clave is null || clave == claveOrigen);
+        var indicaciones = solicitud.GetProperty("indicaciones").GetString()!;
+        var inicio = region + ": ";
+        var fin = $". Solicita {UsuariosPrueba.MedicoDelEstudio}, cédula {UsuariosPrueba.CedulaMedicoEstudio}.";
+        Assert.StartsWith(inicio, indicaciones);
+        Assert.EndsWith(fin, indicaciones);
         return string.Join(" · ",
-            solicitud.GetProperty("tipoEstudio").GetString(),
+            solicitud.GetProperty("estudio").GetString(),
             solicitud.GetProperty("prioridad").GetString(),
-            solicitud.GetProperty("justificacionClinica").GetString()) + " · " + solicitud.GetProperty("fechaSolicitud").GetString();
+            indicaciones[inicio.Length..^fin.Length]);
     }
 }

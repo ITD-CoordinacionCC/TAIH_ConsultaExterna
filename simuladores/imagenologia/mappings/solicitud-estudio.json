@@ -1,27 +1,43 @@
 {
   "request": {
     "method": "POST",
-    "urlPath": "/api/externa/v1/solicitudes-estudio",
-    "headers": { "Authorization": { "matches": "Bearer .+" } },
+    "urlPath": "/api/solicitudes",
     "bodyPatterns": [
-      { "matchesJsonPath": "$[?(@.servicioOrigen == 'CONSULTA_EXTERNA')]" },
-      { "matchesJsonPath": "$.clave" },
-      { "matchesJsonPath": "$.clavePaciente" },
-      { "matchesJsonPath": "$.tipoEstudio" },
-      { "matchesJsonPath": "$.medico.cedulaProfesional" }
+      {
+        "matchesJsonPath": "$.data[?(@.type == 'solicitudEstudio')]"
+      },
+      {
+        "matchesJsonPath": "$.data.attributes[?(@.moduloOrigen == 'CE')]"
+      },
+      {
+        "matchesJsonPath": "$.data.attributes.claveOrigen"
+      },
+      {
+        "matchesJsonPath": "$.data.attributes.pacienteUuid"
+      },
+      {
+        "matchesJsonPath": "$.data.attributes.estudio"
+      },
+      {
+        "matchesJsonPath": "$.data.attributes.medicoSolicitanteUuid"
+      }
     ]
   },
   "response": {
     "status": 201,
-    "headers": { "Content-Type": "application/json" },
-    "transformers": ["response-template"],
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "transformers": [
+      "response-template"
+    ],
     "jsonBody": {
       "data": {
         "type": "solicitudEstudio",
         "attributes": {
+          "solicitudId": "{{randomValue type='UUID'}}",
           "folioSolicitud": "IMG-SOL-{{randomValue length=6 type='NUMERIC'}}",
-          "estado": "SOLICITADA",
-          "fechaSolicitud": "{{jsonPath request.body '$.fechaSolicitud'}}"
+          "estado": "SOLICITADA"
         }
       }
     }

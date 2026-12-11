@@ -20,6 +20,8 @@ public static class TextoEstudio
         ["REALIZADA"] = "Realizado",
         ["INTERPRETADA"] = "Interpretado",
         ["CANCELADA"] = "Cancelado",
+        ["EN_SALA"] = "En sala",
+        ["RECHAZADA"] = "Rechazado por Imagenología",
     };
 
     /// <summary>"Radiografía de Tórax".</summary>
