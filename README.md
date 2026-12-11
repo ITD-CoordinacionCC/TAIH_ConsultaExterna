@@ -32,10 +32,13 @@ Tiene su propia API, su propia base de datos (principal y réplica) y su propia 
    `|`. Los usuarios de `USUARIOS_INICIALES` se crean solo la primera vez, con el volumen vacío;
    los médicos llevan además su cédula profesional y su especialidad. Las especialidades y los
    consultorios los carga `database/scripts/003-catalogos.sql`. Con `DATOS_DEMO=true`, la base
-   arranca además con datos de demostración (`database/demo/datos-demo.sql`): horarios de hoy y
-   mañana para cada médico, y citas del paciente vigente del simulador de Trabajo Social, una en
-   espera y otra agendada hoy y otra agendada mañana. Sirven solo para probar la interfaz en
-   desarrollo. Con `COMPOSE_PROFILES=simuladores`
+   arranca además con datos de demostración (`database/demo/datos-demo.sql`): horarios de cada
+   médico desde hace 7 días hasta dentro de 7, y citas de los seis pacientes vigentes del simulador
+   de Trabajo Social con el primer médico. Hay consultas pasadas cerradas, con diagnósticos, nota
+   de evolución, acciones preventivas, receta, estudios y referencias, para el historial y los
+   indicadores. Hoy hay citas en todos los estados: en espera, en consulta (con su consulta abierta),
+   atendida, agendada y cancelada. También hay citas agendadas para mañana y los días siguientes.
+   Sirven solo para probar la interfaz en desarrollo. Con `COMPOSE_PROFILES=simuladores`
    se levantan también los simuladores de los otros módulos (ver [Otros módulos](#otros-módulos-y-simuladores)).
 2. Publica y levanta los contenedores:
 
@@ -113,10 +116,12 @@ Consulta Externa consume las API externas de otros módulos según los contratos
   (`wiremock/wiremock:3.13.2`) que responde según el contrato. Los simuladores se levantan con
   `COMPOSE_PROFILES=simuladores` en `.env`. Cuando el módulo real esté disponible, solo cambia su
   URL en `.env` y se borra su simulador.
-- El simulador de Trabajo Social (`http://simulador-trabajo-social:8080/`) conoce a dos
+- El simulador de Trabajo Social (`http://simulador-trabajo-social:8080/`) conoce a estos
   pacientes, que se buscan por su CURP o por su clave: `PEGJ800101HDGRRN09`
   (`019b0a3c-5d2e-7f10-8a4b-3c2d1e0f9a87`), con vigencia, y `LOXA750315MDGPXN04`
-  (`019b0a3c-6a11-7c22-9b3d-4e5f60718293`), sin vigencia. Cualquier otro responde 404.
+  (`019b0a3c-6a11-7c22-9b3d-4e5f60718293`), sin vigencia. Los cinco vigentes de los datos de
+  demostración están en `paciente-demo-*.json`: `SORM920415MDGTMR05`, `HELR650923HDGRNB02`,
+  `MADL011202MDGRZCA3`, `CAOL580330HDGSRS01` y `REMS870719MDGYNF04`. Cualquier otro responde 404.
 - El simulador de Farmacia (`http://simulador-farmacia:8080/`) encuentra Paracetamol (al buscar
   un texto que contenga "parac"), con existencia, y Metformina ("metf"), sin existencia. Cualquier
   otra búsqueda regresa una lista vacía. Sigue el JSON supuesto de ENV-004, que Farmacia aún no
