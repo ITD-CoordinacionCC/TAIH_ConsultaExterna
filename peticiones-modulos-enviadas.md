@@ -752,20 +752,22 @@ Aplican a todas las peticiones de abajo, salvo que el otro equipo acuerde algo d
     `RECIBIDA` o `RECHAZADA`). Ningún caso de uso de Consulta Externa lo necesita por ahora.
   - **Pendientes por resolver:**
     - Mandar a Urgencias el cuerpo completo de la petición.
-    - En su código, `diagnostico` es texto, mientras que nuestra propuesta lo manda como objeto
-      con `codigoCie10` y `descripcion`.
+    - ~~En su código, `diagnostico` es texto, mientras que nuestra propuesta lo manda como objeto
+      con `codigoCie10` y `descripcion`.~~ Resuelto (2026-12-11): Urgencias lo recibe como objeto y
+      Consulta Externa lo manda así, dentro de `data.attributes`.
     - ~~En su código, la respuesta sale sin `data`/`attributes` y con `fecha` en lugar de
-      `fechaSolicitud`.~~ Resuelto del lado de Consulta Externa: el cliente lee la respuesta como
-      la implementó Urgencias (`folioSolicitud`, `estado` y `fecha` en la raíz).
+      `fechaSolicitud`.~~ Resuelto (2026-12-11): Urgencias responde en `data.attributes` con
+      `fechaSolicitud`, y Consulta Externa la lee como la de los demás destinos.
     - Los médicos de Consulta Externa no tienen hoy un `personalUuid`.
-    - Mientras se resuelven, Consulta Externa manda el diagnóstico como "código descripción"
-      (`K80.1 Cálculo de la vesícula biliar con colecistitis`), la clave pública del médico en
+    - Mientras se resuelven, Consulta Externa manda la clave pública del médico en
       `personalUuid`, y `URGENTE` para lo urgente y `NORMAL` para lo ordinario y lo preferente.
   - **Prueba con el módulo real (2026-12-10):** con el stack de Urgencias en la misma máquina
     (`URGENCIAS_URL=http://host.docker.internal:5111/`) y la llave común en su `Jwt__SigningKey`,
     Urgencias recibió la referencia (201, folio `URG-REF-20261210-...`) y su
     `GET /api/externa/v1/referencias/{folio}` la muestra con el folio, el paciente, el diagnóstico y
-    la prioridad que envió Consulta Externa.
+    la prioridad que envió Consulta Externa. El 2026-12-11, con el cambio de Urgencias a
+    `data.attributes` y el diagnóstico como objeto, la referencia volvió a responder 201
+    (`URG-REF-20261211-...`) y su `GET` muestra el diagnóstico "código descripción".
 
 ## ENV-011 · Cuenta de servicio de Consulta Externa en Seguridad Informática
 

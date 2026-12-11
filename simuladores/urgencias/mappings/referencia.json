@@ -9,19 +9,22 @@
     },
     "bodyPatterns": [
       {
-        "matchesJsonPath": "$[?(@.moduloOrigen == 'CE')]"
+        "matchesJsonPath": "$.data[?(@.type == 'referencia')]"
       },
       {
-        "matchesJsonPath": "$.folioReferencia"
+        "matchesJsonPath": "$.data.attributes[?(@.moduloOrigen == 'CE')]"
       },
       {
-        "matchesJsonPath": "$.pacienteUuid"
+        "matchesJsonPath": "$.data.attributes.folioReferencia"
       },
       {
-        "matchesJsonPath": "$.diagnostico"
+        "matchesJsonPath": "$.data.attributes.pacienteUuid"
       },
       {
-        "matchesJsonPath": "$.personalUuid"
+        "matchesJsonPath": "$.data.attributes.diagnostico.codigoCie10"
+      },
+      {
+        "matchesJsonPath": "$.data.attributes.personalUuid"
       }
     ]
   },
@@ -34,9 +37,14 @@
       "response-template"
     ],
     "jsonBody": {
-      "folioSolicitud": "URG-REF-{{randomValue length=6 type='NUMERIC'}}",
-      "estado": "SOLICITADA",
-      "fecha": "{{now format='yyyy-MM-dd\\'T\\'HH:mm:ss'}}"
+      "data": {
+        "type": "referencia",
+        "attributes": {
+          "folioSolicitud": "URG-REF-{{randomValue length=6 type='NUMERIC'}}",
+          "estado": "SOLICITADA",
+          "fechaSolicitud": "{{now format='yyyy-MM-dd\\'T\\'HH:mm:ss'}}"
+        }
+      }
     }
   }
 }
