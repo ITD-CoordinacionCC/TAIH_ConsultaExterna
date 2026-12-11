@@ -1,0 +1,69 @@
+{
+  "mappings": [
+    {
+      "request": {
+        "method": "GET",
+        "urlPath": "/api/externa/v1/pacientes",
+        "queryParameters": {
+          "curp": {
+            "equalTo": "REMS870719MDGYNF04"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "data": {
+            "type": "paciente",
+            "attributes": {
+              "clave": "019b0a3c-6a14-7b25-8c36-4d5e6f708196",
+              "curp": "REMS870719MDGYNF04",
+              "nombre": "Sofía",
+              "primerApellido": "Reyes",
+              "segundoApellido": "Méndez",
+              "fechaNacimiento": "1987-07-19",
+              "sexo": "MUJER",
+              "vigenciaDerechos": {
+                "vigente": true,
+                "vigenteHasta": "2027-06-30"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "urlPath": "/api/externa/v1/pacientes/019b0a3c-6a14-7b25-8c36-4d5e6f708196"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "data": {
+            "type": "paciente",
+            "attributes": {
+              "clave": "019b0a3c-6a14-7b25-8c36-4d5e6f708196",
+              "curp": "REMS870719MDGYNF04",
+              "nombre": "Sofía",
+              "primerApellido": "Reyes",
+              "segundoApellido": "Méndez",
+              "fechaNacimiento": "1987-07-19",
+              "sexo": "MUJER",
+              "vigenciaDerechos": {
+                "vigente": true,
+                "vigenteHasta": "2027-06-30"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
