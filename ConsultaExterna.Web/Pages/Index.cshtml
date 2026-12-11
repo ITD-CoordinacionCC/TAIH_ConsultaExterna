@@ -4,5 +4,8 @@
     ViewData["Title"] = "Inicio";
 }
 
-<h1 class="h3">Bienvenido, @Model.Nombre</h1>
-<p class="text-body-secondary">Rol: @Model.Rol</p>
+<h1 class="h3 mb-3">Bienvenido, @Model.Nombre</h1>
+<p class="mb-1">
+    <span class="badge text-bg-primary fs-6">@Model.Rol</span>
+</p>
+<p class="text-body-secondary mb-0">Elige una opción del menú para comenzar.</p>
