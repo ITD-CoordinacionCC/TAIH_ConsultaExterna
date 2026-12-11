@@ -39,6 +39,8 @@ public static class MensajesError
     public const string EstudioNoEncontrado = "El estudio no existe.";
     public const string EstudioRechazado = "Imagenología rechazó la solicitud: {0}";
     public const string DiagnosticoAjeno = "El diagnóstico no pertenece a la consulta.";
+    public const string CirugiaRequerida = "Para referir a Quirófano captura los datos de la cirugía.";
+    public const string SangreIncompleta = "Si la cirugía requiere sangre, indica el componente y las unidades.";
     public const string QuirofanoNoDisponible = "Quirófano no está disponible. Intenta más tarde.";
     public const string PisoHospitalarioNoDisponible = "Piso Hospitalario no está disponible. Intenta más tarde.";
     public const string UrgenciasNoDisponible = "Urgencias no está disponible. Intenta más tarde.";

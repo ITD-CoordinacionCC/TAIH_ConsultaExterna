@@ -20,6 +20,9 @@ public class FabricaApi : WebApplicationFactory<Program>, IAsyncLifetime
 
     public FakeTimeProvider Reloj { get; } = new(Ahora);
 
+    /// <summary>Cómo responde el catálogo de Quirófano en esta API; lo cambia la prueba del catálogo.</summary>
+    public CatalogoQuirofano CatalogoQuirofano { get; } = new();
+
     /// <summary>Cadena de la base exclusiva de estas pruebas, para revisar qué se guardó.</summary>
     public string CadenaConexion { get; private set; } = string.Empty;
 
@@ -47,7 +50,7 @@ public class FabricaApi : WebApplicationFactory<Program>, IAsyncLifetime
             ["Modulos:Expediente:TimeoutSegundos"] = "1",
             ["Modulos:Imagenologia:Url"] = ImagenologiaFalso.Url,
             ["Modulos:Imagenologia:TimeoutSegundos"] = "1",
-            ["Modulos:Quirofano:Url"] = ReferenciasFalso.UrlQuirofano,
+            ["Modulos:Quirofano:Url"] = QuirofanoFalso.Url,
             ["Modulos:Quirofano:TimeoutSegundos"] = "1",
             ["Modulos:PisoHospitalario:Url"] = ReferenciasFalso.UrlPisoHospitalario,
             ["Modulos:PisoHospitalario:TimeoutSegundos"] = "1",
@@ -73,7 +76,7 @@ public class FabricaApi : WebApplicationFactory<Program>, IAsyncLifetime
             servicios.AddHttpClient(nameof(IImagenologiaCliente))
                 .ConfigurePrimaryHttpMessageHandler(() => new ImagenologiaFalso());
             servicios.AddHttpClient(nameof(IQuirofanoCliente))
-                .ConfigurePrimaryHttpMessageHandler(() => new ReferenciasFalso(ReferenciasFalso.PrefijoQuirofano));
+                .ConfigurePrimaryHttpMessageHandler(() => new QuirofanoFalso(CatalogoQuirofano));
             servicios.AddHttpClient(nameof(IPisoHospitalarioCliente))
                 .ConfigurePrimaryHttpMessageHandler(() => new ReferenciasFalso(ReferenciasFalso.PrefijoPisoHospitalario));
             servicios.AddHttpClient(nameof(IUrgenciasCliente))

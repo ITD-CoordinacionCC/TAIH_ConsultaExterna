@@ -17,7 +17,8 @@ internal sealed record DestinoHttp(string Nombre, string NoDisponible);
 /// <summary>
 /// Envío de una referencia a su servicio destino, común a ENV-002, ENV-008, ENV-009 y ENV-010: todos
 /// responden 201 con el folio de la solicitud en <c>data.attributes.folioSolicitud</c> (o 200 con el
-/// mismo folio si ya la tenían) y 400 con <c>{ "errors": [ "..." ] }</c> si la rechazan. Sin
+/// mismo folio si ya la tenían) y 400 con sus motivos en <c>errors</c>: textos (<c>[ "..." ]</c>) o, con el
+/// formato del contrato del hospital que usa Quirófano, objetos con su <c>detail</c>. Sin
 /// respuesta, con otro código de error, fuera de tiempo o con un cuerpo que no sigue el contrato, el
 /// destino no está disponible.
 /// </summary>
@@ -27,7 +28,7 @@ internal sealed class EnvioReferencia(HttpClient http, ILogger logger, DestinoHt
     private const string SeparadorMotivos = "; ";
 
     /// <summary>camelCase y catálogos como <c>PISO_HOSPITALARIO</c>. Un <c>null</c> donde el contrato no lo permite, o un campo que falta, es un cuerpo inválido.</summary>
-    private static readonly JsonSerializerOptions Opciones = new(JsonSerializerDefaults.Web)
+    internal static readonly JsonSerializerOptions Opciones = new(JsonSerializerDefaults.Web)
     {
         Converters = { new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseUpper) },
         RespectNullableAnnotations = true,
@@ -44,7 +45,7 @@ internal sealed class EnvioReferencia(HttpClient http, ILogger logger, DestinoHt
                 var errores = await LeerCuerpoAsync<RespuestaErrores>(respuesta, cancellationToken);
                 return Resultado<string>.Fallo(
                     TipoFalla.Validacion,
-                    [string.Format(CultureInfo.InvariantCulture, MensajesError.ReferenciaRechazada, destino.Nombre, string.Join(SeparadorMotivos, errores.Errors))]);
+                    [string.Format(CultureInfo.InvariantCulture, MensajesError.ReferenciaRechazada, destino.Nombre, string.Join(SeparadorMotivos, errores.Errors.ConvertAll(Motivo)))]);
             }
 
             respuesta.EnsureSuccessStatusCode();
@@ -72,6 +73,10 @@ internal sealed class EnvioReferencia(HttpClient http, ILogger logger, DestinoHt
         new MedicoQueRefiere(referencia.Consulta.NombreMedico, referencia.Consulta.CedulaMedico),
         referencia.ReferidaEn.UtcDateTime);
 
+    /// <summary>Un motivo del rechazo: el texto, o el <c>detail</c> de un error con el formato del contrato del hospital.</summary>
+    private static string? Motivo(JsonElement error) =>
+        error.ValueKind == JsonValueKind.Object ? error.GetProperty("detail").GetString() : error.GetString();
+
     private static async Task<T> LeerCuerpoAsync<T>(HttpResponseMessage respuesta, CancellationToken cancellationToken) =>
         await respuesta.Content.ReadFromJsonAsync<T>(Opciones, cancellationToken)
             ?? throw new JsonException("El servicio destino respondió con un cuerpo nulo.");
@@ -97,5 +102,5 @@ internal sealed class EnvioReferencia(HttpClient http, ILogger logger, DestinoHt
 
     private sealed record ReferenciaRegistrada(string FolioSolicitud);
 
-    private sealed record RespuestaErrores(List<string> Errors);
+    private sealed record RespuestaErrores(List<JsonElement> Errors);
 }

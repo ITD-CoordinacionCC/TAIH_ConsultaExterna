@@ -22,6 +22,7 @@ public static class RutasApi
     public const string Medicamentos = Interna + "/medicamentos";
     public const string Consultas = Interna + "/consultas";
     public const string Estudios = Interna + "/estudios";
+    public const string ProcedimientosQuirurgicos = Interna + "/procedimientos-quirurgicos";
     public const string Cie10 = Interna + "/cie10";
     public const string HistorialPaciente = Pacientes + "/{clavePaciente:guid}/consultas";
 

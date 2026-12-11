@@ -6,16 +6,15 @@ using System.Text.Json;
 namespace ConsultaExterna.Api.Test.Helpers;
 
 /// <summary>
-/// Sustituye a los servicios destino de las referencias (CU-18) y responde según su contrato: ENV-008
-/// (Quirófano), ENV-009 (Piso Hospitalario), ENV-010 (Urgencias) y ENV-002 (Trabajo Social, por medio de
-/// <see cref="TrabajoSocialFalso"/>). El motivo decide la respuesta, incluidas las fallas, y se guarda la
+/// Sustituye a los servicios destino de las referencias (CU-18) y responde según su contrato: ENV-009
+/// (Piso Hospitalario), ENV-010 (Urgencias) y ENV-002 (Trabajo Social, por medio de
+/// <see cref="TrabajoSocialFalso"/>). Quirófano tiene su propio falso (<see cref="QuirofanoFalso"/>). El motivo decide la respuesta, incluidas las fallas, y se guarda la
 /// última referencia recibida por cada destino y motivo para revisar qué se envió. El folio es el
 /// prefijo del destino con los últimos doce caracteres de la clave (o, en Urgencias, del folio de
 /// Consulta Externa) sin guiones. Sin el token de servicio de Consulta Externa responde 401.
 /// </summary>
 public sealed class ReferenciasFalso(string prefijo) : HttpMessageHandler
 {
-    public const string UrlQuirofano = "http://quirofano.pruebas/";
     public const string UrlPisoHospitalario = "http://piso-hospitalario.pruebas/";
     public const string UrlUrgencias = "http://urgencias.pruebas/";
 
@@ -69,7 +68,7 @@ public sealed class ReferenciasFalso(string prefijo) : HttpMessageHandler
             : new HttpResponseMessage(HttpStatusCode.Unauthorized);
 
     /// <summary>La respuesta fallida que corresponde al motivo, o nula si el motivo no es de una falla.</summary>
-    private static async Task<HttpResponseMessage?> FallaAsync(string motivo, CancellationToken cancellationToken)
+    public static async Task<HttpResponseMessage?> FallaAsync(string motivo, CancellationToken cancellationToken)
     {
         if (motivo == FallaSinConexion)
         {
