@@ -584,10 +584,76 @@ Aplican a todas las peticiones de abajo, salvo que el otro equipo acuerde algo d
     }
     ```
   - Errores: 400 si faltan datos.
-- **Estado:** Borrador
+- **Estado:** Aceptada
 - **Fecha de envío:**
-- **Respuesta del otro equipo:**
+- **Respuesta del otro equipo:** Quirófano publicó el contrato como su REC-001: el cuerpo va en
+  `data.attributes`, el procedimiento sale de su catálogo y la solicitud lleva el tipo de cirugía y
+  la sangre que requiere. Mientras Seguridad Informática no publique la autenticación común, acepta
+  de forma provisional el token HS256 de Consulta Externa (emisor `hospital-seguridad`, audiencia
+  `hospital-api`, un solo `modulo` = `CE` y `rol` = `SERVICIO`), firmado con la llave común que cada
+  equipo guarda en su `.env`. Nota de Quirófano: `pacienteUuid` es la clave del paciente en
+  Expediente Clínico.
 - **Contrato acordado:**
+  - `GET /api/externa/v1/procedimientos`: el catálogo, para que el médico elija el procedimiento.
+    ```json
+    {
+      "data": {
+        "type": "procedimientos",
+        "attributes": [
+          { "claveProcedimiento": "PRC-001", "nombre": "Apendicectomía", "especialidad": "CIRUGIA_GENERAL", "duracionMinutos": 60 }
+        ]
+      }
+    }
+    ```
+  - `POST /api/externa/v1/solicitudes-cirugia`:
+    ```json
+    {
+      "data": {
+        "type": "solicitudCirugia",
+        "attributes": {
+          "moduloOrigen": "CE",
+          "folioReferencia": "CE-REF-2026-000045",
+          "claveOrigen": "019b0a44-5e6f-7071-8283-9d0e1f2a3b4c",
+          "pacienteUuid": "019b0a3c-5d2e-7f10-8a4b-3c2d1e0f9a87",
+          "medicoSolicitanteUuid": null,
+          "claveProcedimiento": "PRC-002",
+          "diagnostico": "Cálculo de la vesícula biliar con colecistitis",
+          "cie10": "K80.1",
+          "tipoCirugia": "ELECTIVA",
+          "edadPaciente": null,
+          "pacienteEmbarazada": null,
+          "requiereSangre": true,
+          "componenteSangre": "ERITROCITOS",
+          "unidadesSangre": 2,
+          "sangreEstabilizacion": []
+        }
+      }
+    }
+    ```
+    - `claveOrigen` es la clave de la referencia: un reenvío responde 200 con el mismo folio.
+    - `tipoCirugia`: `ELECTIVA`, `URGENTE` o `EMERGENCIA`. `componenteSangre`: `ERITROCITOS`,
+      `PLASMA_FRESCO_CONGELADO`, `PLAQUETAS` o `CRIOPRECIPITADO`, con `unidadesSangre` de 1 a 20;
+      ambos son obligatorios si `requiereSangre` es `true`.
+    - Consulta Externa no tiene el `personalUuid` del médico, la edad ni el embarazo de la
+      paciente: viajan como `null`, que el contrato admite.
+  - Respuesta 201 (200 en un reenvío):
+    ```json
+    {
+      "data": {
+        "type": "solicitudCirugia",
+        "attributes": {
+          "folioSolicitud": "QX-SOL-2026-000001",
+          "estado": "SOLICITADA",
+          "fechaSolicitud": "2026-12-10T09:00:02",
+          "avisos": []
+        }
+      }
+    }
+    ```
+  - Errores: 400 con `{ "errors": [ { "code", "title", "detail", "status" } ] }` (Consulta
+    Externa muestra cada `detail`), 401 sin token válido, 403 si el token trae otro módulo.
+  - Pendiente: `pacienteUuid` lleva la clave del paciente que Consulta Externa obtiene de Trabajo
+    Social (ENV-001); debe ser la de Expediente Clínico (ENV-003) cuando ese módulo la comparta.
 
 ## ENV-009 · Recibir una solicitud de hospitalización
 

@@ -4,11 +4,14 @@
     "urlPath": "/api/externa/v1/solicitudes-cirugia",
     "headers": { "Authorization": { "matches": "Bearer .+" } },
     "bodyPatterns": [
-      { "matchesJsonPath": "$[?(@.servicioOrigen == 'CONSULTA_EXTERNA')]" },
-      { "matchesJsonPath": "$.clave" },
-      { "matchesJsonPath": "$.clavePaciente" },
-      { "matchesJsonPath": "$.diagnostico.codigoCie10" },
-      { "matchesJsonPath": "$.medico.cedulaProfesional" }
+      { "matchesJsonPath": "$.data[?(@.type == 'solicitudCirugia')]" },
+      { "matchesJsonPath": "$.data.attributes[?(@.moduloOrigen == 'CE')]" },
+      { "matchesJsonPath": "$.data.attributes.folioReferencia" },
+      { "matchesJsonPath": "$.data.attributes.claveOrigen" },
+      { "matchesJsonPath": "$.data.attributes.pacienteUuid" },
+      { "matchesJsonPath": "$.data.attributes.claveProcedimiento" },
+      { "matchesJsonPath": "$.data.attributes.cie10" },
+      { "matchesJsonPath": "$.data.attributes.tipoCirugia" }
     ]
   },
   "response": {
@@ -21,7 +24,8 @@
         "attributes": {
           "folioSolicitud": "QX-SOL-{{randomValue length=6 type='NUMERIC'}}",
           "estado": "SOLICITADA",
-          "fechaSolicitud": "{{jsonPath request.body '$.fechaReferencia'}}"
+          "fechaSolicitud": "{{now format='yyyy-MM-dd\\'T\\'HH:mm:ss'}}",
+          "avisos": []
         }
       }
     }
