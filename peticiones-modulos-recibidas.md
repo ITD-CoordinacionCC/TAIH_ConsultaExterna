@@ -189,4 +189,4 @@ Copiar esta plantilla para cada petición nueva:
     ya pasó; 401 sin token o con un token inválido; 403 si el token no es de una cuenta de servicio;
     404 si el folio no existe; 409 si el módulo ya mandó una solicitud con ese `folioReferencia`.
 - **Issue:** #76
-- **PR:** #
+- **PR:** #77
