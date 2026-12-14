@@ -122,3 +122,71 @@ Copiar esta plantilla para cada petición nueva:
 - **Contrato acordado:**
 - **Issue:** #
 - **PR:** #
+
+## REC-003 · Solicitar la cita de seguimiento después del alta
+
+- **Módulo solicitante:** Piso Hospitalario
+- **Contacto del otro equipo:**
+- **Tipo:** Endpoint de API externa
+- **Qué necesitan y para qué:** pedir a Consulta Externa la cita de seguimiento de un paciente
+  dado de alta (su CU 47) y consultar después si ya quedó y cuándo es. Les basta con que la
+  solicitud le aparezca a recepción para agendarla y que el GET regrese la fecha cuando ya quede.
+- **Contrato propuesto por ellos:**
+  - `POST /api/solicitudes-cita` con el token de su cuenta de servicio (rol `SERVICIO`) y el cuerpo
+    `{ "data": { "type": "solicitudCita", "attributes": { "moduloOrigen", "folioReferencia",
+    "pacienteUuid", "medicoSolicitanteUuid", "especialidad", "fechaSugerida", "motivo" } } }`.
+    Respuesta 201 con `folioSolicitud` (`CE-SC-2026-000001`) y `estado` (`SOLICITADA`).
+  - `GET /api/solicitudes-cita/{folio}`: 200 con `estado` y `fechaCita`
+    (`2026-12-21T10:30:00`). Estados: `SOLICITADA`, `PROGRAMADA` o `RECHAZADA`.
+  - La especialidad usa los nombres del catálogo de Consulta Externa.
+- **Estado:** Aceptada
+- **Fecha de recepción:** 2026-12-13
+- **Decisión del equipo y motivo:** aceptada el 2026-12-13, con estos ajustes:
+  - La ruta sigue la API externa versionada del módulo, `/api/externa/v1/`, como en REC-001.
+  - Los errores usan el formato de todo el módulo, `{ "errors": [ "..." ] }`.
+  - `pacienteUuid` es la clave del paciente en Trabajo Social, como en REC-001, porque al agendar
+    Consulta Externa confirma con Trabajo Social la vigencia de derechos con esa clave.
+  - `medicoSolicitanteUuid` se acepta, pero no se guarda: ningún caso de uso lo usa.
+  - No hay rechazo de solicitudes: los estados son `SOLICITADA` y `PROGRAMADA`. Si la cita se
+    cancela, la solicitud vuelve a `SOLICITADA` y reaparece a recepción; si se reprograma, el GET
+    regresa la nueva fecha.
+- **Contrato acordado:**
+  - Endpoint: `POST /api/externa/v1/solicitudes-cita`, con el token de una cuenta de servicio (rol
+    `SERVICIO`) en `Authorization: Bearer`.
+    ```json
+    {
+      "data": {
+        "type": "solicitudCita",
+        "attributes": {
+          "moduloOrigen": "HOS",
+          "folioReferencia": "HOS-CE-2026-000001",
+          "pacienteUuid": "019b0a3c-6a10-7b21-8c32-4d5e6f708192",
+          "medicoSolicitanteUuid": "019b...",
+          "especialidad": "Medicina Interna",
+          "fechaSugerida": "2026-12-21",
+          "motivo": "Seguimiento después del alta"
+        }
+      }
+    }
+    ```
+    Obligatorios: `moduloOrigen` (máximo 10), `folioReferencia` (máximo 30), `pacienteUuid`,
+    `especialidad` (un nombre del catálogo: Medicina General, Pediatría, Ginecología y Obstetricia,
+    Medicina Interna, Cardiología, o Traumatología y Ortopedia), `fechaSugerida` (hoy o después) y
+    `motivo` (máximo 200). La clave del ejemplo es de una paciente de demostración que conoce el
+    simulador de Trabajo Social.
+  - Response 201:
+    ```json
+    { "data": { "type": "solicitudCita", "attributes": { "folioSolicitud": "CE-SC-2026-000001", "estado": "SOLICITADA", "fechaCita": null } } }
+    ```
+  - Endpoint: `GET /api/externa/v1/solicitudes-cita/{folioSolicitud}`, con el mismo token.
+  - Response 200:
+    ```json
+    { "data": { "type": "solicitudCita", "attributes": { "folioSolicitud": "CE-SC-2026-000001", "estado": "PROGRAMADA", "fechaCita": "2026-12-21T10:30:00" } } }
+    ```
+    `estado`: `SOLICITADA` (sin cita, con `fechaCita` nula) o `PROGRAMADA`. `fechaCita` es la fecha
+    y la hora locales del hospital, sin zona.
+  - Errores: 400 si falta un dato, si la especialidad no está en el catálogo o si la fecha sugerida
+    ya pasó; 401 sin token o con un token inválido; 403 si el token no es de una cuenta de servicio;
+    404 si el folio no existe; 409 si el módulo ya mandó una solicitud con ese `folioReferencia`.
+- **Issue:** #76
+- **PR:** #

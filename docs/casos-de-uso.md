@@ -210,7 +210,8 @@ espacios como citas.
 
 **Objetivo.** Reservar un espacio para un paciente derechohabiente.
 
-**Entradas.** Clave del paciente, clave del espacio, motivo breve.
+**Entradas.** Clave del paciente, clave del espacio, motivo breve y, si la cita atiende una solicitud
+de otro módulo (REC-003), la clave de la solicitud.
 
 **Flujo principal.**
 1. Recepción elige un espacio libre para el paciente.
@@ -227,6 +228,9 @@ espacios como citas.
 - [ ] 409 si el espacio ya está ocupado.
 - [ ] 503 si Trabajo Social no responde.
 - [ ] Si falla a mitad del guardado, hay rollback y el espacio sigue libre.
+- [ ] Con una solicitud de otro módulo (REC-003): 404 si no existe, 409 si ya tiene una cita que no
+  se canceló y 400 si es de otro paciente o de otra especialidad que la del espacio. La solicitud
+  queda ligada a la cita en la misma transacción.
 
 ### CU-05 · Reprogramar cita
 
@@ -874,3 +878,23 @@ Se registran en `peticiones-modulos-enviadas.md` con su contrato propuesto.
   Quirófano), el tipo de cirugía y la sangre; si el catálogo no carga, lo avisa sin impedir referir
   a otro destino. Muestra el folio del destino y el de Consulta Externa de cada referencia, y deja
   el formulario vacío para la siguiente.
+
+**Tomadas por el equipo (2026-12-13), REC-003 de Piso Hospitalario:**
+- Piso Hospitalario pide la cita de seguimiento después del alta (su CU 47) con
+  `POST api/externa/v1/solicitudes-cita`, en `data.attributes`, y la consulta con
+  `GET api/externa/v1/solicitudes-cita/{folio}`. El contrato está en
+  `peticiones-modulos-recibidas.md`.
+- `pacienteUuid` es la clave del paciente en Trabajo Social, como en REC-001: al agendar, el CU-04
+  confirma con Trabajo Social la vigencia con esa clave. `medicoSolicitanteUuid` se acepta, pero no
+  se guarda, porque ningún caso de uso lo usa.
+- La solicitud se guarda con un folio `CE-SC-AAAA-NNNNNN` (secuencia `solicitudes_cita_folio`,
+  script `020-solicitudes-cita.sql`). Un módulo no puede repetir su `folioReferencia` (409).
+- El estado no se guarda: la solicitud está `PROGRAMADA` mientras tiene una cita que no se canceló,
+  y si no, `SOLICITADA`. Así, si la cita se reprograma, el GET regresa la nueva fecha; si se cancela,
+  la solicitud vuelve a `SOLICITADA` y reaparece a recepción. No hay rechazo de solicitudes.
+- La fecha de la cita (`fechaCita`) va en hora local del hospital y sin zona, como la pidió Piso.
+- Recepción ve las pendientes en `GET api/interna/solicitudes-cita` (página
+  "Solicitudes de otros módulos"), elige una, busca los espacios libres de su especialidad en la
+  fecha sugerida u otra, y la agenda con el CU-04 enviando `claveSolicitud`. El paciente y el motivo
+  salen de la solicitud. Agendarla no notifica nada nuevo por el socket, aparte de lo que ya emite
+  el CU-04.
