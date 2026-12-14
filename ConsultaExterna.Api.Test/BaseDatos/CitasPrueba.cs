@@ -15,6 +15,7 @@ public static class CitasPrueba
     private static readonly DateOnly OtroDia = HorariosPrueba.FechaOtroDiaLlegada;
     private static readonly DateOnly OtroDiaAgenda = HorariosPrueba.FechaOtroDiaAgenda;
     private static readonly DateOnly Cancelacion = HorariosPrueba.FechaCancelacion;
+    private static readonly DateOnly Solicitudes = HorariosPrueba.FechaSolicitudes;
 
     /// <summary>Cita en el espacio del médico a esa fecha y hora; <c>Llegada</c> en UTC, o nula si no llegó.</summary>
     private sealed record CitaSembrada(
@@ -51,6 +52,10 @@ public static class CitasPrueba
         new(UsuariosPrueba.MedicoLlegada, Hoy, new(10, 0), PacientesPrueba.ClaveListadoHoy, "Agendada"),
         new(UsuariosPrueba.MedicoLlegada, OtroDia, new(8, 0), PacientesPrueba.ClaveLlegada, "Agendada"),
         new(UsuariosPrueba.MedicoLlegada, OtroDia, new(8, 30), PacientesPrueba.ClaveListadoHoy, "Agendada"),
+
+        // REC-003: el médico de las solicitudes, el 2026-12-23. Atienden las solicitudes programada y cancelada.
+        new(UsuariosPrueba.MedicoDeLasSolicitudes, Solicitudes, new(8, 0), PacientesPrueba.ClaveVigente, "Agendada"),
+        new(UsuariosPrueba.MedicoDeLasSolicitudes, Solicitudes, new(8, 30), PacientesPrueba.ClaveVigente, "Cancelada"),
 
         // CU-08: la médica de la agenda, hoy y el 2026-12-18; sus citas solo se leen.
         new(UsuariosPrueba.MedicaAgendaDia, Hoy, new(8, 0), PacientesPrueba.ClaveAgenda, "Atendida", "Ana Ruiz Soto", new(2026, 12, 10, 13, 55, 0, TimeSpan.Zero)),

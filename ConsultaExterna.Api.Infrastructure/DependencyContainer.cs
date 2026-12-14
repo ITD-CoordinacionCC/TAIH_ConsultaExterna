@@ -35,6 +35,7 @@ public static class DependencyContainer
         services.AddScoped<IRecetasRepository, RecetasRepository>();
         services.AddScoped<ISolicitudesEstudioRepository, SolicitudesEstudioRepository>();
         services.AddScoped<IReferenciasRepository, ReferenciasRepository>();
+        services.AddScoped<ISolicitudesCitaRepository, SolicitudesCitaRepository>();
 
         services.AddOptions<OpcionesJwt>()
             .BindConfiguration(OpcionesJwt.Seccion)

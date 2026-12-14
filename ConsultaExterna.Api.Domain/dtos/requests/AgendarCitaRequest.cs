@@ -3,7 +3,7 @@ using ConsultaExterna.Api.Domain.Constantes;
 
 namespace ConsultaExterna.Api.Domain.dtos.requests;
 
-/// <summary>Cita por agendar: el paciente de Trabajo Social, el espacio libre y el motivo.</summary>
+/// <summary>Cita por agendar: el paciente de Trabajo Social, el espacio libre, el motivo y, si la hay, la solicitud que atiende.</summary>
 public sealed class AgendarCitaRequest
 {
     [Display(Name = "clavePaciente")]
@@ -18,4 +18,8 @@ public sealed class AgendarCitaRequest
     [Required(ErrorMessage = MensajesError.Requerido)]
     [MaxLength(Longitudes.MotivoCita, ErrorMessage = MensajesError.LongitudMaxima)]
     public string? Motivo { get; init; }
+
+    /// <summary>Solicitud de cita de otro módulo que atiende esta cita (REC-003); nula si no atiende ninguna.</summary>
+    [Display(Name = "claveSolicitud")]
+    public Guid? ClaveSolicitud { get; init; }
 }

@@ -25,6 +25,29 @@ public sealed class CitasRollbackTests(FabricaApiConFalla fabrica) : IClassFixtu
         Assert.Equal("0 citas · libre", await ConsultasPrueba.EstadoEspacioAsync(fabrica.CadenaConexion, claveEspacio!.Value));
     }
 
+    /// <summary>
+    /// La cita que atiende una solicitud de Piso Hospitalario (REC-003) se guarda y se liga a la solicitud,
+    /// y el repositorio falla al ocupar el espacio: no queda la cita, el espacio sigue libre y la solicitud
+    /// sigue pendiente.
+    /// </summary>
+    [Theory]
+    [InlineData(UsuariosPrueba.RecepcionRollbackSolicitud, SolicitudesPrueba.PorAgendarRollback, UsuariosPrueba.MedicoDeLasSolicitudes + "|2026-12-23|11:00")]
+    public async Task AgendarCitaDeSolicitud_SiFallaAMitadDelGuardado_LaSolicitudSiguePendiente(string usuario, string referencia, string espacio)
+    {
+        var claveEspacio = (await SolicitudCita.ClaveEspacioAsync(fabrica.CadenaConexion, espacio))!.Value;
+        var claveSolicitud = await SolicitudesPrueba.ClaveAsync(fabrica.CadenaConexion, referencia);
+        var cliente = new ApiCliente(fabrica.CreateClient());
+        await cliente.AutenticarAsync(usuario);
+
+        using var respuesta = await cliente.PostJsonAsync(
+            Rutas.Citas, new { clavePaciente = PacientesPrueba.ClaveVigente, claveEspacio, motivo = SolicitudesPrueba.Motivo, claveSolicitud });
+
+        Assert.Equal(HttpStatusCode.InternalServerError, respuesta.StatusCode);
+        Assert.Equal([MensajesError.ErrorInesperado], await ApiCliente.LeerErroresAsync(respuesta));
+        Assert.Equal("0 citas · libre", await ConsultasPrueba.EstadoEspacioAsync(fabrica.CadenaConexion, claveEspacio));
+        Assert.EndsWith(" · pendiente", await SolicitudesPrueba.GuardadaAsync(fabrica.CadenaConexion, SolicitudesPrueba.ModuloOrigen, referencia));
+    }
+
     /// <summary>La cita se mueve y el repositorio falla al liberar su espacio: la cita queda en su espacio original.</summary>
     [Theory]
     [InlineData(UsuariosPrueba.RecepcionRollbackReprogramar,

@@ -14,7 +14,13 @@ public static class FoliosNota
     /// <summary>Tipo del folio de una referencia (CU-18), como <c>CE-REF-2026-000001</c>.</summary>
     public const string TipoReferencia = "REF";
 
+    /// <summary>Tipo del folio de una solicitud de cita de otro módulo (REC-003), como <c>CE-SC-2026-000001</c>.</summary>
+    public const string TipoSolicitudCita = "SC";
+
     public static string Crear(int anio, long numero) => Crear(Tipo, anio, numero);
+
+    /// <summary>Folio de una solicitud de cita: su número es de una secuencia propia.</summary>
+    public static string SolicitudCita(int anio, long numero) => Crear(TipoSolicitudCita, anio, numero);
 
     /// <summary>Folio de una referencia: su número es de una secuencia propia, porque una consulta puede tener varias.</summary>
     public static string Referencia(int anio, long numero) => Crear(TipoReferencia, anio, numero);

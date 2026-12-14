@@ -30,6 +30,9 @@ public static class Longitudes
     public const int ResultadoAccionPreventiva = 200;
     public const int MotivoCancelacion = 200;
     public const int Folio = 30;
+
+    /// <summary>Código del módulo que manda una solicitud de cita (REC-003), como "HOS".</summary>
+    public const int ModuloOrigen = 10;
     public const int ClaveMedicamento = 20;
     public const int CedulaProfesional = 20;
     public const int Dosis = 50;

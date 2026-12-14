@@ -107,6 +107,12 @@ public static class UsuariosPrueba
     public const string RecepcionWebAgenda = "recepcion.web.agenda";
     public const string MedicoWebMedicamentos = "medico.web.medicamentos";
     public const string RecepcionWebMedicamentos = "recepcion.web.medicamentos";
+    public const string ServicioSolicitudes = "servicio.solicitudes";
+    public const string RecepcionSolicitudes = "recepcion.solicitudes";
+    public const string RecepcionRollbackSolicitud = "recepcion.rollback.solicitud";
+    public const string RecepcionWebSolicitudes = "recepcion.web.solicitudes";
+    public const string JefeWebSolicitudes = "jefe.web.solicitudes";
+    public const string MedicoSolicitudes = "medico.solicitudes";
 
     public const string NombreMedicoToken = "Laura Méndez Ruiz";
     public const string NombreServicioToken = "Farmacia";
@@ -142,6 +148,7 @@ public static class UsuariosPrueba
     public const string CedulaMedicoEstudio = "1000025";
     public const string MedicoDeLaReferencia = "Julián Reyes Soto";
     public const string CedulaMedicoReferencia = "1000026";
+    public const string MedicoDeLasSolicitudes = "Rafael Ochoa Bravo";
 
     private static readonly List<(string Usuario, string Rol, string Nombre)> Usuarios =
     [
@@ -251,6 +258,12 @@ public static class UsuariosPrueba
         (RecepcionMedicamentos, Roles.Recepcion, "Fátima Lugo Ríos"),
         (MedicoWebMedicamentos, Roles.Medico, "Gael Ponce Vidal"),
         (RecepcionWebMedicamentos, Roles.Recepcion, "Hilda Cano Ruiz"),
+        (ServicioSolicitudes, Roles.Servicio, "Piso Hospitalario"),
+        (RecepcionSolicitudes, Roles.Recepcion, "Itzel Mora Cárdenas"),
+        (RecepcionRollbackSolicitud, Roles.Recepcion, "Joel Nájera Ponce"),
+        (RecepcionWebSolicitudes, Roles.Recepcion, "Karen Ochoa Rentería"),
+        (JefeWebSolicitudes, Roles.JefeServicio, "Leonel Pérez Quiroga"),
+        (MedicoSolicitudes, Roles.Medico, MedicoDeLasSolicitudes),
     ];
 
     private static readonly List<(string Usuario, string Cedula, string Especialidad)> Medicos =
@@ -281,6 +294,7 @@ public static class UsuariosPrueba
         (MedicoReceta, CedulaMedicoReceta, "Medicina General"),
         (MedicoEstudio, CedulaMedicoEstudio, "Medicina General"),
         (MedicoReferencia, CedulaMedicoReferencia, "Medicina General"),
+        (MedicoSolicitudes, "1000027", "Medicina Interna"),
     ];
 
     public static async Task InsertarAsync(NpgsqlConnection conexion)
