@@ -113,6 +113,23 @@ public sealed partial class ClienteWeb(HttpClient http)
     }
 
     /// <summary>
+    /// REC-003: elige la solicitud en la página de las solicitudes de otros módulos, busca los espacios en
+    /// la fecha (sin fecha, la sugerida) y envía el formulario con los campos ocultos que renderiza más los
+    /// elegidos. Si no hay espacios, la página no ofrece el formulario y regresa la búsqueda.
+    /// </summary>
+    public async Task<HttpResponseMessage> AgendarSolicitudAsync(Guid claveSolicitud, string fecha, Dictionary<string, string> elegidos)
+    {
+        var busqueda = await http.GetAsync(QueryHelpers.AddQueryString(RutasWeb.SolicitudesCita, new Dictionary<string, string?>
+        {
+            ["Clave"] = claveSolicitud.ToString(),
+            ["Fecha"] = fecha.Length == 0 ? null : fecha,
+        }));
+
+        // Solo el formulario de la cita lleva la fecha en un campo oculto.
+        return await EnviarFormularioAsync(RutasWeb.SolicitudesCita, busqueda, "Fecha", elegidos);
+    }
+
+    /// <summary>
     /// CU-09: abre la página de la cita y envía su formulario, con la cita y el token que renderiza,
     /// más los campos indicados. Si la API la acepta, sigue la redirección a la agenda.
     /// </summary>

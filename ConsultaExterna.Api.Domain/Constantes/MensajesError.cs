@@ -71,4 +71,10 @@ public static class MensajesError
     public const string PacienteSinExpediente = "Expediente Clínico no tiene expediente del paciente.";
     public const string PacienteFallecido = "Expediente Clínico tiene registrado al paciente como fallecido.";
     public const string ExpedienteNoDisponible = "Expediente Clínico no está disponible. Intenta más tarde.";
+    public const string EspecialidadNoEnCatalogo = "La especialidad no está en el catálogo de Consulta Externa.";
+    public const string FechaSugeridaPasada = "La fecha sugerida ya pasó.";
+    public const string SolicitudCitaDuplicada = "El módulo de origen ya mandó una solicitud con ese folioReferencia.";
+    public const string SolicitudCitaNoEncontrada = "La solicitud de cita no existe.";
+    public const string SolicitudCitaProgramada = "La solicitud de cita ya tiene una cita.";
+    public const string SolicitudCitaNoCorresponde = "La solicitud de cita es de otro paciente o de otra especialidad.";
 }

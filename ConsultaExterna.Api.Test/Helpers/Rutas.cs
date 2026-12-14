@@ -44,6 +44,13 @@ public static class Rutas
     /// <summary>REC-001: citas del paciente en la API externa, con la clave tal cual llega.</summary>
     public static string CitasPacienteExterna(string clavePaciente) => $"/api/externa/v1/pacientes/{clavePaciente}/citas";
 
+    /// <summary>REC-003: solicitudes de cita de otros módulos, y las pendientes para recepción.</summary>
+    public const string SolicitudesCitaExterna = "/api/externa/v1/solicitudes-cita";
+
+    public const string SolicitudesCita = "/api/interna/solicitudes-cita";
+
+    public static string SolicitudCitaExterna(string folio) => $"{SolicitudesCitaExterna}/{folio}";
+
     public static string Reprogramacion(Guid claveCita) => $"{Citas}/{claveCita}/reprogramacion";
     public static string Llegada(Guid claveCita) => $"{Citas}/{claveCita}/llegada";
 

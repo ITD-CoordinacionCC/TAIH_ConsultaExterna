@@ -36,7 +36,8 @@ public sealed class AgendarModel(
         return Page();
     }
 
-    private static string Confirmar(CitaModel cita) => string.Create(
+    /// <summary>Confirmación de la cita agendada; la usa también la página de las solicitudes de otros módulos.</summary>
+    public static string Confirmar(CitaModel cita) => string.Create(
         CultureInfo.InvariantCulture,
         $"Cita agendada el {cita.Fecha:dd/MM/yyyy} de {cita.HoraInicio:HH\\:mm} a {cita.HoraFin:HH\\:mm} " +
         $"con {cita.Medico.Nombre} en {cita.Consultorio.Nombre}.");

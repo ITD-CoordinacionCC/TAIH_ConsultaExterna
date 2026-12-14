@@ -15,6 +15,7 @@ public static class RutasApi
     public const string Medicamentos = "api/interna/medicamentos";
     public const string Consultas = "api/interna/consultas";
     public const string Cie10 = "api/interna/cie10";
+    public const string SolicitudesCita = "api/interna/solicitudes-cita";
 
     public static string Reprogramacion(Guid claveCita) => $"{Citas}/{claveCita}/reprogramacion";
 

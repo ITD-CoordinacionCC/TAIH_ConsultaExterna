@@ -29,6 +29,11 @@ public static class RutasApi
     /// <summary>REC-001: citas de un paciente para Trabajo Social.</summary>
     public const string CitasPacienteExterna = ExternaV1 + "/pacientes/{clavePaciente:guid}/citas";
 
+    /// <summary>REC-003: solicitudes de cita de otros módulos, y las pendientes para recepción.</summary>
+    public const string SolicitudesCitaExterna = ExternaV1 + "/solicitudes-cita";
+
+    public const string SolicitudesCita = Interna + "/solicitudes-cita";
+
     public const string Hubs = "/hubs";
     public const string HubDisponibilidad = Hubs + "/disponibilidad";
 

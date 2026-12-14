@@ -18,7 +18,10 @@ namespace ConsultaExterna.Api.Controllers.Interna;
 [Authorize(Policy = PoliticasAutorizacion.Interna, Roles = Roles.Recepcion)]
 public sealed class CitasController(ISender sender) : ControllerBase
 {
-    /// <summary>CU-04: agenda una cita en un espacio libre para un paciente con vigencia de derechos.</summary>
+    /// <summary>
+    /// CU-04: agenda una cita en un espacio libre para un paciente con vigencia de derechos. Con
+    /// <c>claveSolicitud</c>, la cita atiende esa solicitud de otro módulo (REC-003), que queda programada.
+    /// </summary>
     [HttpPost]
     [ProducesResponseType<Respuesta<CitaResponse>>(StatusCodes.Status201Created)]
     [ProducesResponseType<RespuestaErrores>(StatusCodes.Status400BadRequest)]
@@ -29,7 +32,8 @@ public sealed class CitasController(ISender sender) : ControllerBase
     [ProducesResponseType<RespuestaErrores>(StatusCodes.Status503ServiceUnavailable)]
     public async Task<IActionResult> Agendar(AgendarCitaRequest request, CancellationToken cancellationToken)
     {
-        var comando = new AgendarCitaCommand(request.ClavePaciente!.Value, request.ClaveEspacio!.Value, request.Motivo!);
+        var comando = new AgendarCitaCommand(
+            request.ClavePaciente!.Value, request.ClaveEspacio!.Value, request.Motivo!, request.ClaveSolicitud);
         var resultado = await sender.Send(comando, cancellationToken);
         return resultado.ARespuesta(TiposRecurso.Cita, StatusCodes.Status201Created);
     }

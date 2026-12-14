@@ -1,3 +1,4 @@
+using System.Data.Common;
 using ConsultaExterna.Api.Application.Interfaces;
 using ConsultaExterna.Api.Application.Resultados;
 using ConsultaExterna.Api.Domain.Constantes;
@@ -30,7 +31,8 @@ public sealed class AgendarCitaHandler(
 
         // El bloqueo del espacio evita que dos solicitudes simultáneas lo ocupen.
         var espacio = await datos.Espacios.BloquearDetalleAsync(transaccion, comando.ClaveEspacio, cancellationToken);
-        var rechazo = ReglasCita.Rechazar(espacio, reloj.AhoraLocal());
+        var rechazo = ReglasCita.Rechazar(espacio, reloj.AhoraLocal())
+            ?? await RevisarSolicitudAsync(transaccion, comando, espacio!, cancellationToken);
         if (rechazo is not null)
         {
             return Resultado<CitaResponse>.Fallo(rechazo.Falla, [rechazo.Mensaje]);
@@ -46,6 +48,11 @@ public sealed class AgendarCitaHandler(
             AgendadaEn = reloj.AhoraUtc(),
         };
         var insertada = await datos.Citas.InsertarAsync(transaccion, cita, cancellationToken);
+        if (comando.ClaveSolicitud is { } claveSolicitud)
+        {
+            await datos.Solicitudes.LigarCitaAsync(transaccion, claveSolicitud, insertada.Id, cancellationToken);
+        }
+
         await datos.Espacios.MarcarOcupadoAsync(transaccion, espacio.Id, true, cancellationToken);
         await transaccion.CommitAsync(cancellationToken);
 
@@ -53,6 +60,22 @@ public sealed class AgendarCitaHandler(
 
         return Resultado<CitaResponse>.Exito(MapeoCitas.Cita(insertada.Clave, espacio));
     }
+
+    /// <summary>
+    /// Si la cita atiende una solicitud de otro módulo, la bloquea y dice por qué no puede atenderla;
+    /// <c>null</c> si no atiende ninguna o si puede atenderla.
+    /// </summary>
+    private async Task<Rechazo?> RevisarSolicitudAsync(
+        DbTransaction transaccion,
+        AgendarCitaCommand comando,
+        EspacioDetalle espacio,
+        CancellationToken cancellationToken) =>
+        comando.ClaveSolicitud is { } clave
+            ? ReglasSolicitudCita.Rechazar(
+                await datos.Solicitudes.BloquearParaCitaAsync(transaccion, clave, cancellationToken),
+                comando.ClavePaciente,
+                espacio.Especialidad)
+            : null;
 
     /// <summary>El paciente según Trabajo Social, o la falla si no existe, no responde o no tiene vigencia.</summary>
     private async Task<Resultado<Paciente>> VerificarPacienteAsync(Guid clave, CancellationToken cancellationToken)
