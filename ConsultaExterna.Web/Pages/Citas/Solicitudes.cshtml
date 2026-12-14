@@ -1,0 +1,86 @@
+@page
+@model ConsultaExterna.Web.Pages.Citas.SolicitudesModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "Solicitudes de otros módulos";
+}
+
+<h1 class="h3 mb-2">Solicitudes de otros módulos</h1>
+<p class="text-muted mb-4">Citas que piden otros módulos del hospital, como el seguimiento después del alta de Piso Hospitalario.</p>
+@if (Model.Confirmacion is not null)
+{
+    <div class="alert alert-success" role="status">@Model.Confirmacion</div>
+}
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+@if (Model.Pendientes.Count == 0)
+{
+    <p class="alert alert-info" role="status">No hay solicitudes pendientes.</p>
+}
+else
+{
+    <div class="table-responsive mb-4">
+        <table class="table table-sm align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Folio</th>
+                    <th scope="col">Origen</th>
+                    <th scope="col">Especialidad</th>
+                    <th scope="col">Fecha sugerida</th>
+                    <th scope="col">Motivo</th>
+                    <th scope="col">Clave del paciente</th>
+                    <th scope="col"><span class="visually-hidden">Acción</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var solicitud in Model.Pendientes)
+                {
+                    <tr>
+                        <td>@solicitud.Folio</td>
+                        <td>@solicitud.ModuloOrigen @solicitud.FolioReferencia</td>
+                        <td>@solicitud.Especialidad.Nombre</td>
+                        <td>@solicitud.FechaSugerida.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture)</td>
+                        <td>@solicitud.Motivo</td>
+                        <td>@solicitud.ClavePaciente</td>
+                        <td><a class="btn btn-sm btn-outline-primary" asp-route-Clave="@solicitud.Clave">Agendar</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@if (Model.Seleccionada is { } seleccionada)
+{
+    <h2 class="h5 mb-3">Agendar la solicitud @seleccionada.Folio · @seleccionada.Especialidad.Nombre</h2>
+    <form method="get" class="mb-4">
+        <input type="hidden" name="Clave" value="@seleccionada.Clave" />
+        <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label asp-for="Fecha" class="form-label"></label>
+                <input asp-for="Fecha" class="form-control" />
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">Buscar</button>
+            </div>
+        </div>
+    </form>
+
+    @if (Model.Espacios.Count == 0)
+    {
+        <p class="alert alert-info" role="status">No hay espacios libres para esa especialidad y fecha.</p>
+    }
+    else
+    {
+        <form method="post">
+            <input type="hidden" name="Clave" value="@seleccionada.Clave" />
+            <input type="hidden" name="Fecha" value="@Model.Fecha?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" />
+            <fieldset class="mb-3">
+                <legend class="form-label fs-6">Espacio</legend>
+                <partial name="_EspaciosLibres" model="Model.Espacios" />
+                <span asp-validation-for="Entrada.ClaveEspacio" class="text-danger small"></span>
+            </fieldset>
+            <button type="submit" class="btn btn-primary">Agendar</button>
+        </form>
+    }
+}
